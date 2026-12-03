@@ -1,0 +1,350 @@
+---
+argument_specs:
+  connect:
+    short_description: Arma la sesión con el clúster según su sabor y comprueba que responde y es del sabor declarado.
+    author:
+      - Equipo de plataforma
+    options:
+      k8s_ops_cluster:
+        type: str
+        required: true
+        description: 'Nombre del clúster en la hoja clusters de la CMDB (k8s_clusters). Patrón: ^[a-z0-9]+(-[a-z0-9]+)*$.'
+      k8s_ops_flavor:
+        type: str
+        required: true
+        description: Sabor del clúster; elige el adaptador connect_<sabor>.yml.
+        choices:
+          - vanilla
+          - openshift
+          - eks
+          - aks
+          - gke
+          - oke
+      k8s_ops_api_url:
+        type: str
+        required: true
+        description: 'URL del API server. Patrón: ^https://.'
+      k8s_ops_auth:
+        type: str
+        required: true
+        description: >-
+          Método de autenticación; cada sabor admite los suyos (ver la tabla del README): token,
+          client_cert, oauth, exec_iam, exec_msi, exec_workloadidentity, exec_spn, exec_adc,
+          exec_instance_principal o exec_api_key.
+        choices:
+          - token
+          - client_cert
+          - oauth
+          - exec_iam
+          - exec_msi
+          - exec_workloadidentity
+          - exec_spn
+          - exec_adc
+          - exec_instance_principal
+          - exec_api_key
+      k8s_ops_ca_path:
+        type: path
+        required: false
+        description: >-
+          CA del API server en el nodo de control. Patrón: ^/ (ruta absoluta). Obligatoria con los
+          métodos exec_* (el kubeconfig en memoria no usa el almacén del sistema); con token,
+          client_cert u oauth, si se omite rige el almacén de confianza del sistema.
+      k8s_ops_token:
+        type: str
+        required: false
+        no_log: true
+        description: Token de ServiceAccount, leído con secrets_ops. Obligatorio con auth token.
+      k8s_ops_client_cert:
+        type: path
+        required: false
+        description: 'Certificado de cliente en el nodo de control. Patrón: ^/ (ruta absoluta). Obligatorio con auth client_cert.'
+      k8s_ops_client_key:
+        type: path
+        required: false
+        description: 'Llave del certificado de cliente. Patrón: ^/ (ruta absoluta). Obligatoria con auth client_cert.'
+      k8s_ops_username:
+        type: str
+        required: false
+        description: Usuario de OpenShift. Obligatorio con auth oauth.
+      k8s_ops_password:
+        type: str
+        required: false
+        no_log: true
+        description: Clave del usuario de OpenShift, leída con secrets_ops. Obligatoria con auth oauth.
+      k8s_ops_cluster_ref:
+        type: str
+        required: false
+        description: >-
+          Identificador del clúster en la nube: nombre del clúster EKS o OCID del clúster OKE.
+          Obligatorio con eks y oke; no aplica a los demás sabores.
+      k8s_ops_region:
+        type: str
+        required: false
+        description: 'Región de la nube (eks y oke, obligatoria ahí). Patrón: ^[a-z0-9-]+$.'
+      k8s_ops_client_id:
+        type: str
+        required: false
+        description: >-
+          Client id de Entra ID: identidad administrada asignada por el usuario (exec_msi, si se
+          omite usa la del sistema), workload identity o service principal (obligatorio en exec_spn).
+      k8s_ops_tenant_id:
+        type: str
+        required: false
+        description: Tenant de Entra ID. Obligatorio con exec_spn y exec_workloadidentity.
+      k8s_ops_client_secret:
+        type: str
+        required: false
+        no_log: true
+        description: Clave del service principal, leída con secrets_ops. Obligatoria con exec_spn.
+  apply:
+    short_description: Aplica (server-side apply, field manager ansible) o borra manifiestos.
+    author:
+      - Equipo de plataforma
+    options:
+      k8s_ops_connection:
+        type: dict
+        required: true
+        no_log: true
+        description: Sesión que dejó connect en k8s_ops_session.
+      k8s_ops_namespace:
+        type: str
+        required: true
+        description: 'Namespace (proyecto en OpenShift) de los recursos sin namespace propio. Patrón: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$.'
+      k8s_ops_definition:
+        type: raw
+        required: false
+        description: Manifiestos como estructura YAML (un mapa o una lista). Use exactamente una de definition, src o template.
+      k8s_ops_src:
+        type: path
+        required: false
+        description: 'Archivo de manifiestos en el nodo de control. Patrón: ^/ (ruta absoluta).'
+      k8s_ops_template:
+        type: path
+        required: false
+        description: 'Plantilla Jinja de manifiestos en el nodo de control (por ejemplo con la imagen por digest). Patrón: ^/ (ruta absoluta).'
+      k8s_ops_state:
+        type: str
+        required: false
+        description: present aplica y absent borra. Si se omite se usa present.
+        choices:
+          - present
+          - absent
+      k8s_ops_force_conflicts:
+        type: bool
+        required: false
+        description: Toma los campos que otro field manager posee (server-side apply). Si se omite, un conflicto falla.
+      k8s_ops_wait:
+        type: bool
+        required: false
+        description: Espera a que los recursos queden listos. Si se omite rige el valor por defecto del módulo (false).
+      k8s_ops_wait_timeout:
+        type: int
+        required: false
+        description: Segundos de espera con k8s_ops_wait. Si se omite rige el valor por defecto del módulo (120).
+  info:
+    short_description: Lee recursos del clúster sin cambiar nada.
+    author:
+      - Equipo de plataforma
+    options:
+      k8s_ops_connection:
+        type: dict
+        required: true
+        no_log: true
+        description: Sesión que dejó connect en k8s_ops_session.
+      k8s_ops_kind:
+        type: str
+        required: true
+        description: 'Tipo de recurso (Deployment, Pod, Route...). Patrón: ^[A-Z][A-Za-z0-9]*$.'
+      k8s_ops_api_version:
+        type: str
+        required: false
+        description: apiVersion del recurso (apps/v1, route.openshift.io/v1). Si se omite rige el valor por defecto del módulo (v1).
+      k8s_ops_name:
+        type: str
+        required: false
+        description: Nombre del recurso. Si se omite se listan todos los que cumplan el resto de filtros.
+      k8s_ops_namespace:
+        type: str
+        required: false
+        description: 'Namespace. Patrón: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$. Si se omite se busca en todos a los que llegue la sesión.'
+      k8s_ops_label_selectors:
+        type: list
+        elements: str
+        required: false
+        description: Selectores de etiquetas (app=pagos-api).
+      k8s_ops_save_as:
+        type: str
+        required: false
+        description: >-
+          Nombre de un fact donde se guardan además los recursos leídos (por ejemplo el Deployment antes de
+          aplicar, para la vuelta atrás), porque k8s_ops_result lo pisan las operaciones siguientes.
+          Patrón: ^[a-z_][a-z0-9_]*$.
+  rollout_status:
+    short_description: Espera a que un Deployment termine su despliegue y, opcionalmente, que los pods corran la imagen con el digest esperado.
+    author:
+      - Equipo de plataforma
+    options:
+      k8s_ops_kind:
+        type: str
+        required: false
+        description: Tipo de carga de trabajo; si se omite se usa Deployment.
+        choices:
+          - Deployment
+          - StatefulSet
+      k8s_ops_connection:
+        type: dict
+        required: true
+        no_log: true
+        description: Sesión que dejó connect en k8s_ops_session.
+      k8s_ops_name:
+        type: str
+        required: true
+        description: 'Nombre del Deployment. Patrón: ^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$.'
+      k8s_ops_namespace:
+        type: str
+        required: true
+        description: 'Namespace. Patrón: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$.'
+      k8s_ops_wait_timeout:
+        type: int
+        required: true
+        description: Segundos que se espera el despliegue antes de fallar.
+      k8s_ops_expected_image:
+        type: str
+        required: false
+        description: >-
+          Imagen esperada por digest (registro/repositorio@sha256:...). Patrón: @sha256:[0-9a-f]{64}$.
+          Si se informa, falla si algún pod del Deployment corre otro digest.
+  rollback:
+    short_description: Vuelve un contenedor de un Deployment a la imagen anterior (por digest).
+    author:
+      - Equipo de plataforma
+    options:
+      k8s_ops_kind:
+        type: str
+        required: false
+        description: Tipo de carga de trabajo; si se omite se usa Deployment.
+        choices:
+          - Deployment
+          - StatefulSet
+      k8s_ops_connection:
+        type: dict
+        required: true
+        no_log: true
+        description: Sesión que dejó connect en k8s_ops_session.
+      k8s_ops_name:
+        type: str
+        required: true
+        description: 'Nombre del Deployment. Patrón: ^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$.'
+      k8s_ops_namespace:
+        type: str
+        required: true
+        description: 'Namespace. Patrón: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$.'
+      k8s_ops_container:
+        type: str
+        required: true
+        description: 'Contenedor del pod al que se le cambia la imagen. Patrón: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$.'
+      k8s_ops_previous_image:
+        type: str
+        required: true
+        description: >-
+          Imagen anterior por digest (la que anotó deploy_record o la que leyó info antes de aplicar).
+          Patrón: @sha256:[0-9a-f]{64}$.
+  scale:
+    short_description: Cambia las réplicas de un Deployment o StatefulSet.
+    author:
+      - Equipo de plataforma
+    options:
+      k8s_ops_connection:
+        type: dict
+        required: true
+        no_log: true
+        description: Sesión que dejó connect en k8s_ops_session.
+      k8s_ops_kind:
+        type: str
+        required: true
+        description: Tipo de recurso.
+        choices:
+          - Deployment
+          - StatefulSet
+      k8s_ops_name:
+        type: str
+        required: true
+        description: 'Nombre del recurso. Patrón: ^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$.'
+      k8s_ops_namespace:
+        type: str
+        required: true
+        description: 'Namespace. Patrón: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$.'
+      k8s_ops_replicas:
+        type: int
+        required: true
+        description: Réplicas deseadas (0 o más).
+      k8s_ops_wait_timeout:
+        type: int
+        required: false
+        description: Segundos de espera a que las réplicas queden listas. Si se omite rige el valor por defecto del módulo (20).
+  rollout_restart:
+    short_description: Reinicia un Deployment o StatefulSet mediante una anotación.
+    author:
+      - Equipo de plataforma
+    options:
+      k8s_ops_connection:
+        type: dict
+        required: true
+        no_log: true
+        description: Sesión que dejó connect en k8s_ops_session.
+      k8s_ops_kind:
+        type: str
+        required: true
+        description: Tipo de carga de trabajo.
+        choices:
+          - Deployment
+          - StatefulSet
+      k8s_ops_name:
+        type: str
+        required: true
+        description: 'Nombre del recurso. Patrón: ^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$.'
+      k8s_ops_namespace:
+        type: str
+        required: true
+        description: 'Namespace. Patrón: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$.'
+      k8s_ops_restart_token:
+        type: str
+        required: false
+        description: 'Marca estable para evitar reinicios repetidos; sin ella cada ejecución reinicia. Patrón: ^[A-Za-z0-9._:-]{1,63}$.'
+  classify:
+    short_description: Clasifica manifiestos locales por namespace y tipo.
+    author:
+      - Equipo de plataforma
+    options:
+      k8s_ops_directory:
+        type: path
+        required: true
+        description: 'Directorio absoluto del paquete en el control. Patrón: ^/.'
+      k8s_ops_namespace:
+        type: str
+        required: true
+        description: Namespace usado cuando el manifiesto no lo declara.
+      k8s_ops_kinds:
+        type: list
+        elements: str
+        required: true
+        description: Tipos declarados que deben estar presentes en el paquete.
+      k8s_ops_allowed_kinds:
+        type: list
+        elements: str
+        required: false
+        description: Tipos permitidos para la clasificación.
+  check_access:
+    short_description: Comprueba permisos para los recursos clasificados.
+    author:
+      - Equipo de plataforma
+    options:
+      k8s_ops_connection:
+        type: dict
+        required: true
+        no_log: true
+        description: Sesión del clúster.
+      k8s_ops_classified:
+        type: dict
+        required: true
+        description: Mapa de recursos agrupados por namespace.

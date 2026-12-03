@@ -1,0 +1,151 @@
+---
+argument_specs:
+  start:
+    short_description: Marca el inicio y lee la versión anterior del fact local (deploy_record_previous_version).
+    author:
+      - Equipo de plataforma
+    options:
+      deploy_record_app:
+        type: str
+        required: true
+        description: 'Nombre de la aplicación; es su directorio bajo la raíz. Patrón: ^[a-z0-9]+(-[a-z0-9]+)*$.'
+      deploy_record_stack:
+        type: str
+        required: true
+        description: Tech stack desplegado, por ejemplo java-war.
+      deploy_record_strategy:
+        type: str
+        required: true
+        description: Estrategia de despliegue, por ejemplo rolling, canary, blue-green.
+      deploy_record_environment:
+        type: str
+        required: true
+        description: Entorno del despliegue, por ejemplo dev.
+      deploy_record_version:
+        type: str
+        required: true
+        description: 'Versión que se maneja. Patrón: ^\d+\.\d+\.\d+$.'
+      deploy_record_artifact_checksum:
+        type: str
+        required: true
+        description: 'SHA-256 del artefacto desplegado. Patrón: ^[0-9a-f]{64}$.'
+      deploy_record_facts_dir:
+        type: path
+        required: true
+        description: >-
+          Directorio de facts locales del nodo donde se guarda deploy_<app>.fact (deploy_<app>.json en Windows; el
+          fact_path de Ansible). Patrón: ^(/|[A-Za-z]:) (ruta absoluta de Linux o de Windows).
+      deploy_record_log_dir:
+        type: path
+        required: true
+        description: >-
+          Directorio del registro de despliegues (<app>.log, una línea JSON por despliegue). Patrón: ^(/|[A-Za-z]:)
+          (ruta absoluta de Linux o de Windows).
+  finish:
+    short_description: Escribe fact y registro solo si hubo cambio de versión o el resultado no fue ok.
+    author:
+      - Equipo de plataforma
+    options:
+      deploy_record_app:
+        type: str
+        required: true
+        description: 'Nombre de la aplicación; es su directorio bajo la raíz. Patrón: ^[a-z0-9]+(-[a-z0-9]+)*$.'
+      deploy_record_stack:
+        type: str
+        required: true
+        description: Tech stack desplegado, por ejemplo java-war.
+      deploy_record_strategy:
+        type: str
+        required: true
+        description: Estrategia de despliegue, por ejemplo rolling, canary, blue-green.
+      deploy_record_environment:
+        type: str
+        required: true
+        description: Entorno del despliegue, por ejemplo dev.
+      deploy_record_version:
+        type: str
+        required: true
+        description: 'Versión que se maneja. Patrón: ^\d+\.\d+\.\d+$.'
+      deploy_record_artifact_checksum:
+        type: str
+        required: true
+        description: 'SHA-256 del artefacto desplegado. Patrón: ^[0-9a-f]{64}$.'
+      deploy_record_result:
+        type: str
+        required: true
+        description: >-
+          Resultado del despliegue. rollback_fallido indica que el despliegue falló y la vuelta
+          atrás tampoco pudo completarse (por ejemplo, la release anterior ya no estaba en el nodo).
+        choices:
+          - ok
+          - fallido
+          - rollback
+          - rollback_fallido
+      deploy_record_secret_sources:
+        type: dict
+        required: false
+        description: >-
+          Gestor que resolvió cada secreto (nombre estándar -> gestor, el fact secrets_ops_sources), nunca
+          valores. Se guarda en el registro como secretos_origen; si no se pasa o está vacío, el registro no lleva ese campo.
+      deploy_record_facts_dir:
+        type: path
+        required: true
+        description: >-
+          Directorio de facts locales del nodo donde se guarda deploy_<app>.fact (deploy_<app>.json en Windows; el
+          fact_path de Ansible). Patrón: ^(/|[A-Za-z]:) (ruta absoluta de Linux o de Windows).
+      deploy_record_log_dir:
+        type: path
+        required: true
+        description: >-
+          Directorio del registro de despliegues (<app>.log, una línea JSON por despliegue). Patrón: ^(/|[A-Za-z]:)
+          (ruta absoluta de Linux o de Windows).
+      deploy_record_ship_url:
+        type: str
+        required: false
+        description: >-
+          URL del colector central o SIEM (Splunk HEC, Logstash HTTP, otro endpoint JSON) al que se envía la misma línea del registro. Patrón:
+          ^(https://|http://127\.0\.0\.1(?::[0-9]+)?/). Si se omite no se envía.
+      deploy_record_ship_format:
+        type: str
+        required: false
+        description: json envía la línea tal cual; splunk_hec la envuelve en event con sourcetype ansible:deploy. Si se omite se usa json.
+        choices:
+          - json
+          - splunk_hec
+      deploy_record_ship_headers:
+        type: dict
+        required: false
+        no_log: true
+        description: Cabeceras del envío (por ejemplo Authorization con el token del colector, leído con secrets_ops). Si se omite no se envían cabeceras extra.
+      deploy_record_ship_ca_path:
+        type: path
+        required: false
+        description: >-
+          CA del colector (solo Linux; en Windows rige el almacén de certificados). Patrón: ^/ (ruta absoluta). Si se
+          omite rige el almacén de confianza del sistema.
+      deploy_record_ship_required:
+        type: bool
+        required: false
+        description: >-
+          Si es true, un envío fallido hace fallar finish. Si se omite (o es false) solo deja un aviso, para no convertir un despliegue
+          correcto en fallo por el colector.
+      deploy_record_ship_timeout:
+        type: int
+        required: false
+        description: Segundos de espera del envío al colector. Si se omite rige el valor por defecto del módulo uri (30).
+      deploy_record_log_max_bytes:
+        type: int
+        required: false
+        description: Tamaño en bytes que activa la rotación; debe ser positivo. Si se omite se usa 10485760.
+      deploy_record_log_keep:
+        type: int
+        required: false
+        description: Cantidad de archivos rotados que se conservan; debe ser positiva. Si se omite se usa 5.
+      deploy_record_logrotate:
+        type: bool
+        required: false
+        description: Instala logrotate en Linux y desactiva la rotación propia; si se omite es false.
+      deploy_record_logrotate_dir:
+        type: str
+        required: false
+        description: "Directorio de configuración de logrotate, obligatorio si se activa. Patrón: ^/."

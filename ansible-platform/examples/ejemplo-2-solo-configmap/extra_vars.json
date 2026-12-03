@@ -1,0 +1,12 @@
+{
+  "target": "ocp-dev-demo",
+  "app_name": "app-demo",
+  "namespace": "demo",
+  "artifact_url": "https://artifacts.example.com/generic/app-demo-config/1.0.1/manifests.tar.gz",
+  "artifact_sha256": "5f3368770786cbcf8505285e4769bbaebdbd3a9a3c3851117bac73fb011100f3",
+  "k8s_manifest_kinds": ["ConfigMap"],
+  "k8s_restart_after_config": true,
+  "strategy_deploy_k8s_restart_targets": [
+    {"kind": "Deployment", "name": "app-demo", "namespace": "demo"}
+  ]
+}

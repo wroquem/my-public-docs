@@ -1,0 +1,39 @@
+---
+# --------------------------------------------------------------------------------------------------
+# file_ops | download: Descarga un archivo por HTTP y exige su SHA-256.
+#
+# Cuándo usarla: Para bajar un archivo por HTTP(S) verificando su SHA-256 (nunca sin checksum).
+# Cómo funciona: Descarga con get_url exigiendo el SHA-256: si el destino ya tiene ese checksum no vuelve a
+#   bajarlo.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: file_ops_url, file_ops_dest, file_ops_checksum
+#   Opcionales: file_ops_owner, file_ops_group, file_ops_mode, file_ops_timeout
+# Salida: file_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Descargar el agente de monitoreo
+#     ansible.builtin.include_role:
+#       name: file_ops
+#       tasks_from: download
+#     vars:
+#       file_ops_url: https://artefactos.example.com/agentes/monitor-agent-2.3.0.jar
+#       file_ops_dest: /opt/apps/pagos-api/lib/monitor-agent.jar
+#       file_ops_checksum: '{{ pagos_artifact_checksum }}'
+#       file_ops_owner: pagos
+#       file_ops_group: pagos
+#       file_ops_mode: '0644'
+# --------------------------------------------------------------------------------------------------
+- name: File_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: File_ops | Descargar el archivo verificado
+  ansible.builtin.get_url:
+    url: "{{ file_ops_url }}"
+    dest: "{{ file_ops_dest }}"
+    checksum: "sha256:{{ file_ops_checksum }}"
+    owner: "{{ file_ops_owner | default(omit) }}"
+    group: "{{ file_ops_group | default(omit) }}"
+    mode: "{{ file_ops_mode | default(omit) }}"
+    timeout: "{{ file_ops_timeout | default(omit) }}"
+  register: file_ops_result

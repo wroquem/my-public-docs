@@ -1,0 +1,31 @@
+---
+# --------------------------------------------------------------------------------------------------
+# k8s_ops | check_access: Comprueba permisos para los recursos clasificados.
+#
+# Cuándo usarla: Antes de aplicar recursos clasificados.
+# Cómo funciona: k8s_ops | check_access: Comprueba permisos para todos los tipos clasificados por namespace.
+#   Entrada: k8s_ops_connection y k8s_ops_classified. Salida: falla si falta un permiso.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: k8s_ops_connection, k8s_ops_classified
+#   Opcionales: ninguna
+# Salida: Falla si falta alguno de los permisos necesarios.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: App | Comprobar permisos
+#     ansible.builtin.include_role:
+#       name: k8s_ops
+#       tasks_from: check_access
+#     vars:
+#       k8s_ops_connection: '{{ k8s_ops_session }}'
+#       k8s_ops_classified: '{{ k8s_ops_classified }}'
+# --------------------------------------------------------------------------------------------------
+- name: K8s_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: K8s_ops | Comprobar permisos por namespace y recurso
+  ansible.builtin.include_tasks: check_access_namespace.yml
+  loop: "{{ k8s_ops_classified | dict2items }}"
+  loop_control:
+    loop_var: __k8s_ops_namespace_entry
+    label: "{{ __k8s_ops_namespace_entry.key }}"

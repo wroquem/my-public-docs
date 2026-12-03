@@ -1,0 +1,29 @@
+---
+# Definición del execution environment (EE) de ansible-builder, esquema versión 3.
+# Construcción:  ansible-builder build --file execution-environment.yml --tag registry.example.com/ee/ee-deploy-k8s:1.0.0
+# Publicación:   podman push registry.example.com/ee/ee-deploy-k8s:1.0.0
+# Luego se registra en AAP con aap/execution_environments.yml.
+version: 3
+
+images:
+  base_image:
+    # Imagen base de Red Hat para AAP 2.6. Use la que corresponda a su versión de AAP
+    # (por ejemplo ansible-automation-platform-25 en AAP 2.5) y tenga iniciada sesión en
+    # registry.redhat.io antes de construir.
+    name: registry.redhat.io/ansible-automation-platform-26/ee-minimal-rhel9:latest
+
+dependencies:
+  # El rol exige ansible-core 2.18 como mínimo (meta/main.yml de strategy_deploy_k8s).
+  ansible_core:
+    package_pip: ansible-core==2.18.20
+  ansible_runner:
+    package_pip: ansible-runner
+  # Colecciones de Ansible (requirements.yml).
+  galaxy: requirements.yml
+  # Librerías Python que usan esas colecciones (requirements.txt).
+  python: requirements.txt
+  # Paquetes del sistema (bindep.txt): tar y gzip para extraer el paquete de manifiestos.
+  system: bindep.txt
+
+options:
+  package_manager_path: /usr/bin/microdnf

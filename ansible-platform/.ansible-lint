@@ -1,0 +1,15 @@
+---
+# ansible-lint en perfil production, el más estricto.
+profile: production
+exclude_paths:
+  - .ansible/
+  - aap/
+  - execution-environment/
+# galaxy[no-changelog]: las versiones de cada rol se describen en el README y en git, sin
+# archivo de cambios aparte.
+skip_list:
+  - galaxy[no-changelog]
+# El syntax-check de ansible-lint corre sin extra_vars; target llega en ejecución desde el
+# JSON del Job Template.
+extra_vars:
+  target: ocp-dev-demo

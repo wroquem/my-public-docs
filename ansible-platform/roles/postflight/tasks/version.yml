@@ -1,0 +1,50 @@
+---
+# --------------------------------------------------------------------------------------------------
+# postflight | version: Exige que el endpoint de versión devuelva exactamente la versión esperada.
+#
+# Cuándo usarla: Para confirmar que la versión que responde es exactamente la que se desplegó.
+# Cómo funciona: Versión: el endpoint debe devolver exactamente la versión esperada (comparación exacta para que
+#   1.0.0 no se confunda con 11.0.0).
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: postflight_url, postflight_expected_version, postflight_retries, postflight_delay,
+#     postflight_status_code
+#   Opcionales: postflight_ca_path
+# Salida: Ninguna; falla si la versión no coincide.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Verificar la versión desplegada
+#     ansible.builtin.include_role:
+#       name: postflight
+#       tasks_from: version
+#     vars:
+#       postflight_url: http://127.0.0.1:8080/actuator/info/version
+#       postflight_expected_version: 1.4.2
+#       postflight_retries: 10
+#       postflight_delay: 3
+#       postflight_status_code:
+#         - 200
+# --------------------------------------------------------------------------------------------------
+- name: Postflight | Exigir una versión semver
+  ansible.builtin.assert:
+    that: postflight_expected_version is match('^\d+\.\d+\.\d+$')
+    fail_msg: "postflight_expected_version debe cumplir ^\\d+\\.\\d+\\.\\d+$."
+    quiet: true
+
+- name: Postflight | Comprobar la versión desplegada
+  ansible.builtin.include_role:
+    name: flow_ops
+    tasks_from: http_health
+  when: "'windows' not in group_names"
+  vars:
+    flow_ops_url: "{{ postflight_url }}"
+    flow_ops_status_code: "{{ postflight_status_code }}"
+    flow_ops_content: "{{ postflight_expected_version }}"
+    flow_ops_content_exact: true
+    flow_ops_retries: "{{ postflight_retries }}"
+    flow_ops_delay: "{{ postflight_delay }}"
+    flow_ops_ca_path: "{{ postflight_ca_path | default(omit) }}"
+
+- name: Postflight | Comprobar la versión desplegada en Windows
+  ansible.builtin.include_tasks: version_windows.yml
+  when: "'windows' in group_names"

@@ -1,0 +1,9 @@
+---
+# Reglas del sabor vanilla para connect (identidad del rol, no valores del entorno).
+__k8s_ops_auths: [token, client_cert]
+__k8s_ops_auth_requires:
+  token: [k8s_ops_token]
+  client_cert: [k8s_ops_client_cert, k8s_ops_client_key]
+# Huella: no es OpenShift; cualquier versión.
+__k8s_ops_guard_openshift: false
+__k8s_ops_guard_version: ''

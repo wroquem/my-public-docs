@@ -1,0 +1,18 @@
+---
+# Adaptador EKS: aws eks get-token con la identidad IAM del nodo de control o del EE (rol de instancia, IRSA o perfil).
+# La sesión es un kubeconfig en memoria con un exec: el binario pide un token corto en cada llamada
+# y no se guarda ningún token.
+- name: K8s_ops | Armar el exec de eks
+  ansible.builtin.set_fact:
+    __k8s_ops_exec:
+      apiVersion: client.authentication.k8s.io/v1beta1
+      command: aws
+      args: >-
+        {{ ['--region', k8s_ops_region, 'eks', 'get-token', '--cluster-name', k8s_ops_cluster_ref, '--output', 'json'] }}
+      env: "{{ [] }}"
+      interactiveMode: Never
+      provideClusterInfo: false
+  no_log: true
+
+- name: K8s_ops | Armar el kubeconfig en memoria
+  ansible.builtin.import_tasks: connect_exec.yml

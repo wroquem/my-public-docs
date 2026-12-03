@@ -1,0 +1,65 @@
+---
+argument_specs:
+  read:
+    short_description: >-
+      Resuelve secretos por nombre estándar con una cadena ordenada de gestores (adaptador y resolver) y publica un
+      fact normalizado (nombre -> valor) más el gestor que resolvió cada uno, sin imprimir valores.
+    author:
+      - Equipo de plataforma
+    options:
+      secrets_ops_backend:
+        type: str
+        required: true
+        description: >-
+          Gestor principal, el primero de la cadena. Cada valor es un archivo tasks/backends/<backend>.yml; para
+          sumar un gestor se crea su archivo y se agrega aquí, sin tocar ninguna estrategia.
+        choices:
+          - ansible_vault
+          - infisical
+          - openbao
+          - cyberark
+      secrets_ops_fallback:
+        type: list
+        elements: str
+        required: true
+        description: >-
+          Gestores de respaldo, en el orden en que se prueban si el principal no está disponible o no tiene una
+          clave. Lista vacía = sin fallback. Sin repetidos ni el gestor principal. Una credencial inválida o un
+          permiso denegado nunca pasa al siguiente: falla en el acto.
+        choices:
+          - ansible_vault
+          - infisical
+          - openbao
+          - cyberark
+      secrets_ops_names:
+        type: list
+        elements: str
+        required: true
+        description: >-
+          Nombres estándar de los secretos que se piden; son las claves del fact de salida y deben existir en
+          secrets_ops_map. Patrón: ^[a-z][a-z0-9_]*$.
+      secrets_ops_map:
+        type: dict
+        required: true
+        description: >-
+          Contrato declarativo: nombre estándar -> ubicación. Cada entrada lleva path (ruta#clave común a todos
+          los gestores, por ejemplo lab/python-api/db#password) y, si un gestor guarda el secreto en otra
+          ubicación, backends (gestor -> ruta#clave). Formato de la ubicación ^[A-Za-z0-9][A-Za-z0-9/_.-]*#[A-Za-z0-9_.-]+$
+          (en OpenBao, ruta del motor KV v2; en Ansible Vault, la clave bajo secrets del archivo cifrado; en
+          Infisical, la carpeta del ambiente y el nombre del secreto).
+      secrets_ops_fact:
+        type: str
+        required: true
+        description: 'Nombre del fact de salida, un diccionario nombre estándar -> valor. Patrón: ^[a-z_][a-z0-9_]*$.'
+      secrets_ops_backend_options:
+        type: dict
+        required: true
+        description: >-
+          Opciones de cada gestor, indexadas por nombre de gestor; deben estar las de todos los gestores de la
+          cadena y las valida el archivo de cada backend. validate_certs es obligatorio en los gestores HTTP.
+          openbao: url (^https?://), token_file (ruta absoluta en el control node, fuera del repo), mount (motor
+          KV v2), validate_certs y timeout (segundos por petición). ansible_vault: file (ruta absoluta del YAML cifrado; la contraseña llega con
+          --vault-password-file desde una variable de entorno o un script, nunca desde el repo). infisical: url
+          (^https?://), environment (slug del ambiente), project_id_env, client_id_env y client_secret_env
+          (nombres de las variables de entorno del control node con el ID del proyecto y la Machine Identity de
+          Universal Auth), validate_certs y timeout.

@@ -1,0 +1,84 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-demo
+  namespace: demo
+  labels:
+    app.kubernetes.io/name: app-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: app-demo
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: app-demo
+    spec:
+      containers:
+        - name: app-demo
+          image: registry.example.com/demo/app-demo:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          # Variables de entorno: todo el ConfigMap, más una referencia a un Secret que ya existe
+          # en el namespace (el valor nunca viaja en el paquete).
+          envFrom:
+            - configMapRef:
+                name: app-demo-config
+          env:
+            - name: DB_CREDENTIAL
+              valueFrom:
+                secretKeyRef:
+                  name: app-demo-secret-ref
+                  key: valor
+          # Volumen: el archivo application.properties del ConfigMap.
+          volumeMounts:
+            - name: config
+              mountPath: /opt/app/config
+              readOnly: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+      volumes:
+        - name: config
+          configMap:
+            name: app-demo-config
+            items:
+              - key: application.properties
+                path: application.properties

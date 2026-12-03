@@ -1,0 +1,43 @@
+---
+# --------------------------------------------------------------------------------------------------
+# preflight | repository: Comprueba que el repositorio de artefactos responde.
+#
+# Cuándo usarla: Al inicio, para comprobar que el repositorio de artefactos responde desde el nodo.
+# Cómo funciona: Comprueba que el repositorio de artefactos responde desde el nodo.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: preflight_repository_url
+#   Opcionales: preflight_http_timeout
+# Salida: Ninguna; falla si no responde.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Comprobar el repositorio de artefactos
+#     ansible.builtin.include_role:
+#       name: preflight
+#       tasks_from: repository
+#     vars:
+#       preflight_repository_url: https://artefactos.example.com/
+#       preflight_http_timeout: 10
+# --------------------------------------------------------------------------------------------------
+- name: Preflight | Validar entradas
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Preflight | Consultar el repositorio desde Linux
+  when: "'windows' not in group_names"
+  block:
+    - name: Preflight | Consultar el repositorio
+      ansible.builtin.uri:
+        url: "{{ preflight_repository_url }}"
+        method: GET
+        return_content: false
+        timeout: "{{ __preflight_effective_http_timeout }}"
+      vars:
+        __preflight_effective_http_timeout: >-
+          {{ preflight_http_timeout if preflight_http_timeout is defined
+             else __preflight_specs.argument_specs.repository.options.preflight_http_timeout.default }}
+      check_mode: false
+      changed_when: false
+
+- name: Preflight | Consultar el repositorio desde Windows
+  ansible.builtin.include_tasks: repository_windows.yml
+  when: "'windows' in group_names"

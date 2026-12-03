@@ -1,0 +1,14 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-demo-config
+  namespace: demo
+  labels:
+    app.kubernetes.io/name: app-demo
+data:
+  APP_MODE: produccion
+  LOG_LEVEL: debug
+  application.properties: |
+    server.port=8080
+    app.greeting=Hola desde app-demo (configuración nueva)

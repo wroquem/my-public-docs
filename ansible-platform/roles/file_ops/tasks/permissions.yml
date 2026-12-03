@@ -1,0 +1,35 @@
+---
+# --------------------------------------------------------------------------------------------------
+# file_ops | permissions: Cambia propietario, grupo y modo de una ruta existente.
+#
+# Cuándo usarla: Para corregir propietario, grupo o modo de una ruta que ya existe.
+# Cómo funciona: Aplica propietario, grupo y modo a una ruta existente.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: file_ops_path
+#   Opcionales: file_ops_owner, file_ops_group, file_ops_mode, file_ops_recurse
+# Salida: file_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Ajustar los permisos de la configuración
+#     ansible.builtin.include_role:
+#       name: file_ops
+#       tasks_from: permissions
+#     vars:
+#       file_ops_path: /opt/apps/pagos-api/config
+#       file_ops_owner: pagos
+#       file_ops_group: pagos
+#       file_ops_mode: '0750'
+#       file_ops_recurse: true
+# --------------------------------------------------------------------------------------------------
+- name: File_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: File_ops | Cambiar los permisos
+  ansible.builtin.file:
+    path: "{{ file_ops_path }}"
+    owner: "{{ file_ops_owner | default(omit) }}"
+    group: "{{ file_ops_group | default(omit) }}"
+    mode: "{{ file_ops_mode | default(omit) }}"
+    recurse: "{{ file_ops_recurse | default(omit) }}"
+  register: file_ops_result

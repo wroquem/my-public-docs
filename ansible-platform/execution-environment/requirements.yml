@@ -1,0 +1,9 @@
+---
+# Colecciones que necesita strategy_deploy_k8s. Todo lo demás es ansible.builtin.
+collections:
+  # Módulos k8s, k8s_info, k8s_scale y k8s_cluster_info (rol k8s_ops).
+  - name: kubernetes.core
+    version: "6.6.0"
+  # Módulo openshift_auth: canje de usuario y clave por un token OAuth (adaptador openshift de k8s_ops).
+  - name: community.okd
+    version: "6.0.0"

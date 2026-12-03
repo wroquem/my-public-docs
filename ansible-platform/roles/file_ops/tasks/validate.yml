@@ -1,0 +1,36 @@
+---
+# Valida los patrones que argument_specs no puede expresar. Solo comprueba las opciones
+# que la llamada informó, para servir a todos los entry points con un único archivo.
+- name: File_ops | Exigir rutas absolutas
+  ansible.builtin.assert:
+    that: __file_ops_item is match('^/')
+    fail_msg: "La ruta '{{ __file_ops_item }}' debe ser absoluta (patrón ^/)."
+    quiet: true
+  loop: >-
+    {{ ([file_ops_dest, file_ops_src, file_ops_path] | select('defined') | list)
+       + (file_ops_paths if file_ops_paths is defined else []) }}
+  loop_control:
+    loop_var: __file_ops_item
+
+- name: File_ops | Impedir el borrado de la raíz
+  ansible.builtin.assert:
+    that: file_ops_paths | map('regex_replace', '/+$', '') | select('equalto', '') | list | length == 0
+    fail_msg: "No se permite borrar la raíz del sistema de archivos."
+    quiet: true
+  when: file_ops_paths is defined
+
+- name: File_ops | Exigir URL y checksum válidos en la descarga
+  ansible.builtin.assert:
+    that:
+      - file_ops_url is match('^https?://')
+      - file_ops_checksum is match('^[0-9a-f]{64}$')
+    fail_msg: "file_ops_url debe cumplir ^https?:// y file_ops_checksum ^[0-9a-f]{64}$."
+    quiet: true
+  when: file_ops_url is defined
+
+- name: File_ops | Exigir %s en la orden de validación
+  ansible.builtin.assert:
+    that: "'%s' in file_ops_validate"
+    fail_msg: "file_ops_validate debe incluir %s (ruta del temporal), por ejemplo 'visudo -cf %s'."
+    quiet: true
+  when: file_ops_validate is defined

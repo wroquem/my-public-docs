@@ -1,0 +1,9 @@
+---
+# Reglas del sabor openshift para connect (identidad del rol, no valores del entorno).
+__k8s_ops_auths: [token, oauth]
+__k8s_ops_auth_requires:
+  token: [k8s_ops_token]
+  oauth: [k8s_ops_username, k8s_ops_password]
+# Huella: expone el grupo config.openshift.io.
+__k8s_ops_guard_openshift: true
+__k8s_ops_guard_version: ''

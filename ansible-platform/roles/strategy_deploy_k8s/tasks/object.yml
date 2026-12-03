@@ -1,0 +1,26 @@
+---
+- name: Strategy_deploy_k8s | Aplicar objeto
+  ansible.builtin.include_role:
+    name: k8s_ops
+    tasks_from: apply
+    apply:
+      no_log: true
+  vars:
+    k8s_ops_connection: "{{ k8s_ops_session }}"
+    k8s_ops_namespace: "{{ __prepared.object.namespace }}"
+    k8s_ops_definition: "{{ __prepared.definition }}"
+  no_log: true
+- name: Strategy_deploy_k8s | Registrar objeto aplicado
+  ansible.builtin.set_fact:
+    __strategy_deploy_k8s_applied: >-
+      {{ __strategy_deploy_k8s_applied + [{'object': __prepared.object, 'previous': __prepared.previous, 'changed':
+      k8s_ops_result.changed}] }}
+    __strategy_deploy_k8s_config_changed: >-
+      {{ (__strategy_deploy_k8s_config_changed + [__prepared.object.namespace]) | unique if __prepared.group == 'config' and k8s_ops_result.changed else
+      __strategy_deploy_k8s_config_changed }}
+    __strategy_deploy_k8s_workload_changed: "{{ __strategy_deploy_k8s_workload_changed or (__prepared.group == 'workload' and k8s_ops_result.changed) }}"
+    __strategy_deploy_k8s_workloads: >-
+      {{ __strategy_deploy_k8s_workloads + [{'kind': __prepared.object.kind, 'name': __prepared.object.name,
+      'namespace': __prepared.object.namespace}] if __prepared.group == 'workload' else
+      __strategy_deploy_k8s_workloads }}
+  no_log: true

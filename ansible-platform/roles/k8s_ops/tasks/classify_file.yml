@@ -1,0 +1,18 @@
+---
+- name: K8s_ops | Leer metadatos sin conservar documentos
+  ansible.builtin.set_fact:
+    __k8s_ops_extraction: "{{ lookup('ansible.builtin.file', __k8s_ops_file) | k8s_classify_metadata(k8s_ops_namespace) }}"
+  no_log: true
+
+- name: K8s_ops | Exigir YAML y metadatos válidos
+  ansible.builtin.assert:
+    that: __k8s_ops_extraction.valid
+    fail_msg: "No se pudo leer YAML o metadata en {{ __k8s_ops_file }}."
+    quiet: true
+
+- name: K8s_ops | Validar y agrupar documentos
+  ansible.builtin.include_tasks: classify_document.yml
+  loop: "{{ __k8s_ops_extraction.documents }}"
+  loop_control:
+    loop_var: __k8s_ops_document
+    label: "{{ __k8s_ops_file }}"

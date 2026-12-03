@@ -1,0 +1,45 @@
+---
+# --------------------------------------------------------------------------------------------------
+# preflight | disk: Exige un mínimo de espacio libre en el sistema de archivos de una ruta.
+#
+# Cuándo usarla: Al inicio de la estrategia, para no empezar si no hay espacio en disco.
+# Cómo funciona: Mide el espacio libre con df y exige el mínimo. Solo lee, así que corre también en --check.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: preflight_disk_path, preflight_disk_min_mb
+#   Opcionales: ninguna
+# Salida: Ninguna; falla si hay menos espacio del pedido.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Exigir espacio libre en /opt
+#     ansible.builtin.include_role:
+#       name: preflight
+#       tasks_from: disk
+#     vars:
+#       preflight_disk_path: /opt/apps
+#       preflight_disk_min_mb: 2048
+# --------------------------------------------------------------------------------------------------
+- name: Preflight | Validar entradas
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Preflight | Medir el disco en Linux
+  when: "'windows' not in group_names"
+  block:
+    - name: Preflight | Medir el espacio libre
+      ansible.builtin.command:
+        argv: [df, --output=avail, -BM, "{{ preflight_disk_path }}"]
+      register: __preflight_df
+      check_mode: false
+      changed_when: false
+
+    - name: Preflight | Exigir el espacio mínimo
+      ansible.builtin.assert:
+        that: (__preflight_df.stdout_lines[-1] | trim | regex_replace('M$', '') | int) >= (preflight_disk_min_mb | int)
+        fail_msg: >-
+          Espacio libre insuficiente en {{ preflight_disk_path }}: {{ __preflight_df.stdout_lines[-1] | trim }}
+          y se exigen {{ preflight_disk_min_mb }}M.
+        quiet: true
+
+- name: Preflight | Medir el disco en Windows
+  ansible.builtin.include_tasks: disk_windows.yml
+  when: "'windows' in group_names"

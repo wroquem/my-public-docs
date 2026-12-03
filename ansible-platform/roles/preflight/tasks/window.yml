@@ -1,0 +1,86 @@
+---
+# --------------------------------------------------------------------------------------------------
+# preflight | window: Exige que la hora del nodo caiga en la ventana de cambios y fuera de los congelamientos.
+#
+# Cuándo usarla: Al inicio, para no desplegar fuera de la ventana de cambios acordada ni en un congelamiento
+#   (cierre de mes, campaña).
+# Cómo funciona: Lee la fecha y hora del nodo en la zona de la ventana (date con TZ y LC_ALL=C; solo lee, corre
+#   también en --check) y falla si hoy está congelado, si el día no está permitido o si la hora queda fuera de
+#   [inicio, fin). Una ventana con fin menor que el inicio cruza la medianoche; el día que cuenta es el de la hora
+#   actual.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: preflight_window_timezone, preflight_window_start, preflight_window_end
+#   Opcionales: preflight_window_days, preflight_window_freeze
+# Salida: Ninguna; falla fuera de la ventana, en un día no permitido o en un congelamiento.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Exigir la ventana de cambios nocturna
+#     ansible.builtin.include_role:
+#       name: preflight
+#       tasks_from: window
+#     vars:
+#       preflight_window_timezone: America/Lima
+#       preflight_window_start: '22:00'
+#       preflight_window_end: 05:00
+#       preflight_window_days:
+#         - mon
+#         - tue
+#         - wed
+#         - thu
+#       preflight_window_freeze:
+#         - start: '2026-12-20'
+#           end: '2027-01-05'
+#           motivo: congelamiento de fin de año
+# --------------------------------------------------------------------------------------------------
+- name: Preflight | Validar entradas
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Preflight | Leer la hora en la zona de la ventana
+  ansible.builtin.command:
+    argv: [date, '+%Y-%m-%d %H:%M %a']
+  environment:
+    TZ: "{{ preflight_window_timezone }}"
+    LC_ALL: C
+  register: __preflight_now
+  changed_when: false
+  check_mode: false
+  when: "'windows' not in group_names"
+
+- name: Preflight | Leer la hora de la ventana para un nodo Windows
+  ansible.builtin.include_tasks: window_windows.yml
+  when: "'windows' in group_names"
+
+- name: Preflight | Calcular la fecha, la hora y el día
+  ansible.builtin.set_fact:
+    __preflight_today: "{{ __preflight_now.stdout.split()[0] }}"
+    __preflight_hhmm: "{{ __preflight_now.stdout.split()[1] }}"
+    __preflight_day: "{{ __preflight_now.stdout.split()[2] | lower }}"
+
+- name: Preflight | Exigir que hoy no esté congelado
+  ansible.builtin.assert:
+    that: __preflight_freeze | length == 0
+    fail_msg: "Hoy ({{ __preflight_today }}) hay congelamiento de cambios: {{ __preflight_freeze | map(attribute='motivo') | join('; ') }}."
+    quiet: true
+  vars:
+    __preflight_freeze: >-
+      {{ (preflight_window_freeze if preflight_window_freeze is defined else [])
+         | selectattr('start', 'le', __preflight_today) | selectattr('end', 'ge', __preflight_today) | list }}
+
+- name: Preflight | Exigir un día permitido
+  ansible.builtin.assert:
+    that: __preflight_day in preflight_window_days
+    fail_msg: "Hoy es {{ __preflight_day }} en {{ preflight_window_timezone }}; la ventana permite {{ preflight_window_days | join(', ') }}."
+    quiet: true
+  when: preflight_window_days is defined
+
+- name: Preflight | Exigir la hora dentro de la ventana
+  ansible.builtin.assert:
+    that: >-
+      (preflight_window_start <= __preflight_hhmm < preflight_window_end)
+      if preflight_window_start <= preflight_window_end
+      else (__preflight_hhmm >= preflight_window_start or __preflight_hhmm < preflight_window_end)
+    fail_msg: >-
+      Son las {{ __preflight_hhmm }} en {{ preflight_window_timezone }}; la ventana de cambios es de
+      {{ preflight_window_start }} a {{ preflight_window_end }}.
+    quiet: true

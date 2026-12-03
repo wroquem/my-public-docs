@@ -1,0 +1,3 @@
+---
+strategy_deploy_k8s_stack: deploy-k8s
+strategy_deploy_k8s_strategy: rolling

@@ -1,0 +1,17 @@
+---
+# Inventario de AAP alimentado desde el propio proyecto: AAP lee inventories/dev/hosts.yml y
+# carga group_vars y host_vars que están junto a él.
+controller_inventories:
+  - name: k8s-dev
+    description: Destinos de API de clúster del entorno dev
+    organization: Default
+
+controller_inventory_sources:
+  - name: k8s-dev-desde-git
+    inventory: k8s-dev
+    source: scm
+    source_project: ansible-platform
+    source_path: inventories/dev/hosts.yml
+    overwrite: true
+    overwrite_vars: true
+    update_on_launch: true

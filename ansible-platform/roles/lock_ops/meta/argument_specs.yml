@@ -1,0 +1,34 @@
+---
+argument_specs:
+  acquire:
+    short_description: Toma el lock (mkdir atómico) o falla diciendo qué corrida lo tiene.
+    author:
+      - Equipo de plataforma
+    options:
+      lock_ops_path:
+        type: path
+        required: true
+        description: 'Directorio del lock en el nodo que guarda el lock. Patrón: ^/ (ruta absoluta).'
+      lock_ops_owner:
+        type: str
+        required: true
+        description: 'Quién toma el lock (el run_id de la corrida); se escribe en el lock. Patrón: ^[A-Za-z0-9_.:-]+$.'
+      lock_ops_stale_seconds:
+        type: int
+        required: true
+        description: >-
+          Antigüedad en segundos a partir de la cual un lock se considera huérfano (una corrida que
+          murió sin soltarlo) y se reemplaza avisando. 0 desactiva el reemplazo.
+  release:
+    short_description: Suelta el lock si lo tiene el dueño indicado.
+    author:
+      - Equipo de plataforma
+    options:
+      lock_ops_path:
+        type: path
+        required: true
+        description: 'Directorio del lock. Patrón: ^/ (ruta absoluta).'
+      lock_ops_owner:
+        type: str
+        required: true
+        description: 'Dueño que suelta el lock; si el lock es de otra corrida no se toca. Patrón: ^[A-Za-z0-9_.:-]+$.'

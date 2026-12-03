@@ -49,7 +49,7 @@ oc --loglevel=4 -n mi-namespace replace -f manifiestos/configmap-recursos.yml
 <h2>Patrón recomendado con Ansible</h2>
 <p>La estrategia <code>strategy_deploy_k8s</code> aplica los manifiestos YAML recibidos de forma idempotente y cubre los tres escenarios: solo ConfigMap, solo Deployment, y ConfigMap más Deployment. El enfoque anterior tenía dos estrategias (<code>strategy_deploy_k8s_deployment</code> y <code>strategy_deploy_k8s_configmap</code>); se conservan documentadas más abajo. Consulta la <a href="estrategia-deploy-k8s.html">página interactiva</a> y los archivos de la <a href="diagramas/">carpeta de diagramas</a>.</p>
 <p>La construcción de la imagen queda fuera de Ansible. La herramienta de CI/CD construye la imagen, la publica en el registro de contenedores con un tag de versión y, por separado, publica el <code>tar.gz</code> de manifiestos en un repositorio generic de Artifactory. La referencia de la imagen vive en el <code>deployment.yml</code>, con el tag que fijó el CI. Ansible no construye imágenes, no las descarga y no hace <code>oc login</code> con usuario y contraseña: OpenShift baja la imagen del registro al aplicar el Deployment.</p>
-<p>El job template de AAP recibe el JSON de <code>extra_vars</code> (<code>target</code>, <code>app_name</code>, <code>namespace</code>, <code>artifact_url</code>, <code>artifact_sha256</code> y, si aplica, <code>k8s_manifests</code> y <code>k8s_restart_after_config</code>). El playbook <code>deploy_k8s.yml</code> llama a <code>strategy_deploy_k8s</code>.</p>
+<p>El job template de AAP recibe el JSON de <code>extra_vars</code> (<code>target</code>, <code>app_name</code>, <code>namespace</code>, <code>artifact_url</code>, <code>artifact_sha256</code>, <code>k8s_manifest_kinds</code> y, si aplica, <code>k8s_restart_after_config</code>). El playbook mínimo <code>deploy_k8s.yml</code> solo declara <code>name</code>, <code>hosts: "{{ target }}"</code> y <code>roles: [strategy_deploy_k8s]</code>, sin <code>vars:</code> ni <code>vars_files:</code>: todo llega por la precedencia de variables, y las extra_vars del Job Template son las de mayor precedencia. Un ejemplo ejecutable de punta a punta está en la carpeta <a href="../ansible-platform/explicacion.html">ansible-platform</a>.</p>
 <p>La herramienta de CI/CD o el orquestador de releases se queda en: compilar, construir la imagen, publicarla en el registro, publicar el <code>tar.gz</code> de manifiestos y lanzar el job de AAP. El despliegue lo ejecuta AAP.</p>
 <h2>Prerrequisitos</h2>
 <p>Antes de correr el primer job:</p>
@@ -214,9 +214,10 @@ despliegue_habilitado: true
 </ul>
 <h3>k8s_ops, operación classify — NUEVO</h3>
 <ul>
-<li>Propósito: listar los YAML del paquete (con <code>file_ops.find</code>; o solo los de <code>k8s_manifests</code>, si vino esa variable), leer el campo <code>kind</code> de cada documento y agruparlos.</li>
+<li>Propósito: listar todos los YAML del paquete (con <code>file_ops.find</code>), leer el campo <code>kind</code> de cada documento, agruparlos y comprobarlos contra <code>k8s_manifest_kinds</code>, que es obligatoria.</li>
 <li>Soporta un YAML con varios documentos separados por <code>---</code>, con el filtro <code>from_yaml_all</code> de Ansible.</li>
-<li>Valida cada kind contra la lista permitida (Secret, ConfigMap, Service, Deployment, StatefulSet, Route). Si aparece otro, o falta <code>kind</code>, el job falla aquí, sin tocar el clúster.</li>
+<li>Valida cada kind contra la lista permitida (Secret, ConfigMap, Service, Deployment, StatefulSet, HorizontalPodAutoscaler, Route). Si aparece otro, o falta <code>kind</code>, el job falla aquí, sin tocar el clúster.</li>
+<li><code>k8s_manifest_kinds</code> es una declaración, no un filtro. Si un tipo declarado no está en el paquete, o está fuera del catálogo, el job falla aquí. Si el paquete trae un tipo permitido que no se declaró, se emite un aviso y se aplica igual.</li>
 <li>Salida: <code>k8s_ops_classified</code>, manifiestos agrupados por namespace y por kind: <code>config</code>, <code>service</code>, <code>workload</code>, <code>route</code>. El <code>namespace</code> del JSON es el valor por defecto; si un YAML trae <code>metadata.namespace</code>, ese manda.</li>
 </ul>
 <h3>template_ops, operación render</h3>
@@ -311,7 +312,7 @@ despliegue_habilitado: true
 <ol start="12">
 <li><code>deploy_record.finish</code>: cierra el registro con OK o FALLÓ. Escribe el fact local y una línea en el log, si corresponde.</li>
 </ol>
-<p><strong>Los tres escenarios</strong> (lo que cambia es el contenido del paquete, que lo arma el CI; la única diferencia en el JSON es el flag, y solo importa en solo ConfigMap):</p>
+<p><strong>Los tres escenarios</strong> (lo que cambia es el contenido del paquete, que lo arma el CI; en el JSON cambian los tipos declarados y, en solo ConfigMap, el flag de reinicio):</p>
 <table>
 <thead>
 <tr>
@@ -325,25 +326,25 @@ despliegue_habilitado: true
 <tr>
 <td>Solo Deployment</td>
 <td><code>deployment.yml</code></td>
-<td>Sin flag</td>
+<td><code>k8s_manifest_kinds: ["Deployment"]</code></td>
 <td>8 y 10</td>
 </tr>
 <tr>
 <td>Solo ConfigMap</td>
 <td><code>configmap.yml</code></td>
-<td><code>k8s_restart_after_config: true</code></td>
+<td><code>k8s_manifest_kinds: ["ConfigMap"]</code> y <code>k8s_restart_after_config: true</code></td>
 <td>8, 9 si el flag está en <code>true</code>, 10</td>
 </tr>
 <tr>
 <td>ConfigMap y Deployment</td>
 <td>Los dos</td>
-<td>Sin flag</td>
+<td><code>k8s_manifest_kinds: ["ConfigMap", "Deployment"]</code></td>
 <td>8 (config primero) y 10, sin restart</td>
 </tr>
 </tbody>
 </table>
 <h2>JSON del Job Template</h2>
-<p>Obligatorios: <code>target</code> (alias del inventario; elige el clúster), <code>app_name</code>, <code>namespace</code>, <code>artifact_url</code> (<code>tar.gz</code> de manifiestos en un repositorio generic de Artifactory) y <code>artifact_sha256</code>. Opcionales: <code>k8s_manifests</code> (subconjunto del paquete; vacío = aplica todo) y <code>k8s_restart_after_config</code> (por defecto <code>false</code>; solo importa en solo ConfigMap).</p>
+<p>Obligatorios: <code>target</code> (alias del inventario; elige el clúster), <code>app_name</code>, <code>namespace</code>, <code>artifact_url</code> (<code>tar.gz</code> de manifiestos en un repositorio generic de Artifactory) y <code>artifact_sha256</code>. También es obligatoria <code>k8s_manifest_kinds</code> (lista de tipos que el paquete debe traer; ver <code>classify</code>). Opcionales: <code>k8s_restart_after_config</code> (por defecto <code>false</code>; solo importa en solo ConfigMap) y <code>strategy_deploy_k8s_restart_targets</code> (cargas externas al paquete que se reinician tras el cambio de configuración). Las claves del JSON se llaman exactamente igual que las variables; las extra_vars ganan sobre <code>group_vars</code>, <code>host_vars</code> y los valores del rol.</p>
 <p>Las credenciales nunca van en el JSON: salen de las Credentials de AAP o del gestor de secretos, vía <code>secrets_ops.read</code>, e inyectadas como variables de entorno o archivos.</p>
 <p><strong>Solo ConfigMap</strong></p>
 <pre><code class="language-json">{
@@ -352,7 +353,11 @@ despliegue_habilitado: true
   &quot;namespace&quot;: &quot;pagos-dev&quot;,
   &quot;artifact_url&quot;: &quot;https://artifactory.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz&quot;,
   &quot;artifact_sha256&quot;: &quot;c3d4e5f67890abcdef1234567890abcdef1234567890abcdef1234567890ab12&quot;,
-  &quot;k8s_restart_after_config&quot;: true
+  &quot;k8s_manifest_kinds&quot;: [&quot;ConfigMap&quot;],
+  &quot;k8s_restart_after_config&quot;: true,
+  &quot;strategy_deploy_k8s_restart_targets&quot;: [
+    {&quot;kind&quot;: &quot;Deployment&quot;, &quot;name&quot;: &quot;ms-pagos&quot;, &quot;namespace&quot;: &quot;pagos-dev&quot;}
+  ]
 }
 </code></pre>
 <p><strong>Solo Deployment</strong></p>
@@ -361,7 +366,8 @@ despliegue_habilitado: true
   &quot;app_name&quot;: &quot;ms-pagos&quot;,
   &quot;namespace&quot;: &quot;pagos-dev&quot;,
   &quot;artifact_url&quot;: &quot;https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz&quot;,
-  &quot;artifact_sha256&quot;: &quot;ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890&quot;
+  &quot;artifact_sha256&quot;: &quot;ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890&quot;,
+  &quot;k8s_manifest_kinds&quot;: [&quot;Deployment&quot;]
 }
 </code></pre>
 <p><strong>ConfigMap y Deployment</strong></p>
@@ -370,13 +376,14 @@ despliegue_habilitado: true
   &quot;app_name&quot;: &quot;ms-pagos&quot;,
   &quot;namespace&quot;: &quot;pagos-dev&quot;,
   &quot;artifact_url&quot;: &quot;https://artifactory.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz&quot;,
-  &quot;artifact_sha256&quot;: &quot;e5f67890abcdef1234567890abcdef1234567890abcdef1234567890abcdef12&quot;
+  &quot;artifact_sha256&quot;: &quot;e5f67890abcdef1234567890abcdef1234567890abcdef1234567890abcdef12&quot;,
+  &quot;k8s_manifest_kinds&quot;: [&quot;ConfigMap&quot;, &quot;Deployment&quot;]
 }
 </code></pre>
 <h2>De capa en capa: cómo viajan las variables</h2>
 <p>El ejemplo concreto es el escenario de <strong>solo Deployment</strong> de <code>ms-pagos</code> <code>1.4.2</code>, con <code>namespace: pagos-dev</code> y <code>target: ocp-dev-pagos</code>. En cada capa se muestra la <strong>clave y el valor</strong>. La variable solo cambia de nombre al llegar al rol atómico.</p>
-<p>En <strong>solo ConfigMap</strong> el JSON añade <code>k8s_restart_after_config: true</code> y cambian <code>artifact_url</code> (<code>https://artifactory.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz</code>) y <code>artifact_sha256</code>. En <strong>ConfigMap + Deployment</strong> solo cambian la URL (<code>https://artifactory.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz</code>) y el hash. El flag no va.</p>
-<p>Los nombres de las variables atómicas salen de <code>argument_specs.yml</code> del laboratorio v2.12.0. Los marcados como <strong>NUEVO</strong> son propuestos (<code>k8s_ops.classify</code>, <code>k8s_ops.rollout_restart</code>, el adaptador de gestor de secretos (p. ej. CyberArk) en <code>secrets_ops.read</code>, y el propio <code>strategy_deploy_k8s</code>).</p>
+<p>En <strong>solo ConfigMap</strong> el JSON declara <code>k8s_manifest_kinds: ["ConfigMap"]</code>, añade <code>k8s_restart_after_config: true</code> y la carga a reiniciar en <code>strategy_deploy_k8s_restart_targets</code>, y cambian <code>artifact_url</code> (<code>https://artifactory.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz</code>) y <code>artifact_sha256</code>. En <strong>ConfigMap + Deployment</strong> cambian la URL (<code>https://artifactory.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz</code>), el hash y los tipos declarados (<code>["ConfigMap", "Deployment"]</code>). El flag no va.</p>
+<p>Los nombres de las variables atómicas salen de <code>argument_specs.yml</code> del laboratorio v2.13.0. Los marcados como <strong>NUEVO</strong> son propuestos (<code>k8s_ops.classify</code>, <code>k8s_ops.rollout_restart</code>, el adaptador de gestor de secretos (p. ej. CyberArk) en <code>secrets_ops.read</code>, y el propio <code>strategy_deploy_k8s</code>).</p>
 <h3>Variables del JSON del Job Template</h3>
 <table>
 <thead>
@@ -408,7 +415,7 @@ despliegue_habilitado: true
 <td><code>app_name: ms-pagos</code></td>
 <td><code>app_name: ms-pagos</code></td>
 <td><code>extra_vars.json&lt;br&gt;app_name: ms-pagos</code></td>
-<td><code>vars:&lt;br&gt;  app_name: "{{ app_name }}"</code></td>
+<td><code>Sin vars: en el playbook.&lt;br&gt;El rol lee app_name&lt;br&gt;por su nombre, como llega.</code></td>
 <td><code>app_name: ms-pagos</code></td>
 <td><code>deploy_record.start / .finish&lt;br&gt;deploy_record_app: ms-pagos&lt;br&gt;pasos 3 y 12</code></td>
 </tr>
@@ -418,7 +425,7 @@ despliegue_habilitado: true
 <td><code>namespace: pagos-dev</code></td>
 <td><code>namespace: pagos-dev</code></td>
 <td><code>extra_vars.json&lt;br&gt;namespace: pagos-dev</code></td>
-<td><code>vars:&lt;br&gt;  namespace: "{{ namespace }}"</code></td>
+<td><code>Sin vars: en el playbook.&lt;br&gt;El rol lee namespace&lt;br&gt;por su nombre, como llega.</code></td>
 <td><code>namespace: pagos-dev&lt;br&gt;Default; gana metadata.namespace&lt;br&gt;del YAML, si viene.</code></td>
 <td><code>k8s_ops.classify / info / apply /&lt;br&gt;rollout_* / rollback&lt;br&gt;k8s_ops_namespace: pagos-dev&lt;br&gt;pasos 5, 7, 8, 9, 10 y 11</code></td>
 </tr>
@@ -428,7 +435,7 @@ despliegue_habilitado: true
 <td><code>artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
 <td><code>artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
 <td><code>extra_vars.json&lt;br&gt;artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
-<td><code>vars:&lt;br&gt;  artifact_url: "{{ artifact_url }}"</code></td>
+<td><code>Sin vars: en el playbook.&lt;br&gt;El rol lee artifact_url&lt;br&gt;por su nombre, como llega.</code></td>
 <td><code>artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
 <td><code>file_ops.download&lt;br&gt;file_ops_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz&lt;br&gt;paso 4</code></td>
 </tr>
@@ -438,19 +445,19 @@ despliegue_habilitado: true
 <td><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
 <td><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
 <td><code>extra_vars.json&lt;br&gt;artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
-<td><code>vars:&lt;br&gt;  artifact_sha256: "{{ artifact_sha256 }}"</code></td>
+<td><code>Sin vars: en el playbook.&lt;br&gt;El rol lee artifact_sha256&lt;br&gt;por su nombre, como llega.</code></td>
 <td><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
 <td><code>file_ops.download&lt;br&gt;file_ops_checksum: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890&lt;br&gt;paso 4&lt;br&gt;También: deploy_record_artifact_checksum&lt;br&gt;pasos 3 y 12</code></td>
 </tr>
 <tr>
-<td><code>k8s_manifests</code></td>
-<td>JSON (opcional)</td>
-<td><code>No viene en este ejemplo.&lt;br&gt;Default del rol: []</code></td>
-<td><code>No es extra_vars en este job.&lt;br&gt;Vale el default: []</code></td>
-<td><code>No está en extra_vars.json.&lt;br&gt;El rol aplica [] = todo el paquete.</code></td>
-<td><code>vars:&lt;br&gt;  k8s_manifests: "{{ k8s_manifests \| default([]) }}"&lt;br&gt;→ []</code></td>
-<td><code>k8s_manifests: []</code></td>
-<td><code>k8s_ops.classify  NUEVO&lt;br&gt;k8s_ops_manifests: []&lt;br&gt;(vacío = todos los YAML)&lt;br&gt;paso 5</code></td>
+<td><code>k8s_manifest_kinds</code></td>
+<td>JSON (obligatorio)</td>
+<td><code>k8s_manifest_kinds: ["Deployment"]</code></td>
+<td><code>k8s_manifest_kinds: ["Deployment"]</code></td>
+<td><code>extra_vars.json&lt;br&gt;k8s_manifest_kinds: ["Deployment"]</code></td>
+<td><code>Sin vars: en el playbook.&lt;br&gt;El rol lee k8s_manifest_kinds&lt;br&gt;por su nombre, como llega.</code></td>
+<td><code>k8s_manifest_kinds: ["Deployment"]</code></td>
+<td><code>k8s_ops.classify&lt;br&gt;k8s_ops_kinds: ["Deployment"]&lt;br&gt;Declaración: el paquete debe traer&lt;br&gt;esos tipos; si falta uno o está fuera&lt;br&gt;del catálogo, falla.&lt;br&gt;paso 5</code></td>
 </tr>
 <tr>
 <td><code>k8s_restart_after_config</code></td>
@@ -458,7 +465,7 @@ despliegue_habilitado: true
 <td><code>No viene en este ejemplo&lt;br&gt;(solo Deployment).&lt;br&gt;Default del rol: false&lt;br&gt;En solo ConfigMap: true</code></td>
 <td><code>No es extra_vars en este job.&lt;br&gt;Vale el default: false</code></td>
 <td><code>No está en extra_vars.json.&lt;br&gt;El rol aplica false.</code></td>
-<td><code>vars:&lt;br&gt;  k8s_restart_after_config:&lt;br&gt;    "{{ k8s_restart_after_config \| default(false) }}"&lt;br&gt;→ false</code></td>
+<td><code>Sin vars: en el playbook.&lt;br&gt;El rol lee k8s_restart_after_config&lt;br&gt;por su nombre, como llega.</code></td>
 <td><code>k8s_restart_after_config: false&lt;br&gt;Con Deployment se ignora.&lt;br&gt;Solo manda en solo ConfigMap.</code></td>
 <td><code>La estrategia lo evalúa en el paso 9.&lt;br&gt;Si fuera true y solo ConfigMap:&lt;br&gt;k8s_ops.rollout_restart  NUEVO</code></td>
 </tr>
@@ -776,7 +783,7 @@ despliegue_habilitado: true
 <td><code>app_name: ms-pagos</code></td>
 <td><code>app_name: ms-pagos</code></td>
 <td><code>extra_vars.json&lt;br&gt;app_name: ms-pagos</code></td>
-<td><code>vars:&lt;br&gt;  app_name: "{{ app_name }}"</code></td>
+<td><code>Sin vars: en el playbook.&lt;br&gt;El rol lee deploy_record_app&lt;br&gt;por su nombre, como llega.</code></td>
 <td><code>app_name: ms-pagos&lt;br&gt;→ deploy_record_app: ms-pagos</code></td>
 <td><code>deploy_record.start / .finish&lt;br&gt;deploy_record_app: ms-pagos&lt;br&gt;pasos 3 y 12</code></td>
 </tr>
@@ -796,7 +803,7 @@ despliegue_habilitado: true
 <td><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
 <td><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
 <td><code>extra_vars.json&lt;br&gt;artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
-<td><code>vars:&lt;br&gt;  artifact_sha256: "{{ artifact_sha256 }}"</code></td>
+<td><code>Sin vars: en el playbook.&lt;br&gt;El rol lee deploy_record_artifact_checksum&lt;br&gt;por su nombre, como llega.</code></td>
 <td><code>deploy_record_artifact_checksum: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
 <td><code>deploy_record.start / .finish&lt;br&gt;deploy_record_artifact_checksum: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890&lt;br&gt;pasos 3 y 12</code></td>
 </tr>
@@ -833,26 +840,16 @@ despliegue_habilitado: true
 </tbody>
 </table>
 <p>Las rutas de esa tabla se detallan arriba, en <code>deploy_record</code>, operaciones start y finish: <code>deploy_record_facts_dir</code> es el directorio estándar de custom facts de Ansible; <code>deploy_record_log_dir</code> es nuestro y se puede cambiar.</p>
-<p>Orden de prioridad, de más débil a más fuerte: defaults del rol &lt; <code>group_vars</code> &lt; <code>host_vars</code> &lt; <code>vars</code> del playbook &lt; extra_vars del Job Template, que siempre ganan.</p>
+<p>Orden de prioridad, de más débil a más fuerte: valores propios del rol &lt; <code>group_vars</code> &lt; <code>host_vars</code> &lt; extra_vars del Job Template &lt; extra_vars del lanzamiento por API, que siempre ganan.</p>
 <h3>Playbook e inventario</h3>
 <pre><code class="language-yaml"># deploy_k8s.yml
-- name: Despliegue K8s
+---
+- name: Desplegar manifiestos Kubernetes
   hosts: &quot;{{ target }}&quot;
-  gather_facts: false
   roles:
-    - role: strategy_deploy_k8s
-      vars:
-        app_name: &quot;{{ app_name }}&quot;
-        namespace: &quot;{{ namespace }}&quot;
-        artifact_url: &quot;{{ artifact_url }}&quot;
-        artifact_sha256: &quot;{{ artifact_sha256 }}&quot;
-        k8s_manifests: &quot;{{ k8s_manifests | default([]) }}&quot;
-        k8s_restart_after_config: &quot;{{ k8s_restart_after_config | default(false) }}&quot;
+    - strategy_deploy_k8s
 </code></pre>
-<pre><code class="language-yaml"># roles/strategy_deploy_k8s/defaults/main.yml
-k8s_restart_after_config: false
-k8s_manifests: []   # vacío = aplica todo el paquete
-</code></pre>
+<p>El playbook no declara <code>vars:</code> ni <code>vars_files:</code>. Cada valor llega con su nombre exacto desde la fuente que corresponda: el JSON del lanzamiento (extra_vars, la de mayor precedencia), <code>host_vars/&lt;host&gt;.yml</code> o <code>group_vars/&lt;grupo&gt;.yml</code> junto al inventario, o los valores propios del rol. Por eso las claves del JSON deben llamarse igual que las variables (mayúsculas, minúsculas y guiones bajos importan), el archivo de variables debe cargarse solo (un <code>vars.yml</code> suelto no se aplica) y <code>target</code> debe venir en el JSON. <code>k8s_manifest_kinds</code> es obligatoria; <code>k8s_restart_after_config</code> es opcional y, si falta, el rol la trata como <code>false</code>.</p>
 <pre><code class="language-yaml"># inventories/dev/hosts.yml (extracto)
 all:
   children:

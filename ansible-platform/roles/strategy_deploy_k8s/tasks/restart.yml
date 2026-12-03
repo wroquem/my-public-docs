@@ -1,0 +1,23 @@
+---
+- name: Strategy_deploy_k8s | Registrar carga externa antes del reinicio
+  ansible.builtin.set_fact:
+    __strategy_deploy_k8s_applied: >-
+      {{ __strategy_deploy_k8s_applied + (__strategy_deploy_k8s_restart_previous
+      | selectattr('object.namespace', 'equalto', __target.namespace) | selectattr('object.name', 'equalto', __target.name)
+      | selectattr('object.kind', 'equalto', __target.kind) | list) }}
+  when: >-
+    __strategy_deploy_k8s_applied | selectattr('object.namespace', 'equalto', __target.namespace)
+    | selectattr('object.name', 'equalto', __target.name) | selectattr('object.kind', 'equalto', __target.kind) | list | length == 0
+  no_log: true
+- name: Strategy_deploy_k8s | Reiniciar carga
+  ansible.builtin.include_role:
+    name: k8s_ops
+    tasks_from: rollout_restart
+  vars:
+    k8s_ops_connection: "{{ k8s_ops_session }}"
+    k8s_ops_kind: "{{ __target.kind }}"
+    k8s_ops_name: "{{ __target.name }}"
+    k8s_ops_namespace: "{{ __target.namespace }}"
+- name: Strategy_deploy_k8s | Registrar reinicio
+  ansible.builtin.set_fact:
+    __strategy_deploy_k8s_workloads: "{{ __strategy_deploy_k8s_workloads + [__target] }}"

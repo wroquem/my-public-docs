@@ -1,0 +1,67 @@
+---
+# Adaptador Windows de la escritura del registro: win_file_ops para carpetas, fact y línea, y win_uri para el
+# envío al colector (sin ca_path: win_uri usa el almacén de certificados de Windows). Mismo contenido que en Linux.
+- name: Deploy_record | Crear los directorios del registro en Windows
+  ansible.builtin.include_role:
+    name: win_file_ops
+    tasks_from: mkdir
+  vars:
+    win_file_ops_paths: ["{{ deploy_record_facts_dir }}", "{{ deploy_record_log_dir }}"]
+
+- name: Deploy_record | Escribir el fact local en Windows
+  ansible.builtin.include_role:
+    name: win_file_ops
+    tasks_from: copy
+  vars:
+    win_file_ops_content: >-
+      {{ __deploy_record_entry
+         | combine({'version': deploy_record_version if deploy_record_result == 'ok' else deploy_record_previous_version,
+                    'artifact_checksum': deploy_record_artifact_checksum if deploy_record_result == 'ok'
+                                         else deploy_record_previous_checksum})
+         | to_nice_json }}
+    win_file_ops_dest: "{{ __deploy_record_fact_file }}"
+
+- name: Deploy_record | Medir el registro en Windows
+  ansible.windows.win_stat:
+    path: "{{ __deploy_record_log_file }}"
+  register: __deploy_record_log_stat
+
+- name: Deploy_record | Rotar el registro en Windows
+  ansible.builtin.include_tasks: rotate_windows.yml
+  loop: "{{ range((__deploy_record_keep | int) - 1, -1, -1) | list }}"
+  loop_control:
+    loop_var: __deploy_record_rotation_index
+  when: __deploy_record_log_stat.stat.exists and __deploy_record_log_stat.stat.size > (__deploy_record_max_bytes | int)
+
+- name: Deploy_record | Añadir la línea al registro en Windows
+  ansible.builtin.include_role:
+    name: win_file_ops
+    tasks_from: lineinfile
+  vars:
+    win_file_ops_path: "{{ __deploy_record_log_file }}"
+    win_file_ops_line: "{{ __deploy_record_entry | to_json }}"
+    win_file_ops_create: true
+
+- name: Deploy_record | Enviar la línea al colector central desde Windows
+  ansible.windows.win_uri:
+    url: "{{ deploy_record_ship_url }}"
+    method: POST
+    content_type: application/json
+    body: >-
+      {{ ({'event': __deploy_record_entry, 'sourcetype': 'ansible:deploy'}
+          if (deploy_record_ship_format is defined and deploy_record_ship_format == 'splunk_hec')
+          else __deploy_record_entry) | to_json }}
+    headers: "{{ deploy_record_ship_headers | default(omit) }}"
+    status_code: [200, 201, 202, 204]
+    timeout: "{{ deploy_record_ship_timeout | default(omit) }}"
+  register: __deploy_record_win_ship
+  failed_when: false
+  no_log: true
+  when: deploy_record_ship_url is defined
+
+# win_uri devuelve status_code; el cálculo común de finish lee status, como uri.
+- name: Deploy_record | Normalizar la respuesta del colector
+  ansible.builtin.set_fact:
+    __deploy_record_ship: >-
+      {{ {'status': __deploy_record_win_ship.status_code} if __deploy_record_win_ship.status_code is defined else {} }}
+  when: deploy_record_ship_url is defined

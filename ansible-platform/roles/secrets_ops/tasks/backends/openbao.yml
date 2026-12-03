@@ -1,0 +1,86 @@
+---
+# Backend OpenBao (API compatible con la de HashiCorp Vault): motor KV v2 por HTTP con el módulo
+# uri, sin colecciones extra. Corre en el control node; el token se lee de un archivo fuera del
+# repositorio y nunca se imprime. Caído (sin conexión, timeout o 5xx): pasa al siguiente gestor.
+# Cualquier 4xx salvo 404 (400 petición inválida, 401/403 token inválido o sin permiso): falla en
+# el acto y no pasa al respaldo. 404 o clave ausente: queda pendiente.
+- name: Secrets_ops | Exigir las opciones del backend openbao
+  ansible.builtin.assert:
+    that:
+      - secrets_ops_backend_options.openbao is mapping
+      - secrets_ops_backend_options.openbao.url is defined
+      - secrets_ops_backend_options.openbao.url is match('^https?://')
+      - secrets_ops_backend_options.openbao.token_file is defined
+      - secrets_ops_backend_options.openbao.token_file is match('^/')
+      - secrets_ops_backend_options.openbao.mount is defined
+      - secrets_ops_backend_options.openbao.mount is match('^[A-Za-z0-9_-]+$')
+      - secrets_ops_backend_options.openbao.validate_certs is defined
+      - secrets_ops_backend_options.openbao.validate_certs is boolean
+      - secrets_ops_backend_options.openbao.timeout is defined
+      - secrets_ops_backend_options.openbao.timeout is integer
+    fail_msg: >-
+      El backend openbao necesita en secrets_ops_backend_options.openbao: url (^https?://), token_file
+      (ruta absoluta), mount (^[A-Za-z0-9_-]+$), validate_certs (booleano) y timeout (segundos).
+    quiet: true
+
+- name: Secrets_ops | Leer cada secreto de OpenBao
+  ansible.builtin.uri:
+    url: "{{ __secrets_ops_bao.url }}/v1/{{ __secrets_ops_bao.mount }}/data/{{ item.value.split('#')[0] }}"
+    method: GET
+    headers:
+      X-Vault-Token: "{{ lookup('ansible.builtin.file', __secrets_ops_bao.token_file) }}"
+    return_content: true
+    status_code: [200, 404]
+    validate_certs: "{{ __secrets_ops_bao.validate_certs }}"
+    timeout: "{{ __secrets_ops_bao.timeout }}"
+  vars:
+    __secrets_ops_bao: "{{ secrets_ops_backend_options.openbao }}"
+  loop: "{{ __secrets_ops_requests | dict2items }}"
+  register: __secrets_ops_openbao
+  failed_when: false
+  delegate_to: localhost
+  become: false
+  check_mode: false
+  no_log: true
+
+- name: Secrets_ops | Clasificar las respuestas de OpenBao
+  ansible.builtin.set_fact:
+    __secrets_ops_rejected: >-
+      {{ __secrets_ops_openbao.results | selectattr('status', 'ge', 400) | selectattr('status', 'lt', 500)
+         | rejectattr('status', 'eq', 404) | list }}
+    __secrets_ops_down: >-
+      {{ (__secrets_ops_statuses | select('lt', 400) | reject('eq', 200) | list | length > 0)
+         or (__secrets_ops_statuses | select('ge', 500) | list | length > 0) }}
+  vars:
+    __secrets_ops_statuses: "{{ __secrets_ops_openbao.results | map(attribute='status') | list }}"
+  no_log: true
+
+# Sin no_log para que el error se vea: solo nombra rutas y códigos HTTP, nunca valores.
+- name: Secrets_ops | Exigir una petición y una credencial válidas en OpenBao
+  ansible.builtin.assert:
+    that: __secrets_ops_rejected | length == 0
+    fail_msg: >-
+      OpenBao rechazó la petición (HTTP {{ __secrets_ops_rejected | map(attribute='status') | unique | sort | join('/') }}:
+      petición inválida, token inválido o sin permiso de lectura) en
+      {{ __secrets_ops_rejected | map(attribute='item.value') | join(', ') }}. Una credencial o petición
+      inválida no pasa al gestor de respaldo.
+    quiet: true
+
+- name: Secrets_ops | Normalizar la respuesta de OpenBao
+  ansible.builtin.set_fact:
+    __secrets_ops_found: >-
+      {{ __secrets_ops_found | combine({item.item.key: item.json.data.data[item.item.value.split('#')[1]] | string}) }}
+  loop: "{{ __secrets_ops_openbao.results }}"
+  when:
+    - item.status == 200
+    - item.item.value.split('#')[1] in item.json.data.data
+    - item.json.data.data[item.item.value.split('#')[1]] | string | length > 0
+  no_log: true
+
+- name: Secrets_ops | Anotar el estado de OpenBao
+  ansible.builtin.set_fact:
+    __secrets_ops_status: >-
+      {{ 'no disponible' if __secrets_ops_down else 'ok' }}, {{ __secrets_ops_found | length }} de {{ __secrets_ops_requests | length }}
+    __secrets_ops_openbao: {}
+    __secrets_ops_rejected: []
+  no_log: true

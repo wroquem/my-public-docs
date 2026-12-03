@@ -1,0 +1,10 @@
+---
+# Usuarios fijos con los que cada registro en la nube acepta un token (identidad del rol, no del entorno).
+__preflight_image_token_users:
+  ecr: AWS
+  acr: 00000000-0000-0000-0000-000000000000
+  gar: oauth2accesstoken
+# Tipos de manifiesto que se aceptan al pedir el digest (índice multiarquitectura o manifiesto simple).
+__preflight_image_accept: >-
+  application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json,
+  application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json

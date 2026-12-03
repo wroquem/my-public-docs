@@ -1,0 +1,16 @@
+---
+# Valida los patrones que argument_specs no puede expresar.
+- name: Template_ops | Exigir rutas absolutas
+  ansible.builtin.assert:
+    that:
+      - template_ops_src is match('^/')
+      - template_ops_dest is match('^/')
+    fail_msg: "template_ops_src y template_ops_dest deben ser rutas absolutas (patrón ^/)."
+    quiet: true
+
+- name: Template_ops | Exigir %s en la orden de validación
+  ansible.builtin.assert:
+    that: "'%s' in template_ops_validate"
+    fail_msg: "template_ops_validate debe incluir %s (ruta del temporal), por ejemplo 'nginx -t -c %s'."
+    quiet: true
+  when: template_ops_validate is defined

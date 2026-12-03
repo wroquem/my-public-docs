@@ -1,0 +1,16 @@
+---
+# Reglas del sabor aks para connect (identidad del rol, no valores del entorno).
+__k8s_ops_auths: [exec_msi, exec_workloadidentity, exec_spn]
+__k8s_ops_auth_requires:
+  exec_msi: [k8s_ops_ca_path]
+  exec_workloadidentity: [k8s_ops_ca_path, k8s_ops_client_id, k8s_ops_tenant_id]
+  exec_spn: [k8s_ops_ca_path, k8s_ops_client_id, k8s_ops_tenant_id, k8s_ops_client_secret]
+# Server id fijo de la aplicación AKS de Entra ID (el mismo en todos los tenants).
+__k8s_ops_aks_server_id: 6dae42f8-4368-4678-94ff-3960e28e3630
+__k8s_ops_aks_login:
+  exec_msi: msi
+  exec_workloadidentity: workloadidentity
+  exec_spn: spn
+# Huella: AKS no marca la versión; solo se descarta OpenShift (ARO se declara openshift).
+__k8s_ops_guard_openshift: false
+__k8s_ops_guard_version: ''

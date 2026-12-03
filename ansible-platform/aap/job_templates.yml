@@ -1,0 +1,28 @@
+---
+# Job Template: une proyecto, playbook, inventario, EE y credenciales. Las entradas del
+# despliegue (app_name, namespace, artifact_url, artifact_sha256, k8s_manifest_kinds, ...) NO
+# se fijan aquí: las envía la herramienta de release en cada lanzamiento por la API, y por eso
+# ask_variables_on_launch está activado. Las extra_vars del lanzamiento se suman a las del
+# Job Template y ganan sobre group_vars, host_vars y los valores del rol.
+controller_templates:
+  - name: deploy-k8s-dev
+    description: Despliega un paquete de manifiestos en el clúster dev con strategy_deploy_k8s
+    organization: Default
+    job_type: run
+    project: ansible-platform
+    playbook: deploy_k8s.yml
+    inventory: k8s-dev
+    execution_environment: ee-deploy-k8s
+    credentials:
+      - vault-dev-demo
+    # Valores por omisión del Job Template (el lanzamiento puede cambiarlos).
+    extra_vars:
+      target: ocp-dev-demo
+      k8s_restart_after_config: false
+    ask_variables_on_launch: true
+    # Un job por aplicación a la vez lo garantiza lock_ops; aplicaciones distintas pueden correr juntas.
+    allow_simultaneous: true
+    become_enabled: false
+    forks: 1
+    verbosity: 0
+    timeout: 3600

@@ -1,0 +1,19 @@
+---
+- name: Deploy_record | Comprobar archivo para rotación
+  ansible.builtin.stat:
+    path: "{{ __deploy_record_log_file }}{{ '.' ~ __deploy_record_rotation_index if __deploy_record_rotation_index | int > 0 else '' }}"
+  register: __deploy_record_rotate_stat
+
+- name: Deploy_record | Copiar archivo rotado
+  ansible.builtin.copy:
+    src: "{{ __deploy_record_log_file }}{{ '.' ~ __deploy_record_rotation_index if __deploy_record_rotation_index | int > 0 else '' }}"
+    dest: "{{ __deploy_record_log_file }}.{{ __deploy_record_rotation_index | int + 1 }}"
+    remote_src: true
+    mode: preserve
+  when: __deploy_record_rotate_stat.stat.exists
+
+- name: Deploy_record | Retirar archivo anterior de la rotación
+  ansible.builtin.file:
+    path: "{{ __deploy_record_log_file }}{{ '.' ~ __deploy_record_rotation_index if __deploy_record_rotation_index | int > 0 else '' }}"
+    state: absent
+  when: __deploy_record_rotate_stat.stat.exists

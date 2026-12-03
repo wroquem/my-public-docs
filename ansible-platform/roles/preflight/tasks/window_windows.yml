@@ -1,0 +1,10 @@
+---
+# Adaptador Windows de window: Windows PowerShell 5.1 no conoce las zonas IANA (America/Lima), así que la hora de
+# la ventana se lee en el controlador con date y TZ. Controlador y nodo van sincronizados por NTP; lo que cuenta
+# es la hora de la zona de la ventana, no la del nodo.
+- name: Preflight | Leer la hora de la ventana en el controlador
+  ansible.builtin.set_fact:
+    __preflight_now:
+      stdout: >-
+        {{ lookup('ansible.builtin.pipe', 'env TZ=' ~ (preflight_window_timezone | quote)
+           ~ ' LC_ALL=C date ' ~ ('+%Y-%m-%d %H:%M %a' | quote)) }}

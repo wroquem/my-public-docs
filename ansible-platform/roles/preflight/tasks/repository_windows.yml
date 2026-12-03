@@ -1,0 +1,13 @@
+---
+# Adaptador Windows de repository: consulta la URL desde el nodo con win_uri (almacén de certificados de Windows).
+- name: Preflight | Consultar el repositorio desde Windows
+  ansible.windows.win_uri:
+    url: "{{ preflight_repository_url }}"
+    method: GET
+    timeout: "{{ __preflight_effective_http_timeout }}"
+  vars:
+    __preflight_effective_http_timeout: >-
+      {{ preflight_http_timeout if preflight_http_timeout is defined
+         else __preflight_specs.argument_specs.repository.options.preflight_http_timeout.default }}
+  check_mode: false
+  changed_when: false

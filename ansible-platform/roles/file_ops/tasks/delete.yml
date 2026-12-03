@@ -1,0 +1,32 @@
+---
+# --------------------------------------------------------------------------------------------------
+# file_ops | delete: Borra archivos o directorios; no falla si ya no existen.
+#
+# Cuándo usarla: Para borrar archivos o carpetas que sobran; si ya no existen, no pasa nada.
+# Cómo funciona: Borra rutas; file state=absent no falla si ya no existen, así que repetirlo no cambia nada.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: file_ops_paths
+#   Opcionales: ninguna
+# Salida: file_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Borrar los temporales de la instalación
+#     ansible.builtin.include_role:
+#       name: file_ops
+#       tasks_from: delete
+#     vars:
+#       file_ops_paths:
+#         - /opt/apps/pagos-api/tmp/instalacion
+# --------------------------------------------------------------------------------------------------
+- name: File_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: File_ops | Borrar las rutas
+  ansible.builtin.file:
+    path: "{{ __file_ops_item }}"
+    state: absent
+  loop: "{{ file_ops_paths }}"
+  loop_control:
+    loop_var: __file_ops_item
+  register: file_ops_result

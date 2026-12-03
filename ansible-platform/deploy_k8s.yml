@@ -1,0 +1,5 @@
+---
+- name: Desplegar manifiestos Kubernetes
+  hosts: "{{ target }}"
+  roles:
+    - strategy_deploy_k8s

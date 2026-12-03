@@ -1,0 +1,7 @@
+{{ __deploy_record_log_file }} {
+    size {{ __deploy_record_max_bytes }}
+    rotate {{ __deploy_record_keep }}
+    create 0640 root root
+    missingok
+    notifempty
+}

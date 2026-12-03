@@ -1,0 +1,9 @@
+---
+__k8s_ops_api_versions:
+  Secret: v1
+  ConfigMap: v1
+  Service: v1
+  Deployment: apps/v1
+  StatefulSet: apps/v1
+  HorizontalPodAutoscaler: autoscaling/v2
+  Route: route.openshift.io/v1

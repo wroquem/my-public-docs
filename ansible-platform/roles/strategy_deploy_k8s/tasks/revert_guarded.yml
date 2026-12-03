@@ -1,0 +1,9 @@
+---
+- name: Strategy_deploy_k8s | Proteger vuelta atrás del objeto
+  block:
+    - name: Strategy_deploy_k8s | Restaurar objeto
+      ansible.builtin.include_tasks: revert.yml
+  rescue:
+    - name: Strategy_deploy_k8s | Acumular fallo de vuelta atrás
+      ansible.builtin.set_fact:
+        __strategy_deploy_k8s_rollback_errors: "{{ __strategy_deploy_k8s_rollback_errors + [__applied.object.namespace ~ '/' ~ __applied.object.name] }}"

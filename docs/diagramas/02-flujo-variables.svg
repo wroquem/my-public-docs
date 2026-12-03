@@ -21,7 +21,7 @@
 <text x="68.0" y="339.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">app_name: ms-pagos</text>
 <text x="68.0" y="358.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">namespace: pagos-dev</text>
 <text x="68.0" y="377.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">artifact_url, artifact_sha256</text>
-<text x="68.0" y="396.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_manifests: [ … ] (opcional)</text>
+<text x="68.0" y="396.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_manifest_kinds: [ … ] (obligatorio)</text>
 <text x="68.0" y="415.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_restart_after_config: true (solo ConfigMap)</text>
 <rect x="44.0" y="474.0" width="470.0" height="146.0" rx="14" ry="14" fill="#E8F4FC" stroke="#A5D5F2" stroke-width="1.3" filter="url(#shadowSoft)"/>
 <rect x="44.0" y="474.0" width="8.0" height="146.0" fill="#0284C7"/>
@@ -90,9 +90,9 @@
 <rect x="1160.0" y="502.0" width="556.0" height="144.0" rx="14" ry="14" fill="#FFFBEB" stroke="#FCD9A0" stroke-width="1.3" filter="url(#shadowSoft)"/>
 <rect x="1160.0" y="502.0" width="8.0" height="144.0" fill="#D97706"/>
 <text x="1184.0" y="530.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1A1814" text-anchor="start">Rol de estrategia  strategy_deploy_k8s</text>
-<text x="1184.0" y="554.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Lee namespace, artifact_url, artifact_sha256, k8s_manifests y</text>
+<text x="1184.0" y="554.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Lee namespace, artifact_url, artifact_sha256, k8s_manifest_kinds y</text>
 <text x="1184.0" y="573.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">k8s_restart_after_config.</text>
-<text x="1184.0" y="592.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Los defaults del rol solo valen si nadie más define la variable.</text>
+<text x="1184.0" y="592.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Los valores del rol solo valen si nadie más define la variable.</text>
 <text x="1184.0" y="611.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Traduce cada valor a los parámetros de los roles atómicos, con su prefijo.</text>
 <rect x="1160.0" y="755.0" width="556.0" height="163.0" rx="14" ry="14" fill="#F3F6FF" stroke="#C7D6FA" stroke-width="1.3" filter="url(#shadowSoft)"/>
 <rect x="1160.0" y="755.0" width="8.0" height="163.0" fill="#2563EB"/>
@@ -117,7 +117,7 @@
 <rect x="44.0" y="946.0" width="1672.0" height="118.0" rx="16" ry="16" fill="#FAF7F0" stroke="#E4DED4" stroke-width="1"/>
 <text x="68.0" y="974.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#6B645C" text-anchor="start" letter-spacing="0.10em">ORDEN DE PRIORIDAD  ·  gana el de más a la derecha</text>
 <rect x="68.0" y="992.0" width="312.0" height="52.0" rx="10" ry="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4"/>
-<text x="224.0" y="1014.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#94A3B8" text-anchor="middle">defaults del rol</text>
+<text x="224.0" y="1014.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#94A3B8" text-anchor="middle">valores del rol</text>
 <text x="224.0" y="1032.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="middle">el más débil</text>
 <line x1="381.0" y1="1018.0" x2="384.0" y2="1018.0" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
 <polygon points="395.0,1018.0 384.0,1024.0 384.0,1012.0" fill="#94A3B8"/>
@@ -132,11 +132,11 @@
 <line x1="1037.0" y1="1018.0" x2="1040.0" y2="1018.0" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
 <polygon points="1051.0,1018.0 1040.0,1024.0 1040.0,1012.0" fill="#94A3B8"/>
 <rect x="1052.0" y="992.0" width="312.0" height="52.0" rx="10" ry="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.4"/>
-<text x="1208.0" y="1014.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="middle">vars del playbook</text>
-<text x="1208.0" y="1032.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="middle">las de deploy_k8s.yml</text>
+<text x="1208.0" y="1014.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="middle">extra_vars del Job Template</text>
+<text x="1208.0" y="1032.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="middle">valores por omisión del Job Template</text>
 <line x1="1365.0" y1="1018.0" x2="1368.0" y2="1018.0" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
 <polygon points="1379.0,1018.0 1368.0,1024.0 1368.0,1012.0" fill="#94A3B8"/>
 <rect x="1380.0" y="992.0" width="312.0" height="52.0" rx="10" ry="10" fill="#FFFFFF" stroke="#B45309" stroke-width="1.4"/>
 <text x="1536.0" y="1014.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#B45309" text-anchor="middle">extra_vars</text>
-<text x="1536.0" y="1032.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="middle">JSON del Job Template  ·  siempre ganan</text>
+<text x="1536.0" y="1032.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="middle">JSON del lanzamiento por API  ·  siempre ganan</text>
 </svg>

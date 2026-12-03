@@ -1,0 +1,71 @@
+---
+# Adaptador gpg. Con URL descarga artefacto y firma a un temporal del nodo (que se borra al final).
+- name: Preflight | Exigir el llavero y la huella con gpg
+  ansible.builtin.assert:
+    that:
+      - preflight_signature_keyring is defined
+      - preflight_signature_fingerprint is defined
+    fail_msg: "Con gpg, preflight_signature_keyring y preflight_signature_fingerprint son obligatorios."
+    quiet: true
+
+- name: Preflight | Fijar las fuentes de la firma
+  ansible.builtin.set_fact:
+    __preflight_sig_remote: "{{ preflight_signature_artifact is match('^https?://') }}"
+    __preflight_sig_source: >-
+      {{ preflight_signature_signature if preflight_signature_signature is defined
+         else preflight_signature_artifact ~ '.asc' }}
+
+- name: Preflight | Crear el temporal de la descarga
+  ansible.builtin.tempfile:
+    state: directory
+    suffix: .firma
+  register: __preflight_sig_tmp
+  check_mode: false
+  when: __preflight_sig_remote | bool
+
+- name: Preflight | Descargar el artefacto y su firma
+  ansible.builtin.get_url:
+    url: "{{ __preflight_item.url }}"
+    dest: "{{ __preflight_sig_tmp.path }}/{{ __preflight_item.name }}"
+    mode: "0600"
+  loop:
+    - {url: "{{ preflight_signature_artifact }}", name: artefacto}
+    - {url: "{{ __preflight_sig_source }}", name: firma.asc}
+  loop_control:
+    loop_var: __preflight_item
+    label: "{{ __preflight_item.name }}"
+  check_mode: false
+  when: __preflight_sig_remote | bool
+
+- name: Preflight | Verificar la firma con gpgv
+  ansible.builtin.command:
+    argv:
+      - gpgv
+      - --status-fd
+      - '1'
+      - --keyring
+      - "{{ preflight_signature_keyring }}"
+      - "{{ (__preflight_sig_tmp.path ~ '/firma.asc') if __preflight_sig_remote | bool else __preflight_sig_source }}"
+      - "{{ (__preflight_sig_tmp.path ~ '/artefacto') if __preflight_sig_remote | bool else preflight_signature_artifact }}"
+  register: __preflight_gpgv
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Preflight | Borrar el temporal de la descarga
+  ansible.builtin.file:
+    path: "{{ __preflight_sig_tmp.path }}"
+    state: absent
+  check_mode: false
+  changed_when: false
+  when: __preflight_sig_remote | bool
+
+- name: Preflight | Exigir una firma válida de la llave esperada
+  ansible.builtin.assert:
+    that:
+      - __preflight_gpgv.rc == 0
+      - __preflight_gpgv.stdout is search('VALIDSIG .*' ~ preflight_signature_fingerprint)
+    fail_msg: >-
+      La firma de {{ preflight_signature_artifact }} no es válida o no es de {{ preflight_signature_fingerprint }}:
+      {{ __preflight_gpgv.stderr }}
+    quiet: true

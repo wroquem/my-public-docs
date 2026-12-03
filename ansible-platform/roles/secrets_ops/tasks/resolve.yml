@@ -1,0 +1,33 @@
+---
+# Un paso del resolver: pide al gestor __secrets_ops_current solo los secretos aún sin resolver,
+# cada uno en su ubicación para ese gestor (backends[gestor] del mapa si existe, si no path).
+- name: Secrets_ops | Empezar el paso del gestor
+  ansible.builtin.set_fact:
+    __secrets_ops_requests: {}
+    __secrets_ops_found: {}
+    __secrets_ops_status: sin pendientes
+  no_log: true
+
+- name: Secrets_ops | Calcular los pendientes y su ubicación en este gestor
+  ansible.builtin.set_fact:
+    __secrets_ops_requests: >-
+      {{ __secrets_ops_requests | combine({item:
+           secrets_ops_map[item].backends[__secrets_ops_current]
+           if secrets_ops_map[item].backends is defined and __secrets_ops_current in secrets_ops_map[item].backends
+           else secrets_ops_map[item].path}) }}
+  loop: "{{ secrets_ops_names | reject('in', __secrets_ops_values) | list }}"
+  no_log: true
+
+- name: Secrets_ops | Leer los pendientes con el gestor
+  ansible.builtin.include_tasks: "backends/{{ __secrets_ops_current }}.yml"
+  when: __secrets_ops_requests | length > 0
+
+- name: Secrets_ops | Sumar lo que resolvió el gestor
+  ansible.builtin.set_fact:
+    __secrets_ops_values: "{{ __secrets_ops_values | combine(__secrets_ops_found) }}"
+    __secrets_ops_sources: >-
+      {{ __secrets_ops_sources | combine(dict(__secrets_ops_found | list
+                                              | zip([__secrets_ops_current] * (__secrets_ops_found | length)))) }}
+    __secrets_ops_trace: "{{ __secrets_ops_trace + [__secrets_ops_current ~ ': ' ~ __secrets_ops_status] }}"
+  when: __secrets_ops_requests | length > 0
+  no_log: true

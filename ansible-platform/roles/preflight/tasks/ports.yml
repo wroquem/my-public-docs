@@ -1,0 +1,70 @@
+---
+# --------------------------------------------------------------------------------------------------
+# preflight | ports: Exige que los puertos estén libres o los ocupe el servicio esperado.
+#
+# Cuándo usarla: Al inicio, para no empezar si otro proceso ocupa el puerto de la aplicación.
+# Cómo funciona: Un puerto ocupado es válido solo si lo ocupa el servicio esperado (despliegues repetidos); si
+#   lo ocupa otro proceso, el despliegue fallaría al arrancar y se aborta antes de tocar nada. Si la unidad aún no
+#   existe (primer despliegue) se trata como inactiva. preflight_host es la interfaz donde se comprueban los
+#   puertos (en el lab, la local).
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: preflight_ports, preflight_service, preflight_host
+#   Opcionales: preflight_port_timeout
+# Salida: Ninguna; falla si el puerto lo ocupa un proceso que no es el servicio esperado.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Exigir el puerto libre o del propio servicio
+#     ansible.builtin.include_role:
+#       name: preflight
+#       tasks_from: ports
+#     vars:
+#       preflight_ports:
+#         - 8080
+#       preflight_service: pagos-api
+#       preflight_host: 127.0.0.1
+# --------------------------------------------------------------------------------------------------
+- name: Preflight | Validar entradas
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Preflight | Comprobar los puertos en Linux
+  when: "'windows' not in group_names"
+  block:
+    - name: Preflight | Consultar el estado del servicio
+      ansible.builtin.systemd_service:
+        name: "{{ preflight_service }}"
+      register: __preflight_unit
+      check_mode: false
+      failed_when: false
+
+    - name: Preflight | Comprobar cada puerto
+      ansible.builtin.wait_for:
+        host: "{{ preflight_host }}"
+        port: "{{ __preflight_port }}"
+        state: stopped
+        timeout: "{{ __preflight_effective_port_timeout }}"
+      vars:
+        __preflight_effective_port_timeout: >-
+          {{ preflight_port_timeout if preflight_port_timeout is defined
+             else __preflight_specs.argument_specs.ports.options.preflight_port_timeout.default }}
+      loop: "{{ preflight_ports }}"
+      loop_control:
+        loop_var: __preflight_port
+      register: __preflight_ports
+      check_mode: false
+      failed_when: false
+      changed_when: false
+
+    - name: Preflight | Exigir puertos libres o del servicio
+      ansible.builtin.assert:
+        that: >-
+          __preflight_ports.results | selectattr('failed') | list | length == 0
+          or (__preflight_unit.status.ActiveState is defined and __preflight_unit.status.ActiveState == 'active')
+        fail_msg: >-
+          Hay puertos ocupados ({{ preflight_ports | join(', ') }}) y el servicio {{ preflight_service }}
+          no está activo, así que los ocupa otro proceso.
+        quiet: true
+
+- name: Preflight | Comprobar los puertos en Windows
+  ansible.builtin.include_tasks: ports_windows.yml
+  when: "'windows' in group_names"

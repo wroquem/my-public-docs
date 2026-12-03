@@ -1,0 +1,53 @@
+---
+# --------------------------------------------------------------------------------------------------
+# k8s_ops | rollback: Vuelve un contenedor de un Deployment a la imagen anterior (por digest).
+#
+# Cuándo usarla: En la vuelta atrás, para devolver el contenedor a la imagen anterior por digest.
+# Cómo funciona: Parchea (strategic merge) la imagen del contenedor en la plantilla del Deployment con el digest
+#   anterior; si ya tiene esa imagen no cambia nada. Kubernetes crea (o reutiliza) el ReplicaSet de esa plantilla.
+#   Después la estrategia llama a rollout_status.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: k8s_ops_connection, k8s_ops_name, k8s_ops_namespace, k8s_ops_container, k8s_ops_previous_image
+#   Opcionales: k8s_ops_kind
+# Salida: k8s_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Volver a la imagen anterior
+#     ansible.builtin.include_role:
+#       name: k8s_ops
+#       tasks_from: rollback
+#     vars:
+#       k8s_ops_connection: '{{ k8s_ops_session }}'
+#       k8s_ops_name: pagos-api
+#       k8s_ops_namespace: pagos
+#       k8s_ops_container: pagos-api
+#       k8s_ops_previous_image: registry.example.com/pagos/pagos-api@sha256:0000000000000000000000000000000000000000000000000000000000000000
+# --------------------------------------------------------------------------------------------------
+- name: K8s_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: K8s_ops | Volver el contenedor a la imagen anterior
+  kubernetes.core.k8s:
+    host: "{{ k8s_ops_connection.host | default(omit) }}"
+    api_key: "{{ k8s_ops_connection.api_key | default(omit) }}"
+    ca_cert: "{{ k8s_ops_connection.ca_cert | default(omit) }}"
+    client_cert: "{{ k8s_ops_connection.client_cert | default(omit) }}"
+    client_key: "{{ k8s_ops_connection.client_key | default(omit) }}"
+    kubeconfig: "{{ k8s_ops_connection.kubeconfig | default(omit) }}"
+    validate_certs: true
+    state: patched
+    merge_type: strategic-merge
+    kind: "{{ (k8s_ops_kind if k8s_ops_kind is defined else 'Deployment') }}"
+    api_version: apps/v1
+    name: "{{ k8s_ops_name }}"
+    namespace: "{{ k8s_ops_namespace }}"
+    definition:
+      spec:
+        template:
+          spec:
+            containers:
+              - name: "{{ k8s_ops_container }}"
+                image: "{{ k8s_ops_previous_image }}"
+  register: k8s_ops_result
+  no_log: true

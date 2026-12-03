@@ -1,0 +1,119 @@
+---
+argument_specs:
+  command:
+    short_description: Exige un texto en la salida de un comando de solo lectura.
+    author:
+      - Equipo de plataforma
+    options:
+      postflight_command_argv:
+        type: list
+        elements: str
+        required: true
+        description: Argumentos del comando de solo lectura.
+      postflight_command_match:
+        type: str
+        required: true
+        description: Texto esperado en la salida.
+      postflight_command_exact_line:
+        type: bool
+        required: false
+        default: false
+        description: Exige una línea de stdout exacta tras quitar espacios laterales.
+      postflight_command_chdir:
+        type: path
+        required: false
+        description: Directorio de trabajo del comando (en Windows, ruta de Windows).
+      postflight_command_become_user:
+        type: str
+        required: false
+        description: Usuario que ejecuta el comando (solo Linux).
+  health:
+    short_description: Exige que la URL de salud responda con el estado esperado.
+    author:
+      - Equipo de plataforma
+    options:
+      postflight_url:
+        type: str
+        required: true
+        description: 'URL de salud. Patrón: ^https?://.'
+      postflight_status_code:
+        type: list
+        required: true
+        description: Códigos aceptados.
+        elements: int
+      postflight_content:
+        type: str
+        required: true
+        description: Texto que debe contener la respuesta, por ejemplo UP.
+      postflight_retries:
+        type: int
+        required: true
+        description: Intentos adicionales tras el primero.
+      postflight_delay:
+        type: int
+        required: true
+        description: Segundos entre intentos.
+      postflight_ca_path:
+        type: path
+        required: false
+        description: CA con la que se valida el certificado de una URL https. Si se omite no se envía al módulo y rige su valor por defecto.
+  smoke:
+    short_description: Exige que una URL funcional devuelva el contenido esperado.
+    author:
+      - Equipo de plataforma
+    options:
+      postflight_url:
+        type: str
+        required: true
+        description: 'URL de la prueba de humo. Patrón: ^https?://.'
+      postflight_expected:
+        type: str
+        required: true
+        description: Texto que debe contener la respuesta.
+      postflight_retries:
+        type: int
+        required: true
+        description: Intentos adicionales tras el primero.
+      postflight_delay:
+        type: int
+        required: true
+        description: Segundos entre intentos.
+      postflight_status_code:
+        type: list
+        required: true
+        description: Códigos aceptados.
+        elements: int
+      postflight_ca_path:
+        type: path
+        required: false
+        description: CA con la que se valida el certificado de una URL https. Si se omite no se envía al módulo y rige su valor por defecto.
+  version:
+    short_description: Exige que el endpoint de versión devuelva exactamente la versión esperada.
+    author:
+      - Equipo de plataforma
+    options:
+      postflight_url:
+        type: str
+        required: true
+        description: 'URL que devuelve la versión como texto. Patrón: ^https?://.'
+      postflight_expected_version:
+        type: str
+        required: true
+        description: 'Versión esperada. Patrón: ^\d+\.\d+\.\d+$.'
+      postflight_retries:
+        type: int
+        required: true
+        description: Intentos adicionales tras el primero.
+      postflight_delay:
+        type: int
+        required: true
+        description: Segundos entre intentos.
+      postflight_ca_path:
+        type: path
+        required: false
+        description: CA con la que se valida el certificado de una URL https. Si se omite no se envía al módulo y rige su valor por defecto.
+      postflight_status_code:
+        type: list
+        required: true
+        description: Códigos aceptados.
+        elements: int

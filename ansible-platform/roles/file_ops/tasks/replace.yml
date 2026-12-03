@@ -1,0 +1,33 @@
+---
+# --------------------------------------------------------------------------------------------------
+# file_ops | replace: Reemplaza con una expresión regular todas las coincidencias de un archivo.
+#
+# Cuándo usarla: Para cambiar todas las apariciones de un texto (con expresión regular) dentro de un archivo.
+# Cómo funciona: Reemplaza con regexp; replace solo cambia el archivo si hay coincidencias nuevas.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: file_ops_path, file_ops_regexp, file_ops_replace
+#   Opcionales: file_ops_backup
+# Salida: file_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Apuntar la aplicación a la base de desarrollo
+#     ansible.builtin.include_role:
+#       name: file_ops
+#       tasks_from: replace
+#     vars:
+#       file_ops_path: /opt/apps/pagos-api/config/app.properties
+#       file_ops_regexp: db-prod\.example\.com
+#       file_ops_replace: db-dev.example.com
+#       file_ops_backup: true
+# --------------------------------------------------------------------------------------------------
+- name: File_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: File_ops | Reemplazar el texto
+  ansible.builtin.replace:
+    path: "{{ file_ops_path }}"
+    regexp: "{{ file_ops_regexp }}"
+    replace: "{{ file_ops_replace }}"
+    backup: "{{ file_ops_backup | default(omit) }}"
+  register: file_ops_result

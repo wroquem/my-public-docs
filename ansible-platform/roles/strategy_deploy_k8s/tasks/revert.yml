@@ -1,0 +1,26 @@
+---
+- name: Strategy_deploy_k8s | Preparar estado restaurable
+  ansible.builtin.set_fact:
+    __strategy_deploy_k8s_clean: >-
+      {{ __applied.previous | dict2items | rejectattr('key', 'equalto', 'status') | list | items2dict | combine({'metadata':
+      (__applied.previous.metadata | dict2items | rejectattr('key', 'in', ['resourceVersion', 'uid', 'managedFields',
+      'creationTimestamp', 'generation']) | list | items2dict | combine({'annotations':
+      ((__applied.previous.metadata.annotations if __applied.previous.metadata.annotations is defined else {}) | dict2items | rejectattr('key', 'in',
+      ['kubectl.kubernetes.io/last-applied-configuration', 'deployment.kubernetes.io/revision']) | list | items2dict)}
+      if __applied.previous.metadata.annotations is defined else {}))}) }}
+  no_log: true
+  when: __applied.previous | length > 0
+- name: Strategy_deploy_k8s | Restaurar o borrar objeto
+  ansible.builtin.include_role:
+    name: k8s_ops
+    tasks_from: apply
+    apply:
+      no_log: true
+  vars:
+    k8s_ops_connection: "{{ k8s_ops_session }}"
+    k8s_ops_force_conflicts: true
+    k8s_ops_namespace: "{{ __applied.object.namespace }}"
+    k8s_ops_state: "{{ 'present' if __applied.previous | length else 'absent' }}"
+    k8s_ops_definition: >-
+      {{ __strategy_deploy_k8s_clean if __applied.previous | length else {'apiVersion': __applied.object.apiVersion, 'kind':
+      __applied.object.kind, 'metadata': {'name': __applied.object.name, 'namespace': __applied.object.namespace}} }}

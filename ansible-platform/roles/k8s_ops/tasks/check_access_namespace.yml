@@ -1,0 +1,13 @@
+---
+- name: K8s_ops | Comprobar cada permiso necesario
+  ansible.builtin.include_tasks: check_access_review.yml
+  loop: >-
+    {{ (__k8s_ops_namespace_entry.value.config + __k8s_ops_namespace_entry.value.service +
+        __k8s_ops_namespace_entry.value.workload +
+        (__k8s_ops_namespace_entry.value.hpa if __k8s_ops_namespace_entry.value.hpa is defined else []) +
+        __k8s_ops_namespace_entry.value.route)
+       | map(attribute='kind') | unique | product(['get', 'create', 'patch', 'update', 'delete']) | list +
+       ([['Pod', 'list']] if __k8s_ops_namespace_entry.value.workload | length > 0 else []) }}
+  loop_control:
+    loop_var: __k8s_ops_permission
+    label: "{{ __k8s_ops_namespace_entry.key }} {{ __k8s_ops_permission | join(' ') }}"

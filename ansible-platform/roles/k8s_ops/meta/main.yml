@@ -1,0 +1,27 @@
+---
+galaxy_info:
+  author: Equipo de plataforma
+  description: Conecta con un clúster Kubernetes u OpenShift (vanilla, OpenShift, EKS, AKS, GKE u OKE) y aplica, consulta, espera, revierte o escala recursos.
+  license: proprietary
+  min_ansible_version: '2.18'
+  # Matriz Linux soportada (mínimo versión 9): ver docs/plataformas-linux.md. EL = RHEL y Oracle Linux.
+  # SLES (15 SP7 y 16) y Ubuntu (24.04 y 26.04) van como 'all' porque el esquema de ansible-lint no lista esas versiones.
+  platforms:
+    - name: EL
+      versions:
+        - '9'
+        - '10'
+    - name: SLES
+      versions:
+        - all
+    - name: Ubuntu
+      versions:
+        - all
+    - name: Amazon Linux
+      versions:
+        - '2023'
+  galaxy_tags:
+    - kubernetes
+    - openshift
+    - cloud
+dependencies: []

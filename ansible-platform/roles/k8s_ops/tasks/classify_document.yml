@@ -1,0 +1,35 @@
+---
+- name: K8s_ops | Verificar tipo y metadatos
+  ansible.builtin.assert:
+    that:
+      - __k8s_ops_document.kind in (k8s_ops_allowed_kinds if k8s_ops_allowed_kinds is defined else __k8s_ops_api_versions.keys() | list)
+      - __k8s_ops_document.apiVersion == __k8s_ops_api_versions.get(__k8s_ops_document.kind, '')
+      - __k8s_ops_document.name is string
+      - __k8s_ops_document.name is match('^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$')
+      - __k8s_ops_document.namespace is string
+      - __k8s_ops_document.namespace is match('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')
+    fail_msg: "Manifiesto inválido en {{ __k8s_ops_file }}, kind {{ __k8s_ops_document.kind if __k8s_ops_document.kind else '(ausente)' }}."
+    quiet: true
+
+- name: K8s_ops | Rechazar objetos duplicados
+  ansible.builtin.assert:
+    that: __identity not in __k8s_ops_identities
+    fail_msg: "Objeto duplicado en {{ __k8s_ops_file }}: {{ __identity | join('/') }}."
+    quiet: true
+  vars:
+    __identity: "{{ [__k8s_ops_document.namespace, __k8s_ops_document.kind, __k8s_ops_document.name] }}"
+
+- name: K8s_ops | Agrupar objeto
+  ansible.builtin.set_fact:
+    __k8s_ops_identities: "{{ __k8s_ops_identities + [[__ns, __k8s_ops_document.kind, __k8s_ops_document.name]] }}"
+    __k8s_ops_present_kinds: "{{ (__k8s_ops_present_kinds + [__k8s_ops_document.kind]) | unique }}"
+    k8s_ops_classified: >-
+      {{ k8s_ops_classified | combine({__ns: __groups | combine({__group: __groups[__group] +
+         [__k8s_ops_document | combine({'file': __k8s_ops_file})]})}) }}
+  vars:
+    __ns: "{{ __k8s_ops_document.namespace }}"
+    __group: >-
+      {{ 'config' if __k8s_ops_document.kind in ['Secret', 'ConfigMap'] else
+         ('service' if __k8s_ops_document.kind == 'Service' else
+          ('route' if __k8s_ops_document.kind == 'Route' else ('hpa' if __k8s_ops_document.kind == 'HorizontalPodAutoscaler' else 'workload'))) }}
+    __groups: "{{ k8s_ops_classified[__ns] if __ns in k8s_ops_classified else {'config': [], 'service': [], 'workload': [], 'hpa': [], 'route': []} }}"

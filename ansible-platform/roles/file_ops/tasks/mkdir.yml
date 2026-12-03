@@ -1,0 +1,39 @@
+---
+# --------------------------------------------------------------------------------------------------
+# file_ops | mkdir: Crea directorios (con sus padres) con propietario y modo.
+#
+# Cuándo usarla: Para crear las carpetas de la aplicación (con sus padres) antes de copiar archivos.
+# Cómo funciona: Crea los directorios con sus padres; file state=directory es idempotente.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: file_ops_paths
+#   Opcionales: file_ops_owner, file_ops_group, file_ops_mode
+# Salida: file_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Crear las carpetas de la aplicación
+#     ansible.builtin.include_role:
+#       name: file_ops
+#       tasks_from: mkdir
+#     vars:
+#       file_ops_paths:
+#         - /opt/apps/pagos-api/config
+#         - /opt/apps/pagos-api/logs
+#       file_ops_owner: pagos
+#       file_ops_group: pagos
+#       file_ops_mode: '0750'
+# --------------------------------------------------------------------------------------------------
+- name: File_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: File_ops | Crear los directorios
+  ansible.builtin.file:
+    path: "{{ __file_ops_item }}"
+    state: directory
+    owner: "{{ file_ops_owner | default(omit) }}"
+    group: "{{ file_ops_group | default(omit) }}"
+    mode: "{{ file_ops_mode | default(omit) }}"
+  loop: "{{ file_ops_paths }}"
+  loop_control:
+    loop_var: __file_ops_item
+  register: file_ops_result

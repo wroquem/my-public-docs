@@ -1,0 +1,47 @@
+---
+# --------------------------------------------------------------------------------------------------
+# file_ops | move: Mueve un archivo o directorio dentro del nodo; es idempotente si el destino ya existe y el
+#   origen no.
+#
+# Cuándo usarla: Para mover o renombrar un archivo o carpeta dentro del nodo.
+# Cómo funciona: Mueve con mv. creates evita repetirlo cuando el destino ya existe, y removes cuando el origen
+#   ya no existe; antes se exige que al menos uno de los dos exista.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: file_ops_src, file_ops_dest
+#   Opcionales: ninguna
+# Salida: file_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Archivar el log anterior
+#     ansible.builtin.include_role:
+#       name: file_ops
+#       tasks_from: move
+#     vars:
+#       file_ops_src: /opt/apps/pagos-api/logs/pagos-api.log
+#       file_ops_dest: /opt/apps/pagos-api/logs/pagos-api-1.4.1.log
+# --------------------------------------------------------------------------------------------------
+- name: File_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: File_ops | Comprobar origen y destino
+  ansible.builtin.stat:
+    path: "{{ __file_ops_item }}"
+  loop: ["{{ file_ops_src }}", "{{ file_ops_dest }}"]
+  loop_control:
+    loop_var: __file_ops_item
+  register: __file_ops_move_stat
+  check_mode: false
+
+- name: File_ops | Exigir que exista el origen o el destino
+  ansible.builtin.assert:
+    that: __file_ops_move_stat.results | map(attribute='stat.exists') | select | list | length > 0
+    fail_msg: "No existen ni el origen {{ file_ops_src }} ni el destino {{ file_ops_dest }}."
+    quiet: true
+
+- name: File_ops | Mover
+  ansible.builtin.command:
+    argv: [mv, "{{ file_ops_src }}", "{{ file_ops_dest }}"]
+    creates: "{{ file_ops_dest }}"
+    removes: "{{ file_ops_src }}"
+  register: file_ops_result

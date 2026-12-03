@@ -1,0 +1,10 @@
+---
+# Adaptador vanilla: token de ServiceAccount en api_key (el módulo lo enmascara) o certificado de cliente.
+- name: K8s_ops | Armar la sesión vanilla
+  ansible.builtin.set_fact:
+    __k8s_ops_session: >-
+      {{ {'host': k8s_ops_api_url}
+         | combine({'ca_cert': k8s_ops_ca_path} if k8s_ops_ca_path is defined else {})
+         | combine({'api_key': k8s_ops_token} if k8s_ops_auth == 'token' else
+                   {'client_cert': k8s_ops_client_cert, 'client_key': k8s_ops_client_key}) }}
+  no_log: true

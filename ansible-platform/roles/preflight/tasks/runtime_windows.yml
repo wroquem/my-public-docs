@@ -1,0 +1,14 @@
+---
+# Adaptador Windows de runtime: ejecuta el comando de versión con win_command (por ejemplo dotnet --list-runtimes).
+- name: Preflight | Ejecutar el comando de versión en Windows
+  ansible.windows.win_command:
+    argv: "{{ preflight_runtime_argv }}"
+  register: __preflight_win_runtime
+  check_mode: false
+  changed_when: false
+
+- name: Preflight | Exigir la salida esperada en Windows
+  ansible.builtin.assert:
+    that: preflight_runtime_match in (__preflight_win_runtime.stdout ~ __preflight_win_runtime.stderr)
+    fail_msg: "La salida de {{ preflight_runtime_argv | join(' ') }} no contiene '{{ preflight_runtime_match }}'."
+    quiet: true

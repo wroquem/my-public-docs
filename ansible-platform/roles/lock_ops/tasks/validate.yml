@@ -1,0 +1,16 @@
+---
+- name: Lock_ops | Exigir una ruta absoluta
+  ansible.builtin.assert:
+    that: "lock_ops_path is match('^/')"
+    fail_msg: "lock_ops_path debe ser absoluto (patrón ^/)."
+    quiet: true
+
+- name: Lock_ops | Exigir un dueño válido
+  ansible.builtin.assert:
+    that: "lock_ops_owner is match('^[A-Za-z0-9_.:-]+$')"
+    fail_msg: "lock_ops_owner debe cumplir ^[A-Za-z0-9_.:-]+$."
+    quiet: true
+
+- name: Lock_ops | Fijar el archivo del dueño
+  ansible.builtin.set_fact:
+    __lock_ops_owner_file: "{{ lock_ops_path }}/owner"

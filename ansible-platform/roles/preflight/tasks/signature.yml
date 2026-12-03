@@ -1,0 +1,37 @@
+---
+# --------------------------------------------------------------------------------------------------
+# preflight | signature: Verifica la firma de un artefacto (GPG) o de una imagen de contenedor (cosign).
+#
+# Cuándo usarla: Al inicio, para no desplegar un artefacto o una imagen que no firmó el equipo de build.
+# Cómo funciona: Despacha a signature_gpg.yml (gpgv con un llavero binario; exige VALIDSIG con la huella
+#   esperada en --status-fd) o a signature_cosign.yml (cosign verify con llave o keyless con identidad y emisor).
+#   Solo lee; corre también en --check.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: preflight_signature_method, preflight_signature_artifact
+#   Opcionales: preflight_signature_signature, preflight_signature_keyring, preflight_signature_fingerprint,
+#     preflight_signature_key, preflight_signature_identity, preflight_signature_issuer
+# Salida: Ninguna; falla si la firma no es válida o no es de la llave o identidad esperada.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Verificar la firma del artefacto
+#     ansible.builtin.include_role:
+#       name: preflight
+#       tasks_from: signature
+#     vars:
+#       preflight_signature_method: gpg
+#       preflight_signature_artifact: https://artefactos.example.com/pagos/pagos-api-1.4.2.jar
+#       preflight_signature_keyring: /etc/ansible-deploy/keyrings/build.gpg
+#       preflight_signature_fingerprint: '{{ vault_build_signing_fingerprint }}'
+# --------------------------------------------------------------------------------------------------
+- name: Preflight | Exigir un nodo Linux
+  ansible.builtin.assert:
+    that: "'windows' not in group_names"
+    fail_msg: "preflight signature no aplica en Windows: la verificación de firmas usa gpg o cosign en el nodo; verifique en el controlador o con Authenticode."
+    quiet: true
+
+- name: Preflight | Validar entradas
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Preflight | Verificar la firma con el adaptador del método
+  ansible.builtin.include_tasks: "signature_{{ preflight_signature_method }}.yml"

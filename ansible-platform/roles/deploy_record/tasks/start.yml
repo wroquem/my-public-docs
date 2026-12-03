@@ -1,0 +1,44 @@
+---
+# --------------------------------------------------------------------------------------------------
+# deploy_record | start: Marca el inicio y lee la versión anterior del fact local
+#   (deploy_record_previous_version).
+#
+# Cuándo usarla: Al inicio de toda estrategia de despliegue, antes de tocar nada, para saber qué versión había y
+#   poder volver a ella.
+# Cómo funciona: Marca el inicio del despliegue y deja la versión anterior (la del fact local) en
+#   deploy_record_previous_version, que los roles de estrategia usan para el rollback. Finish escribe
+#   <deploy_record_facts_dir>/deploy_<app>.fact con contenido propio en JSON. La ubicación estándar
+#   /etc/ansible/facts.d se lee durante gather_facts como ansible_local. El log propio
+#   <deploy_record_log_dir>/<app>.log tiene una línea JSON por registro escrito; rota con
+#   deploy_record_log_max_bytes y deploy_record_log_keep o con logrotate si deploy_record_logrotate está activo.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: deploy_record_app, deploy_record_stack, deploy_record_strategy, deploy_record_environment,
+#     deploy_record_version, deploy_record_artifact_checksum, deploy_record_facts_dir, deploy_record_log_dir
+#   Opcionales: ninguna
+# Salida: deploy_record_previous_version (versión activa antes de este despliegue; vacía en el primero) y
+#   deploy_record_started (hora UTC de inicio).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Registrar el inicio del despliegue
+#     ansible.builtin.include_role:
+#       name: deploy_record
+#       tasks_from: start
+#     vars:
+#       deploy_record_app: pagos-api
+#       deploy_record_stack: java
+#       deploy_record_strategy: rolling
+#       deploy_record_environment: dev
+#       deploy_record_version: 1.4.2
+#       deploy_record_artifact_checksum: '{{ pagos_artifact_checksum }}'
+#       deploy_record_facts_dir: /etc/ansible/facts.d
+#       deploy_record_log_dir: /var/log/despliegues
+# --------------------------------------------------------------------------------------------------
+- name: Deploy_record | Validar patrones y leer el estado anterior
+  ansible.builtin.import_tasks: validate.yml
+
+# deploy_record_started_app ata la hora de inicio a esta aplicación: finish no usa el inicio de otra.
+- name: Deploy_record | Marcar el inicio
+  ansible.builtin.set_fact:
+    deploy_record_started: "{{ now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ') }}"
+    deploy_record_started_app: "{{ deploy_record_app }}"

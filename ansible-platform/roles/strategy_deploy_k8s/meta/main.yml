@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  author: Equipo de plataforma
+  description: Despliega manifiestos Kubernetes con vuelta atrás.
+  license: proprietary
+  min_ansible_version: '2.18'
+  platforms:
+    - name: EL
+      versions: ['9']
+  galaxy_tags: [deploy, strategy]
+dependencies: []

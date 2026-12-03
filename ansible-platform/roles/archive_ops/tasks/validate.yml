@@ -1,0 +1,12 @@
+---
+# Valida los patrones que argument_specs no puede expresar.
+- name: Archive_ops | Exigir rutas absolutas
+  ansible.builtin.assert:
+    that: __archive_ops_item is match('^/')
+    fail_msg: "La ruta '{{ __archive_ops_item }}' debe ser absoluta (patrón ^/)."
+    quiet: true
+  loop: >-
+    {{ ([archive_ops_dest] | select('defined') | list)
+       + ((([archive_ops_src] if archive_ops_src is string else archive_ops_src)) if archive_ops_src is defined else []) }}
+  loop_control:
+    loop_var: __archive_ops_item

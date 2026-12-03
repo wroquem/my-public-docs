@@ -1,6 +1,6 @@
 flowchart LR
   subgraph origenes["Orígenes"]
-    J["JSON: target, app_name, namespace, artifact_url, artifact_sha256, k8s_manifests opcional, k8s_restart_after_config"]
+    J["JSON: target, app_name, namespace, artifact_url, artifact_sha256, k8s_manifest_kinds, k8s_restart_after_config opcional"]
     I["Inventario: alias del host, k8s_api_url, k8s_credential"]
     C["Credenciales AAP / gestor de secretos — nunca en el JSON"]
   end

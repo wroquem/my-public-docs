@@ -1,0 +1,5 @@
+---
+# Backend CyberArk: adaptador sin integrar; no contacta ningún servicio.
+- name: Secrets_ops | Informar que CyberArk no está integrado
+  ansible.builtin.fail:
+    msg: "CyberArk: adaptador sin integrar; use ansible_vault, infisical u openbao (ver README de secrets_ops)."

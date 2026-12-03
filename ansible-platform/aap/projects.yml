@@ -1,0 +1,14 @@
+---
+# Proyecto de AAP: este repositorio de Git. AAP lo sincroniza antes de cada job, así que el job
+# siempre corre el playbook, los roles y el inventario de la rama indicada.
+controller_projects:
+  - name: ansible-platform
+    description: Playbook, roles e inventario de strategy_deploy_k8s
+    organization: Default
+    scm_type: git
+    scm_url: https://git.example.com/plataforma/ansible-platform.git
+    scm_branch: main
+    scm_clean: true
+    scm_update_on_launch: true
+    credential: scm-ansible-platform
+    default_environment: ee-deploy-k8s

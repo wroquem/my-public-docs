@@ -1,0 +1,43 @@
+---
+# --------------------------------------------------------------------------------------------------
+# postflight | health: Exige que la URL de salud responda con el estado esperado.
+#
+# Cuándo usarla: Al final de la estrategia, para exigir que la aplicación quedó sana; si falla, la estrategia
+#   hace rollback.
+# Cómo funciona: Salud: delega en flow_ops, que reintenta hasta que la URL responda como se espera.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: postflight_url, postflight_status_code, postflight_content, postflight_retries,
+#     postflight_delay
+#   Opcionales: postflight_ca_path
+# Salida: Ninguna; falla si la URL no responde como se espera.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Verificar la salud tras el despliegue
+#     ansible.builtin.include_role:
+#       name: postflight
+#       tasks_from: health
+#     vars:
+#       postflight_url: http://127.0.0.1:8080/actuator/health
+#       postflight_status_code:
+#         - 200
+#       postflight_content: '"status":"UP"'
+#       postflight_retries: 30
+#       postflight_delay: 5
+# --------------------------------------------------------------------------------------------------
+- name: Postflight | Consultar la salud
+  ansible.builtin.include_role:
+    name: flow_ops
+    tasks_from: http_health
+  when: "'windows' not in group_names"
+  vars:
+    flow_ops_url: "{{ postflight_url }}"
+    flow_ops_status_code: "{{ postflight_status_code }}"
+    flow_ops_content: "{{ postflight_content }}"
+    flow_ops_retries: "{{ postflight_retries }}"
+    flow_ops_delay: "{{ postflight_delay }}"
+    flow_ops_ca_path: "{{ postflight_ca_path | default(omit) }}"
+
+- name: Postflight | Consultar la salud en Windows
+  ansible.builtin.include_tasks: health_windows.yml
+  when: "'windows' in group_names"

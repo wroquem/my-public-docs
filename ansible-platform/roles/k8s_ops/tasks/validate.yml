@@ -1,0 +1,56 @@
+---
+# Valida los patrones que argument_specs no puede expresar. Solo comprueba las opciones que la
+# llamada informó, para servir a todos los entry points con un único archivo; las combinaciones
+# por sabor y método de autenticación las valida connect con vars/<sabor>.yml.
+- name: K8s_ops | Exigir patrones válidos del clúster
+  ansible.builtin.assert:
+    that:
+      - k8s_ops_cluster is not defined or k8s_ops_cluster is match('^[a-z0-9]+(-[a-z0-9]+)*$')
+      - k8s_ops_api_url is not defined or k8s_ops_api_url is match('^https://')
+      - k8s_ops_region is not defined or k8s_ops_region is match('^[a-z0-9-]+$')
+    fail_msg: "k8s_ops_cluster debe ser kebab-case, k8s_ops_api_url cumplir ^https:// y k8s_ops_region ^[a-z0-9-]+$."
+    quiet: true
+
+- name: K8s_ops | Exigir rutas absolutas
+  ansible.builtin.assert:
+    that:
+      - k8s_ops_ca_path is not defined or k8s_ops_ca_path is match('^/')
+      - k8s_ops_client_cert is not defined or k8s_ops_client_cert is match('^/')
+      - k8s_ops_client_key is not defined or k8s_ops_client_key is match('^/')
+      - k8s_ops_src is not defined or k8s_ops_src is match('^/')
+      - k8s_ops_directory is not defined or k8s_ops_directory is match('^/')
+      - k8s_ops_template is not defined or k8s_ops_template is match('^/')
+    fail_msg: "Las rutas de k8s_ops (ca_path, client_cert, client_key, src, directory, template) deben ser absolutas (patrón ^/)."
+    quiet: true
+
+- name: K8s_ops | Exigir nombres válidos de Kubernetes
+  ansible.builtin.assert:
+    that:
+      - k8s_ops_namespace is not defined or k8s_ops_namespace is match('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')
+      - k8s_ops_name is not defined or k8s_ops_name is match('^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$')
+      - k8s_ops_container is not defined or k8s_ops_container is match('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')
+      - k8s_ops_kind is not defined or k8s_ops_kind is match('^[A-Z][A-Za-z0-9]*$')
+      - k8s_ops_restart_token is not defined or k8s_ops_restart_token is match('^[A-Za-z0-9._:-]{1,63}$')
+      - k8s_ops_save_as is not defined or k8s_ops_save_as is match('^[a-z_][a-z0-9_]*$')
+    fail_msg: >-
+      k8s_ops_namespace, k8s_ops_name y k8s_ops_container deben ser nombres DNS de Kubernetes, k8s_ops_kind
+      empezar en mayúscula y k8s_ops_save_as ser snake_case.
+    quiet: true
+
+- name: K8s_ops | Exigir imágenes por digest
+  ansible.builtin.assert:
+    that:
+      - k8s_ops_expected_image is not defined or k8s_ops_expected_image is search('@sha256:[0-9a-f]{64}$')
+      - k8s_ops_previous_image is not defined or k8s_ops_previous_image is search('@sha256:[0-9a-f]{64}$')
+    fail_msg: "k8s_ops_expected_image y k8s_ops_previous_image deben fijar la imagen por digest (@sha256:<64 hex>)."
+    quiet: true
+
+- name: K8s_ops | Validar tipos clasificables
+  ansible.builtin.assert:
+    that:
+      - >-
+        k8s_ops_allowed_kinds is not defined or
+        (k8s_ops_allowed_kinds | length > 0 and
+        k8s_ops_allowed_kinds | difference(__k8s_ops_api_versions.keys() | list) | length == 0)
+    fail_msg: k8s_ops_allowed_kinds debe contener solo tipos clasificables.
+    quiet: true
