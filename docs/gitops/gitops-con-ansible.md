@@ -1,8 +1,6 @@
 # Implementando GitOps usando Ansible con AAP
 
-**Objetivo.** Demostrar que GitOps sí se puede implementar con Ansible sobre Ansible Automation Platform (AAP), y justificar por qué: al final del documento se verifica, principio por principio, que este diseño los cumple.
-
-Este Markdown es el documento maestro. El HTML (`gitops-con-ansible.html`) sirve para explicar y sustentar la arquitectura. Los diagramas del HTML se pueden ampliar con la rueda del mouse, arrastrar y reiniciar con un botón. En este Markdown los mismos diagramas van en Mermaid.
+**Objetivo.** Demostrar que GitOps sí se puede implementar con Ansible sobre Ansible Automation Platform (AAP), cubriendo solo el despliegue en adelante y los cuatro frentes, y justificar por qué: al final se verifica, principio por principio, que este diseño los cumple.
 
 La definición de GitOps (sección 1) no nombra herramientas. A partir de la sección 2 se describe el cómo: GitHub Enterprise como fuente de verdad, Ansible sobre AAP como motor, y las herramientas mínimas para cuatro frentes: servidores (físicos y VM), microservicios en Kubernetes (on-prem y nube), mobile (iOS y Android) y bases de datos (en memoria, relacionales, no relacionales, vectoriales y de grafos).
 
@@ -730,7 +728,7 @@ flowchart LR
 ## 7. Verificación: ¿cumple con GitOps?
 
 
-GitOps no depende de un producto de reconciliación en particular. Depende de cumplir los principios. Con lo definido en este documento, cada principio y cada criterio de alcance tiene un mecanismo concreto en Ansible sobre AAP.
+GitOps no depende de un producto de reconciliación en particular. Depende de cumplir los principios. Con lo definido, cada principio y cada criterio de alcance tiene un mecanismo concreto en Ansible sobre AAP.
 
 | Principio o criterio | ¿Cumple? | Cómo lo cumple este diseño |
 | --- | --- | --- |
