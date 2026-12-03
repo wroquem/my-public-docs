@@ -1,8 +1,3 @@
----
-title: Diseño del flujo de despliegue en OpenShift con Ansible
-layout: default
----
-{% raw %}
 # Diseño del flujo de despliegue en OpenShift con Ansible
 
 Documento de diseño genérico. Ámbito: despliegue de aplicaciones en OpenShift (o Kubernetes) con Ansible Automation Platform (AAP) y los roles atómicos del Ansible Automation Toolkit. Los ejemplos son ficticios. Los secretos no van en este documento, en la plantilla de inventario ni en el inventario generado: solo nombres de credenciales.
@@ -365,4 +360,3 @@ La herramienta de CI/CD o el orquestador de releases no ejecuta `oc` ni hace log
 `POST /api/v2/job_templates/<id>/launch/`
 
 con `extra_vars` (aplicación, destino o ambiente, y el tag de la imagen). AAP ejecuta el job, deja la auditoría y devuelve el identificador del job para que el orquestador lo siga.
-{% endraw %}
