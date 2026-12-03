@@ -1,0 +1,17 @@
+flowchart TB
+  subgraph prep["PREPARACIÓN"]
+    a1["1 secrets_ops.read (CyberArk NUEVO)"] --> a2["2 k8s_ops.connect"] --> a3["3 deploy_record.start"]
+  end
+  subgraph blk["BLOCK"]
+    b4["4 file_ops.download"] --> b5["5 validar kind: ConfigMap, ConfigMap"] --> b6["6 template_ops.render"] --> b7["7 k8s_ops.info"] --> b8["8 k8s_ops.apply los dos ConfigMap"] --> b9["9 rollout restart (k8s_restart_after_config=true)"] --> b10["10 k8s_ops.rollout_status"]
+  end
+  subgraph res["RESCUE"]
+    e11["11 k8s_ops.apply estado anterior"] --> e12["12 rollout restart"] --> e13["13 k8s_ops.rollout_status"]
+  end
+  subgraph alw["ALWAYS"]
+    f14["14 deploy_record.finish"]
+  end
+  prep --> blk
+  blk -->|si falla| res
+  blk --> alw
+  res --> alw

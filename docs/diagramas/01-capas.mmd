@@ -1,0 +1,8 @@
+flowchart TB
+  L6["6. Herramienta de release / API de AAP — POST launch con JSON de extra_vars"]
+  L5["5. Job Template en AAP — playbook, inventario, credenciales, EE, extra_vars"]
+  L4["4. Execution Environment — ansible-core, kubernetes.core, oc, colección CyberArk"]
+  L3["3. Playbook deploy_k8s.yml — hosts: target"]
+  L2["2. Rol de estrategia strategy_deploy_k8s — kind, orden, block/rescue/always"]
+  L1["1. Roles atómicos — secrets_ops.read (CyberArk NUEVO), k8s_ops.connect/info/apply/rollout_status/rollback, file_ops.download, template_ops.render, deploy_record.start/finish"]
+  L6 --> L5 --> L4 --> L3 --> L2 --> L1

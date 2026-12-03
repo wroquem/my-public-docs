@@ -1,0 +1,17 @@
+flowchart LR
+  J["JSON del cambio: target, app_name, artifact_url, artifact_sha256, k8s_manifests, image_tag, k8s_restart_after_config, change_id"]
+  I["Inventario: k8s_api_url, k8s_namespace, k8s_credential, k8s_validate_certs"]
+  C["Credencial AAP / CyberArk: token del ServiceAccount"]
+  E["Execution Environment: herramientas, no variables"]
+  JT["Job Template: extra_vars + inventario + credenciales + EE"]
+  P["Playbook deploy_k8s.yml: hosts target"]
+  S["strategy_deploy_k8s"]
+  R["Roles atómicos"]
+  J -->|extra_vars| JT
+  I -->|alias del host| JT
+  C -->|token inyectado| JT
+  E -->|imagen| JT
+  JT --> P --> S --> R
+  subgraph prec["Precedencia (gana el de la derecha)"]
+    d1["defaults del rol"] --> d2["group_vars"] --> d3["host_vars"] --> d4["vars del playbook"] --> d5["extra_vars del JT"]
+  end
