@@ -1,0 +1,864 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2520" height="3864" viewBox="0 0 2520 3864" role="img">
+<defs>
+<filter id="shadow" x="-8%" y="-8%" width="116%" height="124%"><feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1A1814" flood-opacity="0.08"/></filter>
+<filter id="shadowSoft" x="-6%" y="-6%" width="112%" height="120%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#1A1814" flood-opacity="0.06"/></filter>
+</defs>
+<rect width="100%" height="100%" fill="#F3F0E8"/>
+<rect x="56.0" y="38.0" width="26.0" height="26.0" rx="5" ry="5" fill="#2563EB"/>
+<rect x="66.9" y="48.9" width="26.0" height="26.0" rx="5" ry="5" fill="#0F766E" opacity="0.95"/>
+<rect x="66.9" y="48.9" width="26.0" height="26.0" rx="5" ry="5" fill="none" stroke="#F3F0E8" stroke-width="1.5"/>
+<text x="96.0" y="56.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="start" letter-spacing="0.14em">MAPEO CAPA POR CAPA</text>
+<text x="56.0" y="102.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="700" fill="#1A1814" text-anchor="start">Todas las variables, con clave y valor</text>
+<text x="56.0" y="134.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#3F3A34" text-anchor="start">El mismo ejemplo en todas las capas: solo Deployment de ms-pagos 1.4.2. Cada celda muestra la clave y el valor tal como existen en esa capa. La variable solo cambia de nombre al llegar al rol atómico (el prefijo file_ops_, k8s_ops_, deploy_record_, secrets_ops_ o template_ops_).</text>
+<rect x="40.0" y="200.0" width="14.0" height="14.0" rx="3" ry="3" fill="#EEF0FB" stroke="#C7D2FE" stroke-width="1"/>
+<text x="60.0" y="212.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">JSON</text>
+<rect x="120.0" y="200.0" width="14.0" height="14.0" rx="3" ry="3" fill="#E8F4FC" stroke="#A5D5F2" stroke-width="1"/>
+<text x="140.0" y="212.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">Inventario</text>
+<rect x="240.0" y="200.0" width="14.0" height="14.0" rx="3" ry="3" fill="#F3EDFF" stroke="#D4C2F7" stroke-width="1"/>
+<text x="260.0" y="212.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">Credenciales</text>
+<rect x="380.0" y="200.0" width="14.0" height="14.0" rx="3" ry="3" fill="#FFFBEB" stroke="#FCD9A0" stroke-width="1"/>
+<text x="400.0" y="212.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">Las arma la estrategia</text>
+<rect x="580.0" y="200.0" width="14.0" height="14.0" rx="3" ry="3" fill="#FDE68A" stroke="#92400E" stroke-width="1"/>
+<text x="600.0" y="212.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#92400E" text-anchor="start">NUEVO (propuesto)</text>
+<text x="770.0" y="212.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B645C" text-anchor="start">—  = no viaja por esa capa</text>
+<rect x="40.0" y="236.0" width="300.0" height="58.0" fill="#EDE8DE" stroke="#E4DED4" stroke-width="0.8"/>
+<text x="50.0" y="270.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1A1814" text-anchor="start">Variable</text>
+<rect x="340.0" y="236.0" width="356.7" height="58.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.8"/>
+<text x="348.0" y="256.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#4F46E5" text-anchor="start">1</text>
+<text x="348.0" y="274.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1A1814" text-anchor="start">JSON del Job Template</text>
+<rect x="696.7" y="236.0" width="356.7" height="58.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.8"/>
+<text x="704.7" y="256.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#4F46E5" text-anchor="start">2</text>
+<text x="704.7" y="274.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1A1814" text-anchor="start">AAP extra_vars</text>
+<rect x="1053.3" y="236.0" width="356.7" height="58.0" fill="#E6F6F1" stroke="#E4DED4" stroke-width="0.8"/>
+<text x="1061.3" y="256.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#0F766E" text-anchor="start">3</text>
+<text x="1061.3" y="274.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1A1814" text-anchor="start">Execution Environment</text>
+<rect x="1410.0" y="236.0" width="356.7" height="58.0" fill="#E8F4FC" stroke="#E4DED4" stroke-width="0.8"/>
+<text x="1418.0" y="256.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#0284C7" text-anchor="start">4</text>
+<text x="1418.0" y="274.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1A1814" text-anchor="start">Playbook deploy_k8s.yml</text>
+<rect x="1766.7" y="236.0" width="356.7" height="58.0" fill="#FFFBEB" stroke="#E4DED4" stroke-width="0.8"/>
+<text x="1774.7" y="256.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#B45309" text-anchor="start">5</text>
+<text x="1774.7" y="274.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1A1814" text-anchor="start">strategy_deploy_k8s</text>
+<rect x="2123.3" y="236.0" width="356.7" height="58.0" fill="#F3F6FF" stroke="#E4DED4" stroke-width="0.8"/>
+<text x="2131.3" y="256.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#2563EB" text-anchor="start">6</text>
+<text x="2131.3" y="274.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1A1814" text-anchor="start">Rol atómico · paso</text>
+<rect x="40.0" y="294.0" width="2440.0" height="32.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.8"/>
+<text x="50.0" y="316.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#4F46E5" text-anchor="start" letter-spacing="0.08em">VARIABLES DEL JSON DEL JOB TEMPLATE</text>
+<rect x="40.0" y="326.0" width="300.0" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="345.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">target</text>
+<text x="50.0" y="360.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">JSON (obligatorio)</text>
+<rect x="340.0" y="326.0" width="356.7" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="344.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">target: ocp-dev-pagos</text>
+<rect x="696.7" y="326.0" width="356.7" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="344.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">target: ocp-dev-pagos</text>
+<rect x="1053.3" y="326.0" width="356.7" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="344.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">extra_vars.json</text>
+<text x="1061.3" y="359.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">target: ocp-dev-pagos</text>
+<rect x="1410.0" y="326.0" width="356.7" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="344.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">hosts: &quot;{{ target }}&quot;</text>
+<text x="1418.0" y="359.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">→ host del inventario</text>
+<text x="1418.0" y="374.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ocp-dev-pagos</text>
+<rect x="1766.7" y="326.0" width="356.7" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="344.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">No entra a la estrategia.</text>
+<text x="1774.7" y="359.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Solo elige el clúster.</text>
+<rect x="2123.3" y="326.0" width="356.7" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="344.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">No aplica a un atómico.</text>
+<text x="2131.3" y="359.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Resuelve el inventario.</text>
+<rect x="40.0" y="387.0" width="300.0" height="61.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="406.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">app_name</text>
+<text x="50.0" y="421.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">JSON (obligatorio)</text>
+<rect x="340.0" y="387.0" width="356.7" height="61.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="405.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">app_name: ms-pagos</text>
+<rect x="696.7" y="387.0" width="356.7" height="61.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="405.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">app_name: ms-pagos</text>
+<rect x="1053.3" y="387.0" width="356.7" height="61.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="405.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">extra_vars.json</text>
+<text x="1061.3" y="420.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">app_name: ms-pagos</text>
+<rect x="1410.0" y="387.0" width="356.7" height="61.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="405.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">vars:</text>
+<text x="1418.0" y="420.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">app_name: &quot;{{ app_name }}&quot;</text>
+<rect x="1766.7" y="387.0" width="356.7" height="61.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="405.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">app_name: ms-pagos</text>
+<rect x="2123.3" y="387.0" width="356.7" height="61.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="405.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record.start / .finish</text>
+<text x="2131.3" y="420.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_app: ms-pagos</text>
+<text x="2131.3" y="435.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">pasos 3 y 12</text>
+<rect x="40.0" y="448.0" width="300.0" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="467.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">namespace</text>
+<text x="50.0" y="482.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">JSON (obligatorio)</text>
+<rect x="340.0" y="448.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="466.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">namespace: pagos-dev</text>
+<rect x="696.7" y="448.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="466.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">namespace: pagos-dev</text>
+<rect x="1053.3" y="448.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="466.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">extra_vars.json</text>
+<text x="1061.3" y="481.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">namespace: pagos-dev</text>
+<rect x="1410.0" y="448.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="466.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">vars:</text>
+<text x="1418.0" y="481.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">namespace: &quot;{{ namespace }}&quot;</text>
+<rect x="1766.7" y="448.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="466.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">namespace: pagos-dev</text>
+<text x="1774.7" y="481.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Default; gana metadata.namespace</text>
+<text x="1774.7" y="496.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">del YAML, si viene.</text>
+<rect x="2123.3" y="448.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="466.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.classify / info / apply /</text>
+<text x="2131.3" y="481.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">rollout_* / rollback</text>
+<text x="2131.3" y="496.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_namespace: pagos-dev</text>
+<text x="2131.3" y="511.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">pasos 5, 7, 8, 9, 10 y 11</text>
+<rect x="40.0" y="524.0" width="300.0" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="543.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">artifact_url</text>
+<text x="50.0" y="558.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">JSON (obligatorio)</text>
+<rect x="340.0" y="524.0" width="356.7" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="542.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_url:</text>
+<text x="348.0" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifactory.example.com/generic/ms-pagos/</text>
+<text x="348.0" y="572.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">1.4.2/manifests.tar.gz</text>
+<rect x="696.7" y="524.0" width="356.7" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="542.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_url:</text>
+<text x="704.7" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifactory.example.com/generic/ms-pagos/</text>
+<text x="704.7" y="572.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">1.4.2/manifests.tar.gz</text>
+<rect x="1053.3" y="524.0" width="356.7" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="542.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">extra_vars.json</text>
+<text x="1061.3" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_url:</text>
+<text x="1061.3" y="572.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifactory.example.com/generic/ms-pagos/</text>
+<text x="1061.3" y="587.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">1.4.2/manifests.tar.gz</text>
+<rect x="1410.0" y="524.0" width="356.7" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="542.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">vars:</text>
+<text x="1418.0" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_url: &quot;{{ artifact_url }}&quot;</text>
+<rect x="1766.7" y="524.0" width="356.7" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="542.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_url:</text>
+<text x="1774.7" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifactory.example.com/generic/ms-pagos/</text>
+<text x="1774.7" y="572.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">1.4.2/manifests.tar.gz</text>
+<rect x="2123.3" y="524.0" width="356.7" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="542.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops.download</text>
+<text x="2131.3" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops_url:</text>
+<text x="2131.3" y="572.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifactory.example.com/generic/ms-pagos/</text>
+<text x="2131.3" y="587.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">1.4.2/manifests.tar.gz</text>
+<text x="2131.3" y="602.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 4</text>
+<rect x="40.0" y="615.0" width="300.0" height="121.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="634.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">artifact_sha256</text>
+<text x="50.0" y="649.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">JSON (obligatorio)</text>
+<rect x="340.0" y="615.0" width="356.7" height="121.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="633.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_sha256:</text>
+<text x="348.0" y="648.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ab12cdef34567890abcdef1234567890abcdef1234567890abc</text>
+<text x="348.0" y="663.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">def1234567890</text>
+<rect x="696.7" y="615.0" width="356.7" height="121.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="633.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_sha256:</text>
+<text x="704.7" y="648.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ab12cdef34567890abcdef1234567890abcdef1234567890abc</text>
+<text x="704.7" y="663.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">def1234567890</text>
+<rect x="1053.3" y="615.0" width="356.7" height="121.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="633.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">extra_vars.json</text>
+<text x="1061.3" y="648.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_sha256:</text>
+<text x="1061.3" y="663.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ab12cdef34567890abcdef1234567890abcdef1234567890abc</text>
+<text x="1061.3" y="678.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">def1234567890</text>
+<rect x="1410.0" y="615.0" width="356.7" height="121.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="633.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">vars:</text>
+<text x="1418.0" y="648.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_sha256: &quot;{{ artifact_sha256 }}&quot;</text>
+<rect x="1766.7" y="615.0" width="356.7" height="121.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="633.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_sha256:</text>
+<text x="1774.7" y="648.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ab12cdef34567890abcdef1234567890abcdef1234567890abc</text>
+<text x="1774.7" y="663.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">def1234567890</text>
+<rect x="2123.3" y="615.0" width="356.7" height="121.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="633.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops.download</text>
+<text x="2131.3" y="648.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops_checksum:</text>
+<text x="2131.3" y="663.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ab12cdef34567890abcdef1234567890abcdef1234567890abc</text>
+<text x="2131.3" y="678.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">def1234567890</text>
+<text x="2131.3" y="693.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 4</text>
+<text x="2131.3" y="708.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">También: deploy_record_artifact_checksum</text>
+<text x="2131.3" y="723.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">pasos 3 y 12</text>
+<rect x="40.0" y="736.0" width="300.0" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="755.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_manifests</text>
+<text x="50.0" y="770.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">JSON (opcional)</text>
+<rect x="340.0" y="736.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="754.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">No viene en este ejemplo.</text>
+<text x="348.0" y="769.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Default del rol: []</text>
+<rect x="696.7" y="736.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="754.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">No es extra_vars en este job.</text>
+<text x="704.7" y="769.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Vale el default: []</text>
+<rect x="1053.3" y="736.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="754.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">No está en extra_vars.json.</text>
+<text x="1061.3" y="769.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El rol aplica [] = todo el paquete.</text>
+<rect x="1410.0" y="736.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="754.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">vars:</text>
+<text x="1418.0" y="769.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_manifests: &quot;{{ k8s_manifests | default([]) }}&quot;</text>
+<text x="1418.0" y="784.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">→ []</text>
+<rect x="1766.7" y="736.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="754.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_manifests: []</text>
+<rect x="2123.3" y="736.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="754.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.classify NUEVO</text>
+<text x="2131.3" y="769.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_manifests: []</text>
+<text x="2131.3" y="784.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(vacío = todos los YAML)</text>
+<text x="2131.3" y="799.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 5</text>
+<rect x="40.0" y="812.0" width="300.0" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="831.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_restart_after_config</text>
+<text x="50.0" y="846.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">JSON (opcional)</text>
+<rect x="340.0" y="812.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="830.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">No viene en este ejemplo</text>
+<text x="348.0" y="845.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(solo Deployment).</text>
+<text x="348.0" y="860.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Default del rol: false</text>
+<text x="348.0" y="875.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">En solo ConfigMap: true</text>
+<rect x="696.7" y="812.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="830.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">No es extra_vars en este job.</text>
+<text x="704.7" y="845.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Vale el default: false</text>
+<rect x="1053.3" y="812.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="830.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">No está en extra_vars.json.</text>
+<text x="1061.3" y="845.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El rol aplica false.</text>
+<rect x="1410.0" y="812.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="830.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">vars:</text>
+<text x="1418.0" y="845.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_restart_after_config:</text>
+<text x="1418.0" y="860.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">&quot;{{ k8s_restart_after_config | default(false) }}&quot;</text>
+<text x="1418.0" y="875.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">→ false</text>
+<rect x="1766.7" y="812.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="830.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_restart_after_config: false</text>
+<text x="1774.7" y="845.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Con Deployment se ignora.</text>
+<text x="1774.7" y="860.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Solo manda en solo ConfigMap.</text>
+<rect x="2123.3" y="812.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="830.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">La estrategia lo evalúa en el paso 9.</text>
+<text x="2131.3" y="845.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Si fuera true y solo ConfigMap:</text>
+<text x="2131.3" y="860.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.rollout_restart NUEVO</text>
+<rect x="40.0" y="888.0" width="2440.0" height="32.0" fill="#E8F4FC" stroke="#E4DED4" stroke-width="0.8"/>
+<text x="50.0" y="910.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#0284C7" text-anchor="start" letter-spacing="0.08em">VARIABLES DEL INVENTARIO (NO VAN EN EL JSON)</text>
+<rect x="40.0" y="920.0" width="300.0" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="939.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">ansible_connection</text>
+<text x="50.0" y="954.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Inventario</text>
+<rect x="340.0" y="920.0" width="356.7" height="61.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="938.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="920.0" width="356.7" height="61.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="938.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="920.0" width="356.7" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="938.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">host_vars/ocp-dev-pagos.yml</text>
+<text x="1061.3" y="953.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ansible_connection: local</text>
+<rect x="1410.0" y="920.0" width="356.7" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="938.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El playbook corre en ocp-dev-pagos</text>
+<text x="1418.0" y="953.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">con conexión local</text>
+<text x="1418.0" y="968.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(API del clúster, no SSH).</text>
+<rect x="1766.7" y="920.0" width="356.7" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="938.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">La estrategia no la pisa.</text>
+<rect x="2123.3" y="920.0" width="356.7" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="938.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">No es variable de un atómico.</text>
+<text x="2131.3" y="953.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">AAP/Ansible la usa al conectar.</text>
+<rect x="40.0" y="981.0" width="300.0" height="61.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="1000.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">cluster</text>
+<text x="50.0" y="1015.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Inventario</text>
+<rect x="340.0" y="981.0" width="356.7" height="61.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="999.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="981.0" width="356.7" height="61.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="999.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="981.0" width="356.7" height="61.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="999.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">host_vars/ocp-dev-pagos.yml</text>
+<text x="1061.3" y="1014.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">cluster: ocp-dev</text>
+<rect x="1410.0" y="981.0" width="356.7" height="61.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="999.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Disponible como host_vars</text>
+<text x="1418.0" y="1014.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">del host ocp-dev-pagos.</text>
+<rect x="1766.7" y="981.0" width="356.7" height="61.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="999.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">cluster: ocp-dev</text>
+<rect x="2123.3" y="981.0" width="356.7" height="61.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="999.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.connect</text>
+<text x="2131.3" y="1014.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_cluster: ocp-dev</text>
+<text x="2131.3" y="1029.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 2</text>
+<rect x="40.0" y="1042.0" width="300.0" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="1061.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_api_url</text>
+<text x="50.0" y="1076.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Inventario</text>
+<rect x="340.0" y="1042.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="1042.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="1042.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">host_vars/ocp-dev-pagos.yml</text>
+<text x="1061.3" y="1075.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_api_url: https://api.ocp-dev.example.com:6443</text>
+<rect x="1410.0" y="1042.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Disponible como host_vars</text>
+<text x="1418.0" y="1075.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">del host ocp-dev-pagos.</text>
+<rect x="1766.7" y="1042.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_api_url: https://api.ocp-dev.example.com:6443</text>
+<rect x="2123.3" y="1042.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.connect</text>
+<text x="2131.3" y="1075.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_api_url:</text>
+<text x="2131.3" y="1090.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://api.ocp-dev.example.com:6443</text>
+<text x="2131.3" y="1105.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 2</text>
+<rect x="40.0" y="1118.0" width="300.0" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="1137.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_credential</text>
+<text x="50.0" y="1152.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Inventario</text>
+<rect x="340.0" y="1118.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="1118.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="1118.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">host_vars/ocp-dev-pagos.yml</text>
+<text x="1061.3" y="1151.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_credential: aap-ocp-dev-pagos-sa</text>
+<text x="1061.3" y="1166.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(solo el NOMBRE)</text>
+<rect x="1410.0" y="1118.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El playbook no recibe el token.</text>
+<text x="1418.0" y="1151.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Solo el nombre de la credencial.</text>
+<rect x="1766.7" y="1118.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_credential: aap-ocp-dev-pagos-sa</text>
+<rect x="2123.3" y="1118.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">AAP o gestor de secretos (p. ej. CyberArk)</text>
+<text x="2131.3" y="1151.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">resuelven el token.</text>
+<text x="2131.3" y="1166.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read lo deja en el fact.</text>
+<text x="2131.3" y="1181.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Nunca viaja en el JSON.</text>
+<rect x="40.0" y="1194.0" width="300.0" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="1213.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_validate_certs</text>
+<text x="50.0" y="1228.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Inventario</text>
+<rect x="340.0" y="1194.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="1194.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="1194.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">group_vars/k8s_api.yml</text>
+<text x="1061.3" y="1227.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_validate_certs: true</text>
+<rect x="1410.0" y="1194.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Disponible como group_vars</text>
+<text x="1418.0" y="1227.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">del grupo k8s_api.</text>
+<rect x="1766.7" y="1194.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_validate_certs: true</text>
+<rect x="2123.3" y="1194.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.connect (y el resto de</text>
+<text x="2131.3" y="1227.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">operaciones) usan validate_certs: true</text>
+<text x="2131.3" y="1242.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">en el lab v2.12.0.</text>
+<text x="2131.3" y="1257.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">No hay variable k8s_ops_* equivalente.</text>
+<rect x="40.0" y="1270.0" width="2440.0" height="32.0" fill="#F3EDFF" stroke="#E4DED4" stroke-width="0.8"/>
+<text x="50.0" y="1292.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="start" letter-spacing="0.08em">CREDENCIALES (NUNCA VAN EN EL JSON NI EN EL REPOSITORIO)</text>
+<rect x="40.0" y="1302.0" width="300.0" height="81.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="1321.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">secrets_ops_backend</text>
+<text x="50.0" y="1336.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia / gestor de secretos (p. ej. CyberArk)</text>
+<rect x="50.0" y="1361.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
+<text x="56.0" y="1372.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<rect x="340.0" y="1302.0" width="356.7" height="81.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="1320.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="1302.0" width="356.7" height="81.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="1320.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="1302.0" width="356.7" height="81.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="1320.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">AAP monta la credencial en el EE</text>
+<text x="1061.3" y="1335.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(archivo o variable de entorno).</text>
+<text x="1061.3" y="1350.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">No va en extra_vars.json.</text>
+<rect x="1410.0" y="1302.0" width="356.7" height="81.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="1320.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El playbook no declara el secreto.</text>
+<text x="1418.0" y="1335.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">La estrategia llama a secrets_ops.read.</text>
+<rect x="1766.7" y="1302.0" width="356.7" height="81.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="1320.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_backend: secrets_manager</text>
+<text x="1774.7" y="1335.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(adaptador NUEVO; en v2.12.0</text>
+<text x="1774.7" y="1350.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">existen ansible_vault, infisical, openbao)</text>
+<rect x="2123.3" y="1302.0" width="356.7" height="81.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="1320.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read NUEVO (adaptador)</text>
+<text x="2131.3" y="1335.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_backend: secrets_manager</text>
+<text x="2131.3" y="1350.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 1</text>
+<rect x="40.0" y="1383.0" width="300.0" height="81.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="1402.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">secrets_ops_fallback</text>
+<text x="50.0" y="1417.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia</text>
+<rect x="50.0" y="1442.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
+<text x="56.0" y="1453.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<rect x="340.0" y="1383.0" width="356.7" height="81.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="1401.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="1383.0" width="356.7" height="81.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="1401.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="1383.0" width="356.7" height="81.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="1401.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="1383.0" width="356.7" height="81.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="1401.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="1383.0" width="356.7" height="81.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="1401.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_fallback: []</text>
+<rect x="2123.3" y="1383.0" width="356.7" height="81.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="1401.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read</text>
+<text x="2131.3" y="1416.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_fallback: []</text>
+<text x="2131.3" y="1431.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 1</text>
+<rect x="40.0" y="1464.0" width="300.0" height="96.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="1483.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">secrets_ops_names</text>
+<text x="50.0" y="1498.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia</text>
+<rect x="50.0" y="1538.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
+<text x="56.0" y="1549.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<rect x="340.0" y="1464.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="1482.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="1464.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="1482.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="1464.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="1482.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="1464.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="1482.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="1464.0" width="356.7" height="96.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="1482.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_names:</text>
+<text x="1774.7" y="1497.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">[artifactory_user, artifactory_pass, ocp_token]</text>
+<rect x="2123.3" y="1464.0" width="356.7" height="96.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="1482.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read</text>
+<text x="2131.3" y="1497.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_names:</text>
+<text x="2131.3" y="1512.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">[artifactory_user, artifactory_pass, ocp_token]</text>
+<text x="2131.3" y="1527.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 1</text>
+<rect x="40.0" y="1560.0" width="300.0" height="111.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="1579.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">secrets_ops_map</text>
+<text x="50.0" y="1594.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia</text>
+<rect x="50.0" y="1649.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
+<text x="56.0" y="1660.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<rect x="340.0" y="1560.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="1578.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="1560.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="1578.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="1560.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="1578.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="1560.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="1578.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="1560.0" width="356.7" height="111.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="1578.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_map:</text>
+<text x="1774.7" y="1593.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifactory_user: {path: aap/artifactory#username}</text>
+<text x="1774.7" y="1608.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifactory_pass: {path: aap/artifactory#password}</text>
+<text x="1774.7" y="1623.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ocp_token: {path:</text>
+<text x="1774.7" y="1638.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">aap/openshift/ocp-dev-pagos#token}</text>
+<rect x="2123.3" y="1560.0" width="356.7" height="111.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="1578.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read</text>
+<text x="2131.3" y="1593.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Mismo mapa, paso 1.</text>
+<text x="2131.3" y="1608.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Los valores nunca se imprimen.</text>
+<rect x="40.0" y="1671.0" width="300.0" height="96.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="1690.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">secrets_ops_fact</text>
+<text x="50.0" y="1705.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia</text>
+<rect x="50.0" y="1745.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
+<text x="56.0" y="1756.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<rect x="340.0" y="1671.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="1689.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="1671.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="1689.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="1671.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="1689.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="1671.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="1689.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="1671.0" width="356.7" height="96.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="1689.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_fact: deploy_secrets</text>
+<rect x="2123.3" y="1671.0" width="356.7" height="96.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="1689.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read</text>
+<text x="2131.3" y="1704.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_fact: deploy_secrets</text>
+<text x="2131.3" y="1719.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Salida: deploy_secrets.ocp_token, etc.</text>
+<text x="2131.3" y="1734.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 1</text>
+<rect x="40.0" y="1767.0" width="300.0" height="96.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="1786.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">secrets_ops_backend_options</text>
+<text x="50.0" y="1801.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia</text>
+<rect x="50.0" y="1841.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
+<text x="56.0" y="1852.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<rect x="340.0" y="1767.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="1785.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="1767.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="1785.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="1767.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="1785.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="1767.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="1785.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="1767.0" width="356.7" height="96.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="1785.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_backend_options:</text>
+<text x="1774.7" y="1800.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_manager:</text>
+<text x="1774.7" y="1815.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">url: https://secrets.example.com</text>
+<text x="1774.7" y="1830.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">validate_certs: true</text>
+<rect x="2123.3" y="1767.0" width="356.7" height="96.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="1785.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read</text>
+<text x="2131.3" y="1800.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Mismas opciones, paso 1.</text>
+<text x="2131.3" y="1815.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El token del gestor no va aquí.</text>
+<rect x="40.0" y="1863.0" width="300.0" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="1882.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">ocp_token / k8s_ops_token</text>
+<text x="50.0" y="1897.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Credencial AAP / gestor de secretos (p. ej. CyberArk)</text>
+<rect x="340.0" y="1863.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="1881.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="1863.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="1881.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="1863.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="1881.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Llega al EE como archivo o</text>
+<text x="1061.3" y="1896.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">variable de entorno, no en</text>
+<text x="1061.3" y="1911.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">extra_vars.json.</text>
+<rect x="1410.0" y="1863.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="1881.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El playbook no la declara.</text>
+<rect x="1766.7" y="1863.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="1881.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_token: {{ deploy_secrets.ocp_token }}</text>
+<text x="1774.7" y="1896.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(secreto)</text>
+<rect x="2123.3" y="1863.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="1881.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.connect</text>
+<text x="2131.3" y="1896.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_auth: token</text>
+<text x="2131.3" y="1911.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_token: (secreto)</text>
+<text x="2131.3" y="1926.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 2</text>
+<rect x="40.0" y="1939.0" width="2440.0" height="32.0" fill="#FFFBEB" stroke="#E4DED4" stroke-width="0.8"/>
+<text x="50.0" y="1961.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#B45309" text-anchor="start" letter-spacing="0.08em">VARIABLES QUE ARMA LA ESTRATEGIA (PREFIJOS ATÓMICOS)</text>
+<rect x="40.0" y="1971.0" width="300.0" height="91.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="1990.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">file_ops_dest</text>
+<text x="50.0" y="2005.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">La elige la estrategia</text>
+<rect x="340.0" y="1971.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="1989.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="1971.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="1989.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="1971.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="1989.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="1971.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="1989.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="1971.0" width="356.7" height="91.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="1989.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops_dest:</text>
+<text x="1774.7" y="2004.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">/tmp/strategy-deploy-k8s/ms-pagos/manifests.tar.gz</text>
+<rect x="2123.3" y="1971.0" width="356.7" height="91.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="1989.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops.download</text>
+<text x="2131.3" y="2004.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops_dest:</text>
+<text x="2131.3" y="2019.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">/tmp/strategy-deploy-k8s/ms-pagos/manifests.tar.gz</text>
+<text x="2131.3" y="2034.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Descomprime en /tmp/strategy-deploy-k8s/ms-pagos</text>
+<text x="2131.3" y="2049.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 4</text>
+<rect x="40.0" y="2062.0" width="300.0" height="76.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="2081.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">file_ops_paths / file_ops_patterns</text>
+<text x="50.0" y="2096.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">classify usa file_ops.find</text>
+<rect x="340.0" y="2062.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="2080.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="2062.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="2080.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="2062.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="2080.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="2062.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="2080.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="2062.0" width="356.7" height="76.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="2080.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops_paths: [/tmp/strategy-deploy-k8s/ms-pagos]</text>
+<text x="1774.7" y="2095.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops_patterns: [*.yml, *.yaml]</text>
+<rect x="2123.3" y="2062.0" width="356.7" height="76.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="2080.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops.find (lo llama classify)</text>
+<text x="2131.3" y="2095.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops_paths: [/tmp/strategy-deploy-k8s/ms-pagos]</text>
+<text x="2131.3" y="2110.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops_patterns: [*.yml, *.yaml]</text>
+<text x="2131.3" y="2125.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 5</text>
+<rect x="40.0" y="2138.0" width="300.0" height="126.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="2157.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops_src</text>
+<text x="50.0" y="2172.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Propuesto (classify) NUEVO</text>
+<rect x="50.0" y="2242.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
+<text x="56.0" y="2253.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<rect x="340.0" y="2138.0" width="356.7" height="126.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="2156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="2138.0" width="356.7" height="126.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="2156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="2138.0" width="356.7" height="126.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="2156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="2138.0" width="356.7" height="126.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="2156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="2138.0" width="356.7" height="126.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="2156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos</text>
+<rect x="2123.3" y="2138.0" width="356.7" height="126.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="2156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.classify NUEVO</text>
+<text x="2131.3" y="2171.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos</text>
+<text x="2131.3" y="2186.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 5</text>
+<text x="2131.3" y="2201.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Después, apply puede usar</text>
+<text x="2131.3" y="2216.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_src o k8s_ops_definition</text>
+<text x="2131.3" y="2231.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">con cada manifiesto, paso 8.</text>
+<rect x="40.0" y="2264.0" width="300.0" height="156.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="2283.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops_classified</text>
+<text x="50.0" y="2298.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Salida de classify NUEVO</text>
+<rect x="50.0" y="2398.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
+<text x="56.0" y="2409.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<rect x="340.0" y="2264.0" width="356.7" height="156.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="2282.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="2264.0" width="356.7" height="156.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="2282.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="2264.0" width="356.7" height="156.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="2282.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="2264.0" width="356.7" height="156.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="2282.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="2264.0" width="356.7" height="156.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="2282.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Lo deja classify; la estrategia</text>
+<text x="1774.7" y="2297.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">lo lee para apply, info y rollout.</text>
+<rect x="2123.3" y="2264.0" width="356.7" height="156.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="2282.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.classify NUEVO</text>
+<text x="2131.3" y="2297.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_classified:</text>
+<text x="2131.3" y="2312.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">pagos-dev:</text>
+<text x="2131.3" y="2327.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">config: []</text>
+<text x="2131.3" y="2342.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">service: []</text>
+<text x="2131.3" y="2357.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">workload: [deployment.yml]</text>
+<text x="2131.3" y="2372.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">route: []</text>
+<text x="2131.3" y="2387.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 5 (salida)</text>
+<rect x="40.0" y="2420.0" width="300.0" height="106.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="2439.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">template_ops_src / template_ops_dest</text>
+<text x="50.0" y="2454.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Si hay placeholders .j2</text>
+<rect x="340.0" y="2420.0" width="356.7" height="106.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="2438.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="2420.0" width="356.7" height="106.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="2438.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="2420.0" width="356.7" height="106.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="2438.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="2420.0" width="356.7" height="106.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="2438.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="2420.0" width="356.7" height="106.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="2438.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Si el paquete trae .j2:</text>
+<text x="1774.7" y="2453.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">template_ops_src:</text>
+<text x="1774.7" y="2468.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">/tmp/strategy-deploy-k8s/ms-pagos/deployment.yml.j2</text>
+<text x="1774.7" y="2483.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">template_ops_dest:</text>
+<text x="1774.7" y="2498.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">/tmp/strategy-deploy-k8s/ms-pagos/deployment.yml</text>
+<text x="1774.7" y="2513.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Si no hay placeholders, se omite el paso 6.</text>
+<rect x="2123.3" y="2420.0" width="356.7" height="106.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="2438.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">template_ops.render</text>
+<text x="2131.3" y="2453.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">template_ops_src / template_ops_dest</text>
+<text x="2131.3" y="2468.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">como arriba, paso 6</text>
+<rect x="40.0" y="2526.0" width="300.0" height="76.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="2545.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops_flavor / k8s_ops_auth</text>
+<text x="50.0" y="2560.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Default de la estrategia</text>
+<rect x="340.0" y="2526.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="2544.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="2526.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="2544.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="2526.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="2544.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="2526.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="2544.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="2526.0" width="356.7" height="76.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="2544.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_flavor: openshift</text>
+<text x="1774.7" y="2559.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_auth: token</text>
+<rect x="2123.3" y="2526.0" width="356.7" height="76.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="2544.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.connect</text>
+<text x="2131.3" y="2559.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_flavor: openshift</text>
+<text x="2131.3" y="2574.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_auth: token</text>
+<text x="2131.3" y="2589.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 2</text>
+<rect x="40.0" y="2602.0" width="300.0" height="91.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="2621.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops_connection</text>
+<text x="50.0" y="2636.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Salida de k8s_ops.connect</text>
+<rect x="340.0" y="2602.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="2620.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="2602.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="2620.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="2602.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="2620.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="2602.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="2620.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="2602.0" width="356.7" height="91.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="2620.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Lo deja connect; se reusa en</text>
+<text x="1774.7" y="2635.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">info, apply, rollout y rollback.</text>
+<rect x="2123.3" y="2602.0" width="356.7" height="91.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="2620.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.connect (salida)</text>
+<text x="2131.3" y="2635.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_connection: (dict de sesión)</text>
+<text x="2131.3" y="2650.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Entrada de info, apply, rollout_restart,</text>
+<text x="2131.3" y="2665.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">rollout_status y rollback</text>
+<text x="2131.3" y="2680.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">pasos 2, 7, 8, 9, 10 y 11</text>
+<rect x="40.0" y="2693.0" width="300.0" height="106.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="2712.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops_kind / k8s_ops_name /</text>
+<text x="50.0" y="2727.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops_save_as</text>
+<text x="50.0" y="2742.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Sale de k8s_ops_classified</text>
+<rect x="340.0" y="2693.0" width="356.7" height="106.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="2711.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="2693.0" width="356.7" height="106.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="2711.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="2693.0" width="356.7" height="106.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="2711.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="2693.0" width="356.7" height="106.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="2711.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="2693.0" width="356.7" height="106.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="2711.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_kind: Deployment</text>
+<text x="1774.7" y="2726.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_name: ms-pagos</text>
+<text x="1774.7" y="2741.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_save_as: k8s_app_anterior</text>
+<rect x="2123.3" y="2693.0" width="356.7" height="106.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="2711.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.info</text>
+<text x="2131.3" y="2726.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_kind: Deployment</text>
+<text x="2131.3" y="2741.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_name: ms-pagos</text>
+<text x="2131.3" y="2756.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_namespace: pagos-dev</text>
+<text x="2131.3" y="2771.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_save_as: k8s_app_anterior</text>
+<text x="2131.3" y="2786.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 7</text>
+<rect x="40.0" y="2799.0" width="300.0" height="121.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="2818.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops_definition / k8s_ops_state</text>
+<text x="50.0" y="2833.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Sale de los manifiestos</text>
+<rect x="340.0" y="2799.0" width="356.7" height="121.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="2817.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="2799.0" width="356.7" height="121.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="2817.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="2799.0" width="356.7" height="121.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="2817.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="2799.0" width="356.7" height="121.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="2817.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="2799.0" width="356.7" height="121.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="2817.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_src o k8s_ops_definition:</text>
+<text x="1774.7" y="2832.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">/tmp/strategy-deploy-k8s/ms-pagos/deployment.yml</text>
+<text x="1774.7" y="2847.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_state: present</text>
+<rect x="2123.3" y="2799.0" width="356.7" height="121.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="2817.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.apply</text>
+<text x="2131.3" y="2832.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_src:</text>
+<text x="2131.3" y="2847.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">/tmp/strategy-deploy-k8s/ms-pagos/deployment.yml</text>
+<text x="2131.3" y="2862.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_namespace: pagos-dev</text>
+<text x="2131.3" y="2877.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_state: present</text>
+<text x="2131.3" y="2892.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_connection: (sesión)</text>
+<text x="2131.3" y="2907.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 8</text>
+<rect x="40.0" y="2920.0" width="300.0" height="91.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="2939.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops_wait_timeout</text>
+<text x="50.0" y="2954.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Default de la estrategia</text>
+<rect x="340.0" y="2920.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="2938.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="2920.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="2938.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="2920.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="2938.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="2920.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="2938.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="2920.0" width="356.7" height="91.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="2938.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_wait_timeout: 600</text>
+<rect x="2123.3" y="2920.0" width="356.7" height="91.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="2938.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.rollout_status</text>
+<text x="2131.3" y="2953.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_name: ms-pagos</text>
+<text x="2131.3" y="2968.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_namespace: pagos-dev</text>
+<text x="2131.3" y="2983.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_wait_timeout: 600</text>
+<text x="2131.3" y="2998.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 10</text>
+<rect x="40.0" y="3011.0" width="300.0" height="111.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="3030.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops.rollout_restart (vars)</text>
+<text x="50.0" y="3045.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Propuesto NUEVO</text>
+<rect x="50.0" y="3100.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
+<text x="56.0" y="3111.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<rect x="340.0" y="3011.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="3029.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="3011.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="3029.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="3011.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="3029.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="3011.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="3029.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="3011.0" width="356.7" height="111.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="3029.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">En este ejemplo (solo Deployment)</text>
+<text x="1774.7" y="3044.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">NO se llama. Solo si hay ConfigMap</text>
+<text x="1774.7" y="3059.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">sin Deployment y el flag es true.</text>
+<rect x="2123.3" y="3011.0" width="356.7" height="111.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="3029.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.rollout_restart NUEVO</text>
+<text x="2131.3" y="3044.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_name: ms-pagos</text>
+<text x="2131.3" y="3059.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_namespace: pagos-dev</text>
+<text x="2131.3" y="3074.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_connection: (sesión)</text>
+<text x="2131.3" y="3089.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 9 (omitido aquí)</text>
+<rect x="40.0" y="3122.0" width="300.0" height="121.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="3141.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops_container /</text>
+<text x="50.0" y="3156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops_previous_image</text>
+<text x="50.0" y="3171.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Salida de k8s_ops.info</text>
+<rect x="340.0" y="3122.0" width="356.7" height="121.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="3140.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="3122.0" width="356.7" height="121.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="3140.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="3122.0" width="356.7" height="121.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="3140.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="3122.0" width="356.7" height="121.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="3140.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="3122.0" width="356.7" height="121.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="3140.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Las lee del fact k8s_app_anterior</text>
+<text x="1774.7" y="3155.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">si el job entra en Rescue.</text>
+<rect x="2123.3" y="3122.0" width="356.7" height="121.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="3140.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.rollback</text>
+<text x="2131.3" y="3155.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_name: ms-pagos</text>
+<text x="2131.3" y="3170.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_namespace: pagos-dev</text>
+<text x="2131.3" y="3185.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_container: ms-pagos</text>
+<text x="2131.3" y="3200.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_previous_image:</text>
+<text x="2131.3" y="3215.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(imagen anterior, la dejó info)</text>
+<text x="2131.3" y="3230.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 11 (solo si falla)</text>
+<rect x="40.0" y="3243.0" width="2440.0" height="32.0" fill="#F1F5F9" stroke="#E4DED4" stroke-width="0.8"/>
+<text x="50.0" y="3265.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#334155" text-anchor="start" letter-spacing="0.08em">REGISTRO DEL DESPLIEGUE (DEPLOY_RECORD)</text>
+<rect x="40.0" y="3275.0" width="300.0" height="61.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="3294.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">deploy_record_app</text>
+<text x="50.0" y="3309.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Desde app_name</text>
+<rect x="340.0" y="3275.0" width="356.7" height="61.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="3293.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">app_name: ms-pagos</text>
+<rect x="696.7" y="3275.0" width="356.7" height="61.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="3293.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">app_name: ms-pagos</text>
+<rect x="1053.3" y="3275.0" width="356.7" height="61.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="3293.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">extra_vars.json</text>
+<text x="1061.3" y="3308.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">app_name: ms-pagos</text>
+<rect x="1410.0" y="3275.0" width="356.7" height="61.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="3293.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">vars:</text>
+<text x="1418.0" y="3308.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">app_name: &quot;{{ app_name }}&quot;</text>
+<rect x="1766.7" y="3275.0" width="356.7" height="61.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="3293.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">app_name: ms-pagos</text>
+<text x="1774.7" y="3308.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">→ deploy_record_app: ms-pagos</text>
+<rect x="2123.3" y="3275.0" width="356.7" height="61.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="3293.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record.start / .finish</text>
+<text x="2131.3" y="3308.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_app: ms-pagos</text>
+<text x="2131.3" y="3323.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">pasos 3 y 12</text>
+<rect x="40.0" y="3336.0" width="300.0" height="61.0" fill="#F1F5F9" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="3355.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">deploy_record_version</text>
+<text x="50.0" y="3370.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Versión del paquete (URL)</text>
+<rect x="340.0" y="3336.0" width="356.7" height="61.0" fill="#F1F5F9" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="3354.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">No es un campo del JSON.</text>
+<text x="348.0" y="3369.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Se deduce de la versión del paquete</text>
+<text x="348.0" y="3384.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(1.4.2 en artifact_url).</text>
+<rect x="696.7" y="3336.0" width="356.7" height="61.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="3354.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="3336.0" width="356.7" height="61.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="3354.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="3336.0" width="356.7" height="61.0" fill="#F1F5F9" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="3354.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El playbook no la declara.</text>
+<rect x="1766.7" y="3336.0" width="356.7" height="61.0" fill="#F1F5F9" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="3354.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_version: 1.4.2</text>
+<rect x="2123.3" y="3336.0" width="356.7" height="61.0" fill="#F1F5F9" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="3354.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record.start / .finish</text>
+<text x="2131.3" y="3369.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_version: 1.4.2</text>
+<text x="2131.3" y="3384.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">pasos 3 y 12</text>
+<rect x="40.0" y="3397.0" width="300.0" height="91.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="3416.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">deploy_record_artifact_checksum</text>
+<text x="50.0" y="3431.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Desde artifact_sha256</text>
+<rect x="340.0" y="3397.0" width="356.7" height="91.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="3415.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_sha256:</text>
+<text x="348.0" y="3430.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ab12cdef34567890abcdef1234567890abcdef1234567890abc</text>
+<text x="348.0" y="3445.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">def1234567890</text>
+<rect x="696.7" y="3397.0" width="356.7" height="91.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="3415.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_sha256:</text>
+<text x="704.7" y="3430.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ab12cdef34567890abcdef1234567890abcdef1234567890abc</text>
+<text x="704.7" y="3445.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">def1234567890</text>
+<rect x="1053.3" y="3397.0" width="356.7" height="91.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="3415.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">extra_vars.json</text>
+<text x="1061.3" y="3430.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_sha256:</text>
+<text x="1061.3" y="3445.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ab12cdef34567890abcdef1234567890abcdef1234567890abc</text>
+<text x="1061.3" y="3460.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">def1234567890</text>
+<rect x="1410.0" y="3397.0" width="356.7" height="91.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="3415.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">vars:</text>
+<text x="1418.0" y="3430.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_sha256: &quot;{{ artifact_sha256 }}&quot;</text>
+<rect x="1766.7" y="3397.0" width="356.7" height="91.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="3415.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_artifact_checksum:</text>
+<text x="1774.7" y="3430.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ab12cdef34567890abcdef1234567890abcdef1234567890abc</text>
+<text x="1774.7" y="3445.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">def1234567890</text>
+<rect x="2123.3" y="3397.0" width="356.7" height="91.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="3415.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record.start / .finish</text>
+<text x="2131.3" y="3430.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_artifact_checksum:</text>
+<text x="2131.3" y="3445.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ab12cdef34567890abcdef1234567890abcdef1234567890abc</text>
+<text x="2131.3" y="3460.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">def1234567890</text>
+<text x="2131.3" y="3475.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">pasos 3 y 12</text>
+<rect x="40.0" y="3488.0" width="300.0" height="91.0" fill="#F1F5F9" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="3507.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">deploy_record_strategy / stack /</text>
+<text x="50.0" y="3522.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">environment</text>
+<text x="50.0" y="3537.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Defaults de la estrategia</text>
+<rect x="340.0" y="3488.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="3506.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="3488.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="3506.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="3488.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="3506.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="3488.0" width="356.7" height="91.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="3506.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="3488.0" width="356.7" height="91.0" fill="#F1F5F9" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="3506.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_strategy: strategy_deploy_k8s</text>
+<text x="1774.7" y="3521.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_stack: openshift</text>
+<text x="1774.7" y="3536.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_environment: dev</text>
+<rect x="2123.3" y="3488.0" width="356.7" height="91.0" fill="#F1F5F9" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="3506.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record.start / .finish</text>
+<text x="2131.3" y="3521.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_strategy: strategy_deploy_k8s</text>
+<text x="2131.3" y="3536.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_stack: openshift</text>
+<text x="2131.3" y="3551.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_environment: dev</text>
+<text x="2131.3" y="3566.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">pasos 3 y 12</text>
+<rect x="40.0" y="3579.0" width="300.0" height="76.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="3598.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">deploy_record_facts_dir / log_dir</text>
+<text x="50.0" y="3613.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Defaults de la estrategia</text>
+<rect x="340.0" y="3579.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="3597.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="3579.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="3597.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="3579.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="3597.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="3579.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="3597.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="3579.0" width="356.7" height="76.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="3597.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_facts_dir: /etc/ansible/facts.d</text>
+<text x="1774.7" y="3612.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_log_dir: /var/log/despliegues</text>
+<rect x="2123.3" y="3579.0" width="356.7" height="76.0" fill="#F8FAFC" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="3597.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record.start / .finish</text>
+<text x="2131.3" y="3612.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_facts_dir: /etc/ansible/facts.d</text>
+<text x="2131.3" y="3627.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_log_dir: /var/log/despliegues</text>
+<text x="2131.3" y="3642.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">pasos 3 y 12</text>
+<rect x="40.0" y="3655.0" width="300.0" height="61.0" fill="#F1F5F9" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="50.0" y="3674.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">deploy_record_result</text>
+<text x="50.0" y="3689.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Lo define el block / rescue</text>
+<rect x="340.0" y="3655.0" width="356.7" height="61.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="348.0" y="3673.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="696.7" y="3655.0" width="356.7" height="61.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="704.7" y="3673.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1053.3" y="3655.0" width="356.7" height="61.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1061.3" y="3673.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1410.0" y="3655.0" width="356.7" height="61.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1418.0" y="3673.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
+<rect x="1766.7" y="3655.0" width="356.7" height="61.0" fill="#F1F5F9" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="1774.7" y="3673.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ok si el block terminó bien;</text>
+<text x="1774.7" y="3688.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">failed si entró al rescue.</text>
+<rect x="2123.3" y="3655.0" width="356.7" height="61.0" fill="#F1F5F9" stroke="#E4DED4" stroke-width="0.6"/>
+<text x="2131.3" y="3673.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record.finish</text>
+<text x="2131.3" y="3688.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">deploy_record_result: ok (o failed)</text>
+<text x="2131.3" y="3703.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 12</text>
+<rect x="40.0" y="3730.0" width="2440.0" height="96.0" rx="14" ry="14" fill="#FFFBEB" stroke="#FCD9A0" stroke-width="1.2"/>
+<text x="60.0" y="3752.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#92400E" text-anchor="start">Cómo leer esta tabla y qué cambia entre escenarios</text>
+<text x="60.0" y="3774.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Ejemplo concreto: solo Deployment de ms-pagos 1.4.2, namespace pagos-dev, destino ocp-dev-pagos. En solo ConfigMap el JSON añade k8s_restart_after_config: true y cambian artifact_url (…/ms-pagos/1.4.3/manifests.tar.gz) y artifact_sha256. En ConfigMap + Deployment solo cambian la URL (…/ms-pagos/1.5.0/manifests.tar.gz) y el hash. Las celdas con —</text>
+<text x="60.0" y="3794.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">significan que la variable no viaja por esa capa. NUEVO = pieza o nombre propuesto (aún no está en el lab v2.12.0). Los nombres atómicos del lab (file_ops_*, k8s_ops_* de connect/apply/info/rollout_status/rollback, secrets_ops_*, template_ops_*, deploy_record_*) salen de argument_specs.yml. El token nunca viaja en el JSON: lo inyectan las Credentials de AAP o</text>
+<text x="60.0" y="3814.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">gestor de secretos (p. ej. CyberArk) vía secrets_ops.read.</text>
+</svg>

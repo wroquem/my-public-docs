@@ -358,49 +358,464 @@ despliegue_habilitado: true
 }
 </code></pre>
 <h2>De capa en capa: cómo viajan las variables</h2>
-<p>El ejemplo sigue a <code>artifact_url</code>. Las demás variables del JSON recorren el mismo camino.</p>
+<p>El ejemplo concreto es el escenario de <strong>solo Deployment</strong> de <code>ms-pagos</code> <code>1.4.2</code>, con <code>namespace: pagos-dev</code> y <code>target: ocp-dev-pagos</code>. En cada capa se muestra la <strong>clave y el valor</strong>. La variable solo cambia de nombre al llegar al rol atómico.</p>
+<p>En <strong>solo ConfigMap</strong> el JSON añade <code>k8s_restart_after_config: true</code> y cambian <code>artifact_url</code> (<code>https://artifactory.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz</code>) y <code>artifact_sha256</code>. En <strong>ConfigMap + Deployment</strong> solo cambian la URL (<code>https://artifactory.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz</code>) y el hash. El flag no va.</p>
+<p>Los nombres de las variables atómicas salen de <code>argument_specs.yml</code> del laboratorio v2.12.0. Los marcados como <strong>NUEVO</strong> son propuestos (<code>k8s_ops.classify</code>, <code>k8s_ops.rollout_restart</code>, el adaptador de gestor de secretos (p. ej. CyberArk) en <code>secrets_ops.read</code>, y el propio <code>strategy_deploy_k8s</code>).</p>
+<h3>Variables del JSON del Job Template</h3>
 <table>
 <thead>
 <tr>
-<th>Capa</th>
-<th>Dónde vive</th>
-<th>Cómo pasa a la siguiente</th>
+<th>Variable</th>
+<th>Origen</th>
+<th>1. JSON del Job Template</th>
+<th>2. AAP extra_vars</th>
+<th>3. Execution Environment</th>
+<th>4. Playbook deploy_k8s.yml</th>
+<th>5. strategy_deploy_k8s</th>
+<th>6. Rol atómico · paso</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1. Herramienta de release</td>
-<td><code>{"extra_vars": {"artifact_url": "https://…/manifests.tar.gz", …}}</code></td>
-<td><code>POST /api/v2/job_templates/&lt;id&gt;/launch/</code></td>
+<td><code>target</code></td>
+<td>JSON (obligatorio)</td>
+<td><code>target: ocp-dev-pagos</code></td>
+<td><code>target: ocp-dev-pagos</code></td>
+<td><code>extra_vars.json&lt;br&gt;target: ocp-dev-pagos</code></td>
+<td><code>hosts: "{{ target }}"&lt;br&gt;→ host del inventario&lt;br&gt;ocp-dev-pagos</code></td>
+<td><code>No entra a la estrategia.&lt;br&gt;Solo elige el clúster.</code></td>
+<td><code>No aplica a un atómico.&lt;br&gt;Resuelve el inventario.</code></td>
 </tr>
 <tr>
-<td>2. Job Template (AAP)</td>
-<td>Queda guardada como las extra_vars del job</td>
-<td>AAP arma el run y escribe esas variables en un archivo</td>
+<td><code>app_name</code></td>
+<td>JSON (obligatorio)</td>
+<td><code>app_name: ms-pagos</code></td>
+<td><code>app_name: ms-pagos</code></td>
+<td><code>extra_vars.json&lt;br&gt;app_name: ms-pagos</code></td>
+<td><code>vars:&lt;br&gt;  app_name: "{{ app_name }}"</code></td>
+<td><code>app_name: ms-pagos</code></td>
+<td><code>deploy_record.start / .finish&lt;br&gt;deploy_record_app: ms-pagos&lt;br&gt;pasos 3 y 12</code></td>
 </tr>
 <tr>
-<td>3. Execution Environment</td>
-<td>Archivo <code>extra_vars.json</code> montado dentro del contenedor, junto al proyecto, el inventario y las credenciales</td>
-<td>El EE no recibe variables: es el contenedor con las herramientas. AAP ejecuta <code>ansible-playbook deploy_k8s.yml -i &lt;inventario&gt; -e @extra_vars.json</code></td>
+<td><code>namespace</code></td>
+<td>JSON (obligatorio)</td>
+<td><code>namespace: pagos-dev</code></td>
+<td><code>namespace: pagos-dev</code></td>
+<td><code>extra_vars.json&lt;br&gt;namespace: pagos-dev</code></td>
+<td><code>vars:&lt;br&gt;  namespace: "{{ namespace }}"</code></td>
+<td><code>namespace: pagos-dev&lt;br&gt;Default; gana metadata.namespace&lt;br&gt;del YAML, si viene.</code></td>
+<td><code>k8s_ops.classify / info / apply /&lt;br&gt;rollout_* / rollback&lt;br&gt;k8s_ops_namespace: pagos-dev&lt;br&gt;pasos 5, 7, 8, 9, 10 y 11</code></td>
 </tr>
 <tr>
-<td>4. Playbook <code>deploy_k8s.yml</code></td>
-<td>Variable global del run: <code>{{ artifact_url }}</code></td>
-<td><code>hosts: "{{ target }}"</code> elige el clúster y llama a <code>strategy_deploy_k8s</code></td>
+<td><code>artifact_url</code></td>
+<td>JSON (obligatorio)</td>
+<td><code>artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
+<td><code>artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
+<td><code>extra_vars.json&lt;br&gt;artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
+<td><code>vars:&lt;br&gt;  artifact_url: "{{ artifact_url }}"</code></td>
+<td><code>artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
+<td><code>file_ops.download&lt;br&gt;file_ops_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz&lt;br&gt;paso 4</code></td>
 </tr>
 <tr>
-<td>5. Rol <code>strategy_deploy_k8s</code></td>
-<td>La misma <code>{{ artifact_url }}</code> (pisa defaults, <code>group_vars</code> y <code>host_vars</code>)</td>
-<td>La pasa al atómico: <code>file_ops_url: "{{ artifact_url }}"</code></td>
+<td><code>artifact_sha256</code></td>
+<td>JSON (obligatorio)</td>
+<td><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
+<td><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
+<td><code>extra_vars.json&lt;br&gt;artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
+<td><code>vars:&lt;br&gt;  artifact_sha256: "{{ artifact_sha256 }}"</code></td>
+<td><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
+<td><code>file_ops.download&lt;br&gt;file_ops_checksum: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890&lt;br&gt;paso 4&lt;br&gt;También: deploy_record_artifact_checksum&lt;br&gt;pasos 3 y 12</code></td>
 </tr>
 <tr>
-<td>6. Rol atómico <code>file_ops.download</code></td>
-<td><code>file_ops_url</code>, <code>file_ops_checksum</code></td>
-<td>Baja el paquete, verifica el hash y lo descomprime</td>
+<td><code>k8s_manifests</code></td>
+<td>JSON (opcional)</td>
+<td><code>No viene en este ejemplo.&lt;br&gt;Default del rol: []</code></td>
+<td><code>No es extra_vars en este job.&lt;br&gt;Vale el default: []</code></td>
+<td><code>No está en extra_vars.json.&lt;br&gt;El rol aplica [] = todo el paquete.</code></td>
+<td><code>vars:&lt;br&gt;  k8s_manifests: "{{ k8s_manifests \| default([]) }}"&lt;br&gt;→ []</code></td>
+<td><code>k8s_manifests: []</code></td>
+<td><code>k8s_ops.classify  NUEVO&lt;br&gt;k8s_ops_manifests: []&lt;br&gt;(vacío = todos los YAML)&lt;br&gt;paso 5</code></td>
+</tr>
+<tr>
+<td><code>k8s_restart_after_config</code></td>
+<td>JSON (opcional)</td>
+<td><code>No viene en este ejemplo&lt;br&gt;(solo Deployment).&lt;br&gt;Default del rol: false&lt;br&gt;En solo ConfigMap: true</code></td>
+<td><code>No es extra_vars en este job.&lt;br&gt;Vale el default: false</code></td>
+<td><code>No está en extra_vars.json.&lt;br&gt;El rol aplica false.</code></td>
+<td><code>vars:&lt;br&gt;  k8s_restart_after_config:&lt;br&gt;    "{{ k8s_restart_after_config \| default(false) }}"&lt;br&gt;→ false</code></td>
+<td><code>k8s_restart_after_config: false&lt;br&gt;Con Deployment se ignora.&lt;br&gt;Solo manda en solo ConfigMap.</code></td>
+<td><code>La estrategia lo evalúa en el paso 9.&lt;br&gt;Si fuera true y solo ConfigMap:&lt;br&gt;k8s_ops.rollout_restart  NUEVO</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>target</code> se queda en la capa 4 para elegir el clúster. <code>app_name</code> termina en <code>deploy_record</code>, <code>namespace</code> en <code>k8s_ops</code> y <code>k8s_restart_after_config</code> en la decisión del paso 9.</p>
+<h3>Variables del inventario (no van en el JSON)</h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Origen</th>
+<th>1. JSON del Job Template</th>
+<th>2. AAP extra_vars</th>
+<th>3. Execution Environment</th>
+<th>4. Playbook deploy_k8s.yml</th>
+<th>5. strategy_deploy_k8s</th>
+<th>6. Rol atómico · paso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ansible_connection</code></td>
+<td>Inventario</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>host_vars/ocp-dev-pagos.yml&lt;br&gt;ansible_connection: local</code></td>
+<td><code>El playbook corre en ocp-dev-pagos&lt;br&gt;con conexión local&lt;br&gt;(API del clúster, no SSH).</code></td>
+<td><code>La estrategia no la pisa.</code></td>
+<td><code>No es variable de un atómico.&lt;br&gt;AAP/Ansible la usa al conectar.</code></td>
+</tr>
+<tr>
+<td><code>cluster</code></td>
+<td>Inventario</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>host_vars/ocp-dev-pagos.yml&lt;br&gt;cluster: ocp-dev</code></td>
+<td><code>Disponible como host_vars&lt;br&gt;del host ocp-dev-pagos.</code></td>
+<td><code>cluster: ocp-dev</code></td>
+<td><code>k8s_ops.connect&lt;br&gt;k8s_ops_cluster: ocp-dev&lt;br&gt;paso 2</code></td>
+</tr>
+<tr>
+<td><code>k8s_api_url</code></td>
+<td>Inventario</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>host_vars/ocp-dev-pagos.yml&lt;br&gt;k8s_api_url: https://api.ocp-dev.example.com:6443</code></td>
+<td><code>Disponible como host_vars&lt;br&gt;del host ocp-dev-pagos.</code></td>
+<td><code>k8s_api_url: https://api.ocp-dev.example.com:6443</code></td>
+<td><code>k8s_ops.connect&lt;br&gt;k8s_ops_api_url: https://api.ocp-dev.example.com:6443&lt;br&gt;paso 2</code></td>
+</tr>
+<tr>
+<td><code>k8s_credential</code></td>
+<td>Inventario</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>host_vars/ocp-dev-pagos.yml&lt;br&gt;k8s_credential: aap-ocp-dev-pagos-sa&lt;br&gt;(solo el NOMBRE)</code></td>
+<td><code>El playbook no recibe el token.&lt;br&gt;Solo el nombre de la credencial.</code></td>
+<td><code>k8s_credential: aap-ocp-dev-pagos-sa</code></td>
+<td><code>AAP o gestor de secretos (p. ej. CyberArk) resuelven el token.&lt;br&gt;secrets_ops.read lo deja en el fact.&lt;br&gt;Nunca viaja en el JSON.</code></td>
+</tr>
+<tr>
+<td><code>k8s_validate_certs</code></td>
+<td>Inventario</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>group_vars/k8s_api.yml&lt;br&gt;k8s_validate_certs: true</code></td>
+<td><code>Disponible como group_vars&lt;br&gt;del grupo k8s_api.</code></td>
+<td><code>k8s_validate_certs: true</code></td>
+<td><code>k8s_ops.connect (y el resto de&lt;br&gt;operaciones) usan validate_certs: true&lt;br&gt;en el lab v2.12.0.&lt;br&gt;No hay variable k8s_ops_* equivalente.</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Credenciales (nunca van en el JSON ni en el repositorio)</h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Origen</th>
+<th>1. JSON del Job Template</th>
+<th>2. AAP extra_vars</th>
+<th>3. Execution Environment</th>
+<th>4. Playbook deploy_k8s.yml</th>
+<th>5. strategy_deploy_k8s</th>
+<th>6. Rol atómico · paso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>secrets_ops_backend</code> <strong>NUEVO</strong></td>
+<td>Estrategia / gestor de secretos (p. ej. CyberArk)</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>AAP monta la credencial en el EE&lt;br&gt;(archivo o variable de entorno).&lt;br&gt;No va en extra_vars.json.</code></td>
+<td><code>El playbook no declara el secreto.&lt;br&gt;La estrategia llama a secrets_ops.read.</code></td>
+<td><code>secrets_ops_backend: secrets_manager&lt;br&gt;(adaptador NUEVO; en v2.12.0&lt;br&gt;existen ansible_vault, infisical, openbao)</code></td>
+<td><code>secrets_ops.read  NUEVO (adaptador)&lt;br&gt;secrets_ops_backend: secrets_manager&lt;br&gt;paso 1</code></td>
+</tr>
+<tr>
+<td><code>secrets_ops_fallback</code> <strong>NUEVO</strong></td>
+<td>Estrategia</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>secrets_ops_fallback: []</code></td>
+<td><code>secrets_ops.read&lt;br&gt;secrets_ops_fallback: []&lt;br&gt;paso 1</code></td>
+</tr>
+<tr>
+<td><code>secrets_ops_names</code> <strong>NUEVO</strong></td>
+<td>Estrategia</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>secrets_ops_names:&lt;br&gt;  [artifactory_user, artifactory_pass, ocp_token]</code></td>
+<td><code>secrets_ops.read&lt;br&gt;secrets_ops_names:&lt;br&gt;  [artifactory_user, artifactory_pass, ocp_token]&lt;br&gt;paso 1</code></td>
+</tr>
+<tr>
+<td><code>secrets_ops_map</code> <strong>NUEVO</strong></td>
+<td>Estrategia</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>secrets_ops_map:&lt;br&gt;  artifactory_user: {path: aap/artifactory#username}&lt;br&gt;  artifactory_pass: {path: aap/artifactory#password}&lt;br&gt;  ocp_token: {path: aap/openshift/ocp-dev-pagos#token}</code></td>
+<td><code>secrets_ops.read&lt;br&gt;Mismo mapa, paso 1.&lt;br&gt;Los valores nunca se imprimen.</code></td>
+</tr>
+<tr>
+<td><code>secrets_ops_fact</code> <strong>NUEVO</strong></td>
+<td>Estrategia</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>secrets_ops_fact: deploy_secrets</code></td>
+<td><code>secrets_ops.read&lt;br&gt;secrets_ops_fact: deploy_secrets&lt;br&gt;Salida: deploy_secrets.ocp_token, etc.&lt;br&gt;paso 1</code></td>
+</tr>
+<tr>
+<td><code>secrets_ops_backend_options</code> <strong>NUEVO</strong></td>
+<td>Estrategia</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>secrets_ops_backend_options:&lt;br&gt;  secrets_manager:&lt;br&gt;    url: https://secrets.example.com&lt;br&gt;    validate_certs: true</code></td>
+<td><code>secrets_ops.read&lt;br&gt;Mismas opciones, paso 1.&lt;br&gt;El token del gestor no va aquí.</code></td>
+</tr>
+<tr>
+<td><code>ocp_token / k8s_ops_token</code></td>
+<td>Credencial AAP / gestor de secretos (p. ej. CyberArk)</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>Llega al EE como archivo o&lt;br&gt;variable de entorno, no en&lt;br&gt;extra_vars.json.</code></td>
+<td><code>El playbook no la declara.</code></td>
+<td><code>k8s_ops_token: {{ deploy_secrets.ocp_token }}&lt;br&gt;(secreto)</code></td>
+<td><code>k8s_ops.connect&lt;br&gt;k8s_ops_auth: token&lt;br&gt;k8s_ops_token: (secreto)&lt;br&gt;paso 2</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Variables que arma la estrategia (prefijos atómicos)</h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Origen</th>
+<th>1. JSON del Job Template</th>
+<th>2. AAP extra_vars</th>
+<th>3. Execution Environment</th>
+<th>4. Playbook deploy_k8s.yml</th>
+<th>5. strategy_deploy_k8s</th>
+<th>6. Rol atómico · paso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>file_ops_dest</code></td>
+<td>La elige la estrategia</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>file_ops_dest: /tmp/strategy-deploy-k8s/ms-pagos/manifests.tar.gz</code></td>
+<td><code>file_ops.download&lt;br&gt;file_ops_dest: /tmp/strategy-deploy-k8s/ms-pagos/manifests.tar.gz&lt;br&gt;Descomprime en /tmp/strategy-deploy-k8s/ms-pagos&lt;br&gt;paso 4</code></td>
+</tr>
+<tr>
+<td><code>file_ops_paths / file_ops_patterns</code></td>
+<td>classify usa file_ops.find</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>file_ops_paths: [/tmp/strategy-deploy-k8s/ms-pagos]&lt;br&gt;file_ops_patterns: [*.yml, *.yaml]</code></td>
+<td><code>file_ops.find  (lo llama classify)&lt;br&gt;file_ops_paths: [/tmp/strategy-deploy-k8s/ms-pagos]&lt;br&gt;file_ops_patterns: [*.yml, *.yaml]&lt;br&gt;paso 5</code></td>
+</tr>
+<tr>
+<td><code>k8s_ops_src</code> <strong>NUEVO</strong></td>
+<td>Propuesto (classify) NUEVO</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos</code></td>
+<td><code>k8s_ops.classify  NUEVO&lt;br&gt;k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos&lt;br&gt;paso 5&lt;br&gt;Después, apply puede usar&lt;br&gt;k8s_ops_src o k8s_ops_definition&lt;br&gt;con cada manifiesto, paso 8.</code></td>
+</tr>
+<tr>
+<td><code>k8s_ops_classified</code> <strong>NUEVO</strong></td>
+<td>Salida de classify NUEVO</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>Lo deja classify; la estrategia&lt;br&gt;lo lee para apply, info y rollout.</code></td>
+<td><code>k8s_ops.classify  NUEVO&lt;br&gt;k8s_ops_classified:&lt;br&gt;  pagos-dev:&lt;br&gt;    config: []&lt;br&gt;    service: []&lt;br&gt;    workload: [deployment.yml]&lt;br&gt;    route: []&lt;br&gt;paso 5 (salida)</code></td>
+</tr>
+<tr>
+<td><code>template_ops_src / template_ops_dest</code></td>
+<td>Si hay placeholders .j2</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>Si el paquete trae .j2:&lt;br&gt;template_ops_src: /tmp/strategy-deploy-k8s/ms-pagos/deployment.yml.j2&lt;br&gt;template_ops_dest: /tmp/strategy-deploy-k8s/ms-pagos/deployment.yml&lt;br&gt;Si no hay placeholders, se omite el paso 6.</code></td>
+<td><code>template_ops.render&lt;br&gt;template_ops_src / template_ops_dest&lt;br&gt;como arriba, paso 6</code></td>
+</tr>
+<tr>
+<td><code>k8s_ops_flavor / k8s_ops_auth</code></td>
+<td>Default de la estrategia</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>k8s_ops_flavor: openshift&lt;br&gt;k8s_ops_auth: token</code></td>
+<td><code>k8s_ops.connect&lt;br&gt;k8s_ops_flavor: openshift&lt;br&gt;k8s_ops_auth: token&lt;br&gt;paso 2</code></td>
+</tr>
+<tr>
+<td><code>k8s_ops_connection</code></td>
+<td>Salida de k8s_ops.connect</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>Lo deja connect; se reusa en&lt;br&gt;info, apply, rollout y rollback.</code></td>
+<td><code>k8s_ops.connect  (salida)&lt;br&gt;k8s_ops_connection: (dict de sesión)&lt;br&gt;Entrada de info, apply, rollout_restart,&lt;br&gt;rollout_status y rollback&lt;br&gt;pasos 2, 7, 8, 9, 10 y 11</code></td>
+</tr>
+<tr>
+<td><code>k8s_ops_kind / k8s_ops_name / k8s_ops_save_as</code></td>
+<td>Sale de k8s_ops_classified</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>k8s_ops_kind: Deployment&lt;br&gt;k8s_ops_name: ms-pagos&lt;br&gt;k8s_ops_save_as: k8s_app_anterior</code></td>
+<td><code>k8s_ops.info&lt;br&gt;k8s_ops_kind: Deployment&lt;br&gt;k8s_ops_name: ms-pagos&lt;br&gt;k8s_ops_namespace: pagos-dev&lt;br&gt;k8s_ops_save_as: k8s_app_anterior&lt;br&gt;paso 7</code></td>
+</tr>
+<tr>
+<td><code>k8s_ops_definition / k8s_ops_state</code></td>
+<td>Sale de los manifiestos</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>k8s_ops_src o k8s_ops_definition:&lt;br&gt;  /tmp/strategy-deploy-k8s/ms-pagos/deployment.yml&lt;br&gt;k8s_ops_state: present</code></td>
+<td><code>k8s_ops.apply&lt;br&gt;k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos/deployment.yml&lt;br&gt;k8s_ops_namespace: pagos-dev&lt;br&gt;k8s_ops_state: present&lt;br&gt;k8s_ops_connection: (sesión)&lt;br&gt;paso 8</code></td>
+</tr>
+<tr>
+<td><code>k8s_ops_wait_timeout</code></td>
+<td>Default de la estrategia</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>k8s_ops_wait_timeout: 600</code></td>
+<td><code>k8s_ops.rollout_status&lt;br&gt;k8s_ops_name: ms-pagos&lt;br&gt;k8s_ops_namespace: pagos-dev&lt;br&gt;k8s_ops_wait_timeout: 600&lt;br&gt;paso 10</code></td>
+</tr>
+<tr>
+<td><code>k8s_ops.rollout_restart (vars)</code> <strong>NUEVO</strong></td>
+<td>Propuesto NUEVO</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>En este ejemplo (solo Deployment)&lt;br&gt;NO se llama. Solo si hay ConfigMap&lt;br&gt;sin Deployment y el flag es true.</code></td>
+<td><code>k8s_ops.rollout_restart  NUEVO&lt;br&gt;k8s_ops_name: ms-pagos&lt;br&gt;k8s_ops_namespace: pagos-dev&lt;br&gt;k8s_ops_connection: (sesión)&lt;br&gt;paso 9 (omitido aquí)</code></td>
+</tr>
+<tr>
+<td><code>k8s_ops_container / k8s_ops_previous_image</code></td>
+<td>Salida de k8s_ops.info</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>Las lee del fact k8s_app_anterior&lt;br&gt;si el job entra en Rescue.</code></td>
+<td><code>k8s_ops.rollback&lt;br&gt;k8s_ops_name: ms-pagos&lt;br&gt;k8s_ops_namespace: pagos-dev&lt;br&gt;k8s_ops_container: ms-pagos&lt;br&gt;k8s_ops_previous_image:&lt;br&gt;  (imagen anterior, la dejó info)&lt;br&gt;paso 11 (solo si falla)</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Registro del despliegue (deploy_record)</h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Origen</th>
+<th>1. JSON del Job Template</th>
+<th>2. AAP extra_vars</th>
+<th>3. Execution Environment</th>
+<th>4. Playbook deploy_k8s.yml</th>
+<th>5. strategy_deploy_k8s</th>
+<th>6. Rol atómico · paso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deploy_record_app</code></td>
+<td>Desde app_name</td>
+<td><code>app_name: ms-pagos</code></td>
+<td><code>app_name: ms-pagos</code></td>
+<td><code>extra_vars.json&lt;br&gt;app_name: ms-pagos</code></td>
+<td><code>vars:&lt;br&gt;  app_name: "{{ app_name }}"</code></td>
+<td><code>app_name: ms-pagos&lt;br&gt;→ deploy_record_app: ms-pagos</code></td>
+<td><code>deploy_record.start / .finish&lt;br&gt;deploy_record_app: ms-pagos&lt;br&gt;pasos 3 y 12</code></td>
+</tr>
+<tr>
+<td><code>deploy_record_version</code></td>
+<td>Versión del paquete (URL)</td>
+<td><code>No es un campo del JSON.&lt;br&gt;Se deduce de la versión del paquete&lt;br&gt;(1.4.2 en artifact_url).</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>El playbook no la declara.</code></td>
+<td><code>deploy_record_version: 1.4.2</code></td>
+<td><code>deploy_record.start / .finish&lt;br&gt;deploy_record_version: 1.4.2&lt;br&gt;pasos 3 y 12</code></td>
+</tr>
+<tr>
+<td><code>deploy_record_artifact_checksum</code></td>
+<td>Desde artifact_sha256</td>
+<td><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
+<td><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
+<td><code>extra_vars.json&lt;br&gt;artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
+<td><code>vars:&lt;br&gt;  artifact_sha256: "{{ artifact_sha256 }}"</code></td>
+<td><code>deploy_record_artifact_checksum: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td>
+<td><code>deploy_record.start / .finish&lt;br&gt;deploy_record_artifact_checksum: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890&lt;br&gt;pasos 3 y 12</code></td>
+</tr>
+<tr>
+<td><code>deploy_record_strategy / stack / environment</code></td>
+<td>Defaults de la estrategia</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>deploy_record_strategy: strategy_deploy_k8s&lt;br&gt;deploy_record_stack: openshift&lt;br&gt;deploy_record_environment: dev</code></td>
+<td><code>deploy_record.start / .finish&lt;br&gt;deploy_record_strategy: strategy_deploy_k8s&lt;br&gt;deploy_record_stack: openshift&lt;br&gt;deploy_record_environment: dev&lt;br&gt;pasos 3 y 12</code></td>
+</tr>
+<tr>
+<td><code>deploy_record_facts_dir / log_dir</code></td>
+<td>Defaults de la estrategia</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>deploy_record_facts_dir: /etc/ansible/facts.d&lt;br&gt;deploy_record_log_dir: /var/log/despliegues</code></td>
+<td><code>deploy_record.start / .finish&lt;br&gt;deploy_record_facts_dir: /etc/ansible/facts.d&lt;br&gt;deploy_record_log_dir: /var/log/despliegues&lt;br&gt;pasos 3 y 12</code></td>
+</tr>
+<tr>
+<td><code>deploy_record_result</code></td>
+<td>Lo define el block / rescue</td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>—</code></td>
+<td><code>ok si el block terminó bien;&lt;br&gt;failed si entró al rescue.</code></td>
+<td><code>deploy_record.finish&lt;br&gt;deploy_record_result: ok  (o failed)&lt;br&gt;paso 12</code></td>
+</tr>
+</tbody>
+</table>
 <p>Orden de prioridad, de más débil a más fuerte: defaults del rol &lt; <code>group_vars</code> &lt; <code>host_vars</code> &lt; <code>vars</code> del playbook &lt; extra_vars del Job Template, que siempre ganan.</p>
 <h3>Playbook e inventario</h3>
 <pre><code class="language-yaml"># deploy_k8s.yml
