@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1220" viewBox="0 0 2200 1220" role="img">
+
+  <defs>
+    <style type="text/css"><![CDATA[
+
+
+
+
+
+
+
+
+
+text { font-synthesis: none; }
+    ]]></style>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1A1814" flood-opacity="0.08"/>
+    </filter>
+    <filter id="shadowSoft" x="-6%" y="-6%" width="112%" height="120%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#1A1814" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+<rect width="100%" height="100%" fill="#F3F0E8"/>
+<rect x="56.0" y="40.0" width="26.0" height="26.0" rx="5" ry="5" fill="#2563EB"/>
+<rect x="66.9" y="50.9" width="26.0" height="26.0" rx="5" ry="5" fill="#0F766E" opacity="0.95"/>
+<rect x="66.9" y="50.9" width="26.0" height="26.0" rx="5" ry="5" fill="none" stroke="#F3F0E8" stroke-width="1.5"/>
+<text x="96.0" y="58.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="start" letter-spacing="0.14em">ROLES ATÓMICOS</text>
+<text x="56.0" y="104.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="40" font-weight="700" fill="#1A1814" text-anchor="start">Catálogo de operaciones</text>
+<text x="56.0" y="136.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="17" font-weight="400" fill="#3F3A34" text-anchor="start">Solo las operaciones que usa la estrategia única strategy_deploy_k8s. Cada rol atómico hace una sola cosa. La estrategia no inventa lógica de negocio: encadena estas operaciones y, además, lee el kind de cada manifiesto para decidir el orden, el rollout y la</text>
+<text x="56.0" y="160.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="17" font-weight="400" fill="#3F3A34" text-anchor="start">vuelta atrás.</text>
+<text x="56.0" y="202.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="start" letter-spacing="0.08em">Color por rol</text>
+<rect x="176.0" y="186.0" width="105.8" height="24.0" rx="8" ry="8" fill="#F3EDFF"/>
+<text x="186.0" y="202.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
+<rect x="295.8" y="186.0" width="82.4" height="24.0" rx="8" ry="8" fill="#E8F4FC"/>
+<text x="305.8" y="202.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
+<rect x="392.1" y="186.0" width="113.6" height="24.0" rx="8" ry="8" fill="#E6F6F1"/>
+<text x="402.1" y="202.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#134E4A" text-anchor="start">template_ops</text>
+<rect x="519.7" y="186.0" width="74.6" height="24.0" rx="8" ry="8" fill="#E7EFFF"/>
+<text x="529.7" y="202.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<rect x="608.3" y="186.0" width="121.4" height="24.0" rx="8" ry="8" fill="#F1EEE8"/>
+<text x="618.3" y="202.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
+<rect x="743.6" y="186.0" width="177.4" height="24.0" rx="8" ry="8" fill="#FEF3C7"/>
+<text x="753.6" y="202.6" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#78350F" text-anchor="start">estrategia (lógica propia)</text>
+<rect x="56.0" y="230.0" width="505.5" height="370.0" rx="16" ry="16" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1" filter="url(#shadow)"/>
+<rect x="56.0" y="230.0" width="10.0" height="370.0" fill="#6D28D9"/>
+<rect x="62.0" y="230.0" width="12.0" height="370.0" fill="#FFFCF7"/>
+<rect x="66.0" y="230.0" width="495.5" height="370.0" rx="16" ry="16" fill="#FFFCF7"/>
+<path d="M72.0,230.0 h-6.0 a16,16 0 0 0 -16,16 v338.0 a16,16 0 0 0 16,16 h6 z" fill="#6D28D9"/>
+<rect x="88.0" y="248.0" width="123.0" height="28.0" rx="8" ry="8" fill="#F3EDFF"/>
+<text x="100.0" y="267.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="15" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
+<rect x="221.0" y="252.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
+<text x="229.0" y="265.9" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<text x="88.0" y="294.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Resuelve secretos por su nombre estándar, sin que la</text>
+<text x="88.0" y="315.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">estrategia conozca el backend.</text>
+<rect x="88.0" y="346.0" width="445.5" height="84.0" rx="10" ry="10" fill="#F8F5FF" stroke="#F3EDFF" stroke-width="1"/>
+<text x="102.0" y="368.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#6D28D9" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="180.0" y="369.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#4C1D95" text-anchor="start">read</text>
+<text x="102.0" y="390.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Resuelve secretos con una cadena de gestores y publica un fact</text>
+<text x="102.0" y="409.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">normalizado, sin imprimir valores.</text>
+<rect x="88.0" y="444.0" width="445.5" height="80.0" rx="10" ry="10" fill="#FDE68A"/>
+<text x="100.0" y="464.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start" letter-spacing="0.08em">NUEVO</text>
+<text x="100.0" y="484.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#92400E" text-anchor="start">El adaptador CyberArk (CCP o Conjur) para el token del</text>
+<text x="100.0" y="502.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#92400E" text-anchor="start">ServiceAccount es nuevo. Hoy el rol trae OpenBao, Ansible Vault e</text>
+<text x="100.0" y="520.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#92400E" text-anchor="start">Infisical.</text>
+<rect x="583.5" y="230.0" width="505.5" height="370.0" rx="16" ry="16" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1" filter="url(#shadow)"/>
+<rect x="583.5" y="230.0" width="10.0" height="370.0" fill="#0284C7"/>
+<rect x="589.5" y="230.0" width="12.0" height="370.0" fill="#FFFCF7"/>
+<rect x="593.5" y="230.0" width="495.5" height="370.0" rx="16" ry="16" fill="#FFFCF7"/>
+<path d="M599.5,230.0 h-6.0 a16,16 0 0 0 -16,16 v338.0 a16,16 0 0 0 16,16 h6 z" fill="#0284C7"/>
+<rect x="615.5" y="248.0" width="96.0" height="28.0" rx="8" ry="8" fill="#E8F4FC"/>
+<text x="627.5" y="267.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="15" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
+<text x="615.5" y="294.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Mueve archivos de forma idempotente. Aquí solo usamos la</text>
+<text x="615.5" y="315.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">descarga verificada.</text>
+<rect x="615.5" y="346.0" width="445.5" height="103.0" rx="10" ry="10" fill="#F3F9FD" stroke="#E8F4FC" stroke-width="1"/>
+<text x="629.5" y="368.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#0284C7" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="707.5" y="369.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#0C4A6E" text-anchor="start">download</text>
+<text x="629.5" y="390.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Descarga el paquete o los manifiestos por HTTP(S) desde el</text>
+<text x="629.5" y="409.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">servicio de artefactos y exige su SHA-256. No se trae código</text>
+<text x="629.5" y="428.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">desde Git.</text>
+<rect x="1111.0" y="230.0" width="505.5" height="370.0" rx="16" ry="16" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1" filter="url(#shadow)"/>
+<rect x="1111.0" y="230.0" width="10.0" height="370.0" fill="#0F766E"/>
+<rect x="1117.0" y="230.0" width="12.0" height="370.0" fill="#FFFCF7"/>
+<rect x="1121.0" y="230.0" width="495.5" height="370.0" rx="16" ry="16" fill="#FFFCF7"/>
+<path d="M1127.0,230.0 h-6.0 a16,16 0 0 0 -16,16 v338.0 a16,16 0 0 0 16,16 h6 z" fill="#0F766E"/>
+<rect x="1143.0" y="248.0" width="132.0" height="28.0" rx="8" ry="8" fill="#E6F6F1"/>
+<text x="1155.0" y="267.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="15" font-weight="600" fill="#134E4A" text-anchor="start">template_ops</text>
+<text x="1143.0" y="294.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Genera archivos de configuración a partir de plantillas.</text>
+<rect x="1143.0" y="325.0" width="445.5" height="84.0" rx="10" ry="10" fill="#F2FAF7" stroke="#E6F6F1" stroke-width="1"/>
+<text x="1157.0" y="347.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F766E" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="1235.0" y="348.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#134E4A" text-anchor="start">render</text>
+<text x="1157.0" y="369.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Renderiza las plantillas Jinja2 (imagen, tag y valores del</text>
+<text x="1157.0" y="388.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">ambiente) y deja los manifiestos YAML listos para aplicar.</text>
+<rect x="1638.5" y="230.0" width="505.5" height="370.0" rx="16" ry="16" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1" filter="url(#shadow)"/>
+<rect x="1638.5" y="230.0" width="10.0" height="370.0" fill="#57534E"/>
+<rect x="1644.5" y="230.0" width="12.0" height="370.0" fill="#FFFCF7"/>
+<rect x="1648.5" y="230.0" width="495.5" height="370.0" rx="16" ry="16" fill="#FFFCF7"/>
+<path d="M1654.5,230.0 h-6.0 a16,16 0 0 0 -16,16 v338.0 a16,16 0 0 0 16,16 h6 z" fill="#57534E"/>
+<rect x="1670.5" y="248.0" width="141.0" height="28.0" rx="8" ry="8" fill="#F1EEE8"/>
+<text x="1682.5" y="267.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="15" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
+<text x="1670.5" y="294.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Deja trazabilidad del despliegue: qué, dónde, con qué versión</text>
+<text x="1670.5" y="315.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">y con qué resultado.</text>
+<rect x="1670.5" y="346.0" width="445.5" height="84.0" rx="10" ry="10" fill="#F7F5F1" stroke="#F1EEE8" stroke-width="1"/>
+<text x="1684.5" y="368.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#57534E" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="1762.5" y="369.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#44403C" text-anchor="start">start</text>
+<text x="1684.5" y="390.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Marca el inicio del despliegue y lee la versión anterior del fact</text>
+<text x="1684.5" y="409.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">local.</text>
+<rect x="1670.5" y="440.0" width="445.5" height="84.0" rx="10" ry="10" fill="#F7F5F1" stroke="#F1EEE8" stroke-width="1"/>
+<text x="1684.5" y="462.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#57534E" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="1762.5" y="463.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#44403C" text-anchor="start">finish</text>
+<text x="1684.5" y="484.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Escribe el fact y el registro del resultado (ok, fallido o rollback).</text>
+<text x="1684.5" y="503.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Va en el always.</text>
+<rect x="56.0" y="622.0" width="2088.0" height="320.0" rx="16" ry="16" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1" filter="url(#shadow)"/>
+<rect x="56.0" y="622.0" width="10.0" height="320.0" fill="#2563EB"/>
+<rect x="62.0" y="622.0" width="12.0" height="320.0" fill="#FFFCF7"/>
+<rect x="66.0" y="622.0" width="2078.0" height="320.0" rx="16" ry="16" fill="#FFFCF7"/>
+<path d="M72.0,622.0 h-6.0 a16,16 0 0 0 -16,16 v288.0 a16,16 0 0 0 16,16 h6 z" fill="#2563EB"/>
+<rect x="88.0" y="640.0" width="87.0" height="28.0" rx="8" ry="8" fill="#E7EFFF"/>
+<text x="100.0" y="659.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="15" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="88.0" y="686.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Opera recursos de Kubernetes y OpenShift desde el execution environment, por API. No instala nada en el clúster.</text>
+<rect x="88.0" y="717.0" width="396.0" height="151.0" rx="12" ry="12" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="102.0" y="743.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#2563EB" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="102.0" y="767.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#1E3A8A" text-anchor="start">connect</text>
+<text x="102.0" y="793.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Arma la sesión con el clúster según su sabor y</text>
+<text x="102.0" y="812.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">comprueba que responde y es del sabor declarado</text>
+<text x="102.0" y="831.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">(OpenShift).</text>
+<rect x="496.0" y="717.0" width="396.0" height="151.0" rx="12" ry="12" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="510.0" y="743.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#2563EB" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="510.0" y="767.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#1E3A8A" text-anchor="start">info</text>
+<text x="510.0" y="793.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Lee recursos del clúster sin cambiar nada. Guarda el</text>
+<text x="510.0" y="812.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">estado actual de cada manifiesto para la vuelta atrás.</text>
+<rect x="904.0" y="717.0" width="396.0" height="151.0" rx="12" ry="12" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="918.0" y="743.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#2563EB" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="918.0" y="767.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#1E3A8A" text-anchor="start">apply</text>
+<text x="918.0" y="793.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica manifiestos con server-side apply (field</text>
+<text x="918.0" y="812.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">manager ansible). Una sola operación cubre el apply y</text>
+<text x="918.0" y="831.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">el replace de hoy.</text>
+<rect x="1312.0" y="717.0" width="396.0" height="151.0" rx="12" ry="12" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="1326.0" y="743.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#2563EB" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="1326.0" y="767.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#1E3A8A" text-anchor="start">rollout_status</text>
+<text x="1326.0" y="793.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que un Deployment o StatefulSet termine su</text>
+<text x="1326.0" y="812.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">despliegue. Solo si hubo cambio de carga de trabajo o</text>
+<text x="1326.0" y="831.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">un rollout restart.</text>
+<rect x="1720.0" y="717.0" width="396.0" height="151.0" rx="12" ry="12" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="1734.0" y="743.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#2563EB" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="1734.0" y="767.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#1E3A8A" text-anchor="start">rollback</text>
+<text x="1734.0" y="793.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Vuelve un contenedor de un Deployment a la imagen</text>
+<text x="1734.0" y="812.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">anterior, por digest. Solo para carga de trabajo. El resto</text>
+<text x="1734.0" y="831.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">se restaura reaplicando el estado guardado.</text>
+<text x="88.0" y="890.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">La detección del kind, el orden de apply y la decisión de hacer rollout o restart no son operaciones atómicas: las resuelve la propia strategy_deploy_k8s.</text>
+<line x1="56.0" y1="966.0" x2="2144.0" y2="966.0" stroke="#E4DED4" stroke-width="1" stroke-linecap="round"/>
+<text x="56.0" y="992.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Nombres que no se usan: no existe secrets_ops get (la operación real es read), ni k8s_ops token_verify (se usa connect), ni k8s_ops rollout_check (se usa rollout_status).</text>
+<text x="56.0" y="1014.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Única pieza marcada como NUEVO: el adaptador CyberArk de secrets_ops. La estrategia strategy_deploy_k8s también se creará; aún no existe en el lab.</text>
+</svg>

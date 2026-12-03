@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagramas: strategy_deploy_k8s</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #222; background: #fff; font: 16px/1.6 system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif; }
+header { background: #f1f3f5; border-bottom: 1px solid #d2d6da; }
+header nav, main { max-width: 1100px; margin: auto; padding: 1rem 1.5rem; }
+nav a { margin-right: 1.5rem; }
+a { color: #064f9b; }
+h1, h2, h3 { line-height: 1.25; margin-top: 1.7em; }
+h1 { margin-top: .5em; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; }
+th, td { border: 1px solid #aab1b8; padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: #f1f3f5; }
+pre, code { background: #f1f3f5; border-radius: 3px; }
+code { padding: .1em .25em; }
+pre { padding: 1rem; overflow-x: auto; }
+pre code { padding: 0; }
+.diagram { max-width: 1600px; margin: 1.5rem auto; }
+.diagram svg { width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<header><nav><a href="../index.html">Índice</a><a href="diseno-despliegue-openshift.html">Diseño</a><a href="inventario-plantilla.xlsx">Plantilla de inventario</a></nav></header>
+<main>
+<h1>Diagramas: strategy_deploy_k8s</h1>
+<p>Diseño para validar. Una sola estrategia, <code>strategy_deploy_k8s</code>, aún no existe en el lab: estas láminas muestran cómo se armaría a partir de roles atómicos ya existentes. Texto genérico para este repositorio.</p>
+<p>Para revisar, abre <code>index.html</code> con doble clic y entra a la página <a href="estrategia-deploy-k8s.html">de estos diagramas</a>; funciona sin internet. Las PNG sirven para una presentación.</p>
+<h2>Cómo detecta el tipo de manifiesto</h2>
+<p>No hace falta una variable que diga "esto es un Deployment" o "esto es un ConfigMap".</p>
+<p>La entrada es <code>k8s_manifests</code>: una lista de archivos, o la URL de un paquete que se baja con <code>file_ops.download</code>. Después de descargar, la estrategia abre cada YAML y lee el campo <code>kind</code>. Si el campo no existe, o el kind no está en la lista permitida (Secret, ConfigMap, Service, Deployment, StatefulSet, Route), el job falla ahí, antes de tocar el clúster.</p>
+<p>El orden de apply lo fija la estrategia, no el orden de los archivos: Secret y ConfigMap, luego Service, después Deployment o StatefulSet, y al final Route. El rescue recorre esa lista al revés.</p>
+<p>Otras variables: <code>image_tag</code> (opcional, cuando hay un Deployment) y <code>k8s_restart_after_config</code> (si solo cambian ConfigMap, reinicia el Deployment para que los pods tomen la configuración nueva).</p>
+<h2>1. Catálogo de roles atómicos</h2>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1220" viewBox="0 0 2200 1220" role="img">
+
+  <defs>
+    <style type="text/css"><![CDATA[
+
+
+
+
+
+
+
+
+
+text { font-synthesis: none; }
+    ]]></style>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1A1814" flood-opacity="0.08"/>
+    </filter>
+    <filter id="shadowSoft" x="-6%" y="-6%" width="112%" height="120%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#1A1814" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+<rect width="100%" height="100%" fill="#F3F0E8"/>
+<rect x="56.0" y="40.0" width="26.0" height="26.0" rx="5" ry="5" fill="#2563EB"/>
+<rect x="66.9" y="50.9" width="26.0" height="26.0" rx="5" ry="5" fill="#0F766E" opacity="0.95"/>
+<rect x="66.9" y="50.9" width="26.0" height="26.0" rx="5" ry="5" fill="none" stroke="#F3F0E8" stroke-width="1.5"/>
+<text x="96.0" y="58.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="start" letter-spacing="0.14em">ROLES ATÓMICOS</text>
+<text x="56.0" y="104.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="40" font-weight="700" fill="#1A1814" text-anchor="start">Catálogo de operaciones</text>
+<text x="56.0" y="136.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="17" font-weight="400" fill="#3F3A34" text-anchor="start">Solo las operaciones que usa la estrategia única strategy_deploy_k8s. Cada rol atómico hace una sola cosa. La estrategia no inventa lógica de negocio: encadena estas operaciones y, además, lee el kind de cada manifiesto para decidir el orden, el rollout y la</text>
+<text x="56.0" y="160.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="17" font-weight="400" fill="#3F3A34" text-anchor="start">vuelta atrás.</text>
+<text x="56.0" y="202.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="start" letter-spacing="0.08em">Color por rol</text>
+<rect x="176.0" y="186.0" width="105.8" height="24.0" rx="8" ry="8" fill="#F3EDFF"/>
+<text x="186.0" y="202.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
+<rect x="295.8" y="186.0" width="82.4" height="24.0" rx="8" ry="8" fill="#E8F4FC"/>
+<text x="305.8" y="202.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
+<rect x="392.1" y="186.0" width="113.6" height="24.0" rx="8" ry="8" fill="#E6F6F1"/>
+<text x="402.1" y="202.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#134E4A" text-anchor="start">template_ops</text>
+<rect x="519.7" y="186.0" width="74.6" height="24.0" rx="8" ry="8" fill="#E7EFFF"/>
+<text x="529.7" y="202.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<rect x="608.3" y="186.0" width="121.4" height="24.0" rx="8" ry="8" fill="#F1EEE8"/>
+<text x="618.3" y="202.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
+<rect x="743.6" y="186.0" width="177.4" height="24.0" rx="8" ry="8" fill="#FEF3C7"/>
+<text x="753.6" y="202.6" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#78350F" text-anchor="start">estrategia (lógica propia)</text>
+<rect x="56.0" y="230.0" width="505.5" height="370.0" rx="16" ry="16" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1" filter="url(#shadow)"/>
+<rect x="56.0" y="230.0" width="10.0" height="370.0" fill="#6D28D9"/>
+<rect x="62.0" y="230.0" width="12.0" height="370.0" fill="#FFFCF7"/>
+<rect x="66.0" y="230.0" width="495.5" height="370.0" rx="16" ry="16" fill="#FFFCF7"/>
+<path d="M72.0,230.0 h-6.0 a16,16 0 0 0 -16,16 v338.0 a16,16 0 0 0 16,16 h6 z" fill="#6D28D9"/>
+<rect x="88.0" y="248.0" width="123.0" height="28.0" rx="8" ry="8" fill="#F3EDFF"/>
+<text x="100.0" y="267.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="15" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
+<rect x="221.0" y="252.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
+<text x="229.0" y="265.9" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<text x="88.0" y="294.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Resuelve secretos por su nombre estándar, sin que la</text>
+<text x="88.0" y="315.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">estrategia conozca el backend.</text>
+<rect x="88.0" y="346.0" width="445.5" height="84.0" rx="10" ry="10" fill="#F8F5FF" stroke="#F3EDFF" stroke-width="1"/>
+<text x="102.0" y="368.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#6D28D9" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="180.0" y="369.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#4C1D95" text-anchor="start">read</text>
+<text x="102.0" y="390.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Resuelve secretos con una cadena de gestores y publica un fact</text>
+<text x="102.0" y="409.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">normalizado, sin imprimir valores.</text>
+<rect x="88.0" y="444.0" width="445.5" height="80.0" rx="10" ry="10" fill="#FDE68A"/>
+<text x="100.0" y="464.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start" letter-spacing="0.08em">NUEVO</text>
+<text x="100.0" y="484.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#92400E" text-anchor="start">El adaptador CyberArk (CCP o Conjur) para el token del</text>
+<text x="100.0" y="502.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#92400E" text-anchor="start">ServiceAccount es nuevo. Hoy el rol trae OpenBao, Ansible Vault e</text>
+<text x="100.0" y="520.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#92400E" text-anchor="start">Infisical.</text>
+<rect x="583.5" y="230.0" width="505.5" height="370.0" rx="16" ry="16" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1" filter="url(#shadow)"/>
+<rect x="583.5" y="230.0" width="10.0" height="370.0" fill="#0284C7"/>
+<rect x="589.5" y="230.0" width="12.0" height="370.0" fill="#FFFCF7"/>
+<rect x="593.5" y="230.0" width="495.5" height="370.0" rx="16" ry="16" fill="#FFFCF7"/>
+<path d="M599.5,230.0 h-6.0 a16,16 0 0 0 -16,16 v338.0 a16,16 0 0 0 16,16 h6 z" fill="#0284C7"/>
+<rect x="615.5" y="248.0" width="96.0" height="28.0" rx="8" ry="8" fill="#E8F4FC"/>
+<text x="627.5" y="267.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="15" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
+<text x="615.5" y="294.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Mueve archivos de forma idempotente. Aquí solo usamos la</text>
+<text x="615.5" y="315.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">descarga verificada.</text>
+<rect x="615.5" y="346.0" width="445.5" height="103.0" rx="10" ry="10" fill="#F3F9FD" stroke="#E8F4FC" stroke-width="1"/>
+<text x="629.5" y="368.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#0284C7" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="707.5" y="369.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#0C4A6E" text-anchor="start">download</text>
+<text x="629.5" y="390.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Descarga el paquete o los manifiestos por HTTP(S) desde el</text>
+<text x="629.5" y="409.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">servicio de artefactos y exige su SHA-256. No se trae código</text>
+<text x="629.5" y="428.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">desde Git.</text>
+<rect x="1111.0" y="230.0" width="505.5" height="370.0" rx="16" ry="16" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1" filter="url(#shadow)"/>
+<rect x="1111.0" y="230.0" width="10.0" height="370.0" fill="#0F766E"/>
+<rect x="1117.0" y="230.0" width="12.0" height="370.0" fill="#FFFCF7"/>
+<rect x="1121.0" y="230.0" width="495.5" height="370.0" rx="16" ry="16" fill="#FFFCF7"/>
+<path d="M1127.0,230.0 h-6.0 a16,16 0 0 0 -16,16 v338.0 a16,16 0 0 0 16,16 h6 z" fill="#0F766E"/>
+<rect x="1143.0" y="248.0" width="132.0" height="28.0" rx="8" ry="8" fill="#E6F6F1"/>
+<text x="1155.0" y="267.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="15" font-weight="600" fill="#134E4A" text-anchor="start">template_ops</text>
+<text x="1143.0" y="294.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Genera archivos de configuración a partir de plantillas.</text>
+<rect x="1143.0" y="325.0" width="445.5" height="84.0" rx="10" ry="10" fill="#F2FAF7" stroke="#E6F6F1" stroke-width="1"/>
+<text x="1157.0" y="347.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#0F766E" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="1235.0" y="348.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#134E4A" text-anchor="start">render</text>
+<text x="1157.0" y="369.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Renderiza las plantillas Jinja2 (imagen, tag y valores del</text>
+<text x="1157.0" y="388.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">ambiente) y deja los manifiestos YAML listos para aplicar.</text>
+<rect x="1638.5" y="230.0" width="505.5" height="370.0" rx="16" ry="16" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1" filter="url(#shadow)"/>
+<rect x="1638.5" y="230.0" width="10.0" height="370.0" fill="#57534E"/>
+<rect x="1644.5" y="230.0" width="12.0" height="370.0" fill="#FFFCF7"/>
+<rect x="1648.5" y="230.0" width="495.5" height="370.0" rx="16" ry="16" fill="#FFFCF7"/>
+<path d="M1654.5,230.0 h-6.0 a16,16 0 0 0 -16,16 v338.0 a16,16 0 0 0 16,16 h6 z" fill="#57534E"/>
+<rect x="1670.5" y="248.0" width="141.0" height="28.0" rx="8" ry="8" fill="#F1EEE8"/>
+<text x="1682.5" y="267.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="15" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
+<text x="1670.5" y="294.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Deja trazabilidad del despliegue: qué, dónde, con qué versión</text>
+<text x="1670.5" y="315.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">y con qué resultado.</text>
+<rect x="1670.5" y="346.0" width="445.5" height="84.0" rx="10" ry="10" fill="#F7F5F1" stroke="#F1EEE8" stroke-width="1"/>
+<text x="1684.5" y="368.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#57534E" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="1762.5" y="369.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#44403C" text-anchor="start">start</text>
+<text x="1684.5" y="390.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Marca el inicio del despliegue y lee la versión anterior del fact</text>
+<text x="1684.5" y="409.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">local.</text>
+<rect x="1670.5" y="440.0" width="445.5" height="84.0" rx="10" ry="10" fill="#F7F5F1" stroke="#F1EEE8" stroke-width="1"/>
+<text x="1684.5" y="462.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#57534E" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="1762.5" y="463.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#44403C" text-anchor="start">finish</text>
+<text x="1684.5" y="484.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Escribe el fact y el registro del resultado (ok, fallido o rollback).</text>
+<text x="1684.5" y="503.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Va en el always.</text>
+<rect x="56.0" y="622.0" width="2088.0" height="320.0" rx="16" ry="16" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1" filter="url(#shadow)"/>
+<rect x="56.0" y="622.0" width="10.0" height="320.0" fill="#2563EB"/>
+<rect x="62.0" y="622.0" width="12.0" height="320.0" fill="#FFFCF7"/>
+<rect x="66.0" y="622.0" width="2078.0" height="320.0" rx="16" ry="16" fill="#FFFCF7"/>
+<path d="M72.0,622.0 h-6.0 a16,16 0 0 0 -16,16 v288.0 a16,16 0 0 0 16,16 h6 z" fill="#2563EB"/>
+<rect x="88.0" y="640.0" width="87.0" height="28.0" rx="8" ry="8" fill="#E7EFFF"/>
+<text x="100.0" y="659.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="15" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="88.0" y="686.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Opera recursos de Kubernetes y OpenShift desde el execution environment, por API. No instala nada en el clúster.</text>
+<rect x="88.0" y="717.0" width="396.0" height="151.0" rx="12" ry="12" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="102.0" y="743.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#2563EB" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="102.0" y="767.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#1E3A8A" text-anchor="start">connect</text>
+<text x="102.0" y="793.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Arma la sesión con el clúster según su sabor y</text>
+<text x="102.0" y="812.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">comprueba que responde y es del sabor declarado</text>
+<text x="102.0" y="831.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">(OpenShift).</text>
+<rect x="496.0" y="717.0" width="396.0" height="151.0" rx="12" ry="12" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="510.0" y="743.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#2563EB" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="510.0" y="767.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#1E3A8A" text-anchor="start">info</text>
+<text x="510.0" y="793.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Lee recursos del clúster sin cambiar nada. Guarda el</text>
+<text x="510.0" y="812.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">estado actual de cada manifiesto para la vuelta atrás.</text>
+<rect x="904.0" y="717.0" width="396.0" height="151.0" rx="12" ry="12" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="918.0" y="743.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#2563EB" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="918.0" y="767.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#1E3A8A" text-anchor="start">apply</text>
+<text x="918.0" y="793.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica manifiestos con server-side apply (field</text>
+<text x="918.0" y="812.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">manager ansible). Una sola operación cubre el apply y</text>
+<text x="918.0" y="831.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">el replace de hoy.</text>
+<rect x="1312.0" y="717.0" width="396.0" height="151.0" rx="12" ry="12" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="1326.0" y="743.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#2563EB" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="1326.0" y="767.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#1E3A8A" text-anchor="start">rollout_status</text>
+<text x="1326.0" y="793.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que un Deployment o StatefulSet termine su</text>
+<text x="1326.0" y="812.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">despliegue. Solo si hubo cambio de carga de trabajo o</text>
+<text x="1326.0" y="831.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">un rollout restart.</text>
+<rect x="1720.0" y="717.0" width="396.0" height="151.0" rx="12" ry="12" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="1734.0" y="743.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#2563EB" text-anchor="start" letter-spacing="0.10em">operación</text>
+<text x="1734.0" y="767.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="16" font-weight="600" fill="#1E3A8A" text-anchor="start">rollback</text>
+<text x="1734.0" y="793.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Vuelve un contenedor de un Deployment a la imagen</text>
+<text x="1734.0" y="812.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">anterior, por digest. Solo para carga de trabajo. El resto</text>
+<text x="1734.0" y="831.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">se restaura reaplicando el estado guardado.</text>
+<text x="88.0" y="890.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">La detección del kind, el orden de apply y la decisión de hacer rollout o restart no son operaciones atómicas: las resuelve la propia strategy_deploy_k8s.</text>
+<line x1="56.0" y1="966.0" x2="2144.0" y2="966.0" stroke="#E4DED4" stroke-width="1" stroke-linecap="round"/>
+<text x="56.0" y="992.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Nombres que no se usan: no existe secrets_ops get (la operación real es read), ni k8s_ops token_verify (se usa connect), ni k8s_ops rollout_check (se usa rollout_status).</text>
+<text x="56.0" y="1014.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Única pieza marcada como NUEVO: el adaptador CyberArk de secrets_ops. La estrategia strategy_deploy_k8s también se creará; aún no existe en el lab.</text>
+</svg>
+</div>
+<table>
+<thead>
+<tr>
+<th>Rol</th>
+<th>Operación</th>
+<th>Definición</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>secrets_ops</code></td>
+<td><code>read</code></td>
+<td>Resuelve secretos por nombre estándar y publica un fact normalizado, sin imprimir valores.</td>
+</tr>
+<tr>
+<td><code>file_ops</code></td>
+<td><code>download</code></td>
+<td>Descarga el paquete o los manifiestos por HTTP(S) y exige su SHA-256. No se trae código desde Git.</td>
+</tr>
+<tr>
+<td><code>template_ops</code></td>
+<td><code>render</code></td>
+<td>Renderiza las plantillas Jinja2 y deja los manifiestos YAML listos para aplicar.</td>
+</tr>
+<tr>
+<td><code>k8s_ops</code></td>
+<td><code>connect</code></td>
+<td>Arma la sesión con el clúster y comprueba que responde y es del sabor declarado (OpenShift).</td>
+</tr>
+<tr>
+<td><code>k8s_ops</code></td>
+<td><code>info</code></td>
+<td>Lee recursos sin cambiar nada. Guarda el estado actual de cada manifiesto para la vuelta atrás.</td>
+</tr>
+<tr>
+<td><code>k8s_ops</code></td>
+<td><code>apply</code></td>
+<td>Aplica con server-side apply (field manager ansible). Cubre el <code>apply</code> y el <code>replace</code> de hoy.</td>
+</tr>
+<tr>
+<td><code>k8s_ops</code></td>
+<td><code>rollout_status</code></td>
+<td>Espera a que un Deployment o StatefulSet termine. Solo si hubo cambio de carga de trabajo o un rollout restart.</td>
+</tr>
+<tr>
+<td><code>k8s_ops</code></td>
+<td><code>rollback</code></td>
+<td>Vuelve un contenedor a la imagen anterior, por digest. Solo para carga de trabajo.</td>
+</tr>
+<tr>
+<td><code>deploy_record</code></td>
+<td><code>start</code></td>
+<td>Marca el inicio y lee la versión anterior.</td>
+</tr>
+<tr>
+<td><code>deploy_record</code></td>
+<td><code>finish</code></td>
+<td>Escribe el registro del resultado. Va en el <code>always</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>La detección del kind, el orden y la decisión de rollout o restart las resuelve la propia estrategia, no un rol atómico.</p>
+<p><strong>NUEVO:</strong> el adaptador CyberArk (CCP o Conjur) de <code>secrets_ops</code>. La operación <code>read</code> ya existe; ese backend no.</p>
+<h2>2. strategy_deploy_k8s</h2>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="1400" height="2411" viewBox="0 0 1400 2411" role="img">
+
+  <defs>
+    <style type="text/css"><![CDATA[
+
+
+
+
+
+
+
+
+
+text { font-synthesis: none; }
+    ]]></style>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1A1814" flood-opacity="0.08"/>
+    </filter>
+    <filter id="shadowSoft" x="-6%" y="-6%" width="112%" height="120%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#1A1814" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+<rect width="100%" height="100%" fill="#F3F0E8"/>
+<rect x="40.0" y="32.0" width="1320.0" height="2331.0" rx="24" ry="24" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1.2" filter="url(#shadow)"/>
+<path d="M64.0,32 h1272.0 a24,24 0 0 1 24,24 v4 h-1320.0 v-4 a24,24 0 0 1 24,-24 z" fill="#1E3A8A"/>
+<rect x="76.0" y="60.0" width="24.0" height="24.0" rx="5" ry="5" fill="#2563EB"/>
+<rect x="86.1" y="70.1" width="24.0" height="24.0" rx="5" ry="5" fill="#0F766E" opacity="0.95"/>
+<rect x="86.1" y="70.1" width="24.0" height="24.0" rx="5" ry="5" fill="none" stroke="#F3F0E8" stroke-width="1.5"/>
+<text x="112.0" y="78.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#1E3A8A" text-anchor="start" letter-spacing="0.12em">ROL DE ESTRATEGIA  ·  OPENSHIFT</text>
+<text x="76.0" y="124.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="26" font-weight="600" fill="#1A1814" text-anchor="start">k8s_restart_after_config</text>
+<text x="76.0" y="154.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="16" font-weight="400" fill="#3F3A34" text-anchor="start">Una sola estrategia para todos los casos. Recibe los manifiestos, lee su kind y decide sola el orden, si espera el rollout y cómo revierte. No hay una variable que declare</text>
+<text x="76.0" y="176.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="16" font-weight="400" fill="#3F3A34" text-anchor="start">el tipo.</text>
+<rect x="64.0" y="216.0" width="1272.0" height="313.0" rx="16" ry="16" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2"/>
+<text x="84.0" y="244.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="700" fill="#78350F" text-anchor="start" letter-spacing="0.12em">ENTRADA DE LA ESTRATEGIA</text>
+<rect x="84.0" y="262.0" width="119.4" height="24.0" rx="6" ry="6" fill="#FEF3C7"/>
+<text x="93.0" y="278.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#78350F" text-anchor="start">k8s_manifests</text>
+<text x="84.0" y="290.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Lista de archivos, o la URL del paquete que se baja con file_ops.download.</text>
+<rect x="84.0" y="321.0" width="88.2" height="24.0" rx="6" ry="6" fill="#FEF3C7"/>
+<text x="93.0" y="337.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#78350F" text-anchor="start">image_tag</text>
+<text x="84.0" y="349.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Opcional. Tag de la imagen, cuando hay un Deployment.</text>
+<rect x="84.0" y="380.0" width="205.1" height="24.0" rx="6" ry="6" fill="#FEF3C7"/>
+<text x="93.0" y="396.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#78350F" text-anchor="start">k8s_restart_after_config</text>
+<text x="84.0" y="408.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Si es true y solo cambian ConfigMap, se hace rollout restart del Deployment.</text>
+<rect x="80.0" y="441.0" width="1240.0" height="62.0" rx="10" ry="10" fill="#FDE68A"/>
+<text x="92.0" y="461.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#92400E" text-anchor="start">No hay una variable de tipo. Después de descargar, la estrategia abre cada YAML, lee el campo kind, comprueba que existe y está en la lista permitida (Secret, ConfigMap, Service,</text>
+<text x="92.0" y="480.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#92400E" text-anchor="start">Deployment, StatefulSet, Route). Si no, el job falla antes de tocar el clúster.</text>
+<rect x="64.0" y="545.0" width="1272.0" height="86.0" rx="14" ry="14" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+<text x="84.0" y="573.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="700" fill="#3730A3" text-anchor="start" letter-spacing="0.08em">ORDEN DE APPLY  ·  lo fija la estrategia, no el orden de los archivos</text>
+<rect x="84.0" y="589.0" width="68.9" height="26.0" rx="999" ry="999" fill="#6D28D9"/>
+<text x="94.0" y="606.2" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.0" font-weight="600" fill="#FFFFFF" text-anchor="start">1  Secret</text>
+<rect x="160.9" y="589.0" width="97.9" height="26.0" rx="999" ry="999" fill="#0F766E"/>
+<text x="170.9" y="606.2" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.0" font-weight="600" fill="#FFFFFF" text-anchor="start">2  ConfigMap</text>
+<rect x="266.7" y="589.0" width="77.8" height="26.0" rx="999" ry="999" fill="#0284C7"/>
+<text x="276.7" y="606.2" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.0" font-weight="600" fill="#FFFFFF" text-anchor="start">3  Service</text>
+<rect x="352.5" y="589.0" width="179.2" height="26.0" rx="999" ry="999" fill="#1D4ED8"/>
+<text x="362.5" y="606.2" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.0" font-weight="600" fill="#FFFFFF" text-anchor="start">4  Deployment / StatefulSet</text>
+<rect x="539.8" y="589.0" width="67.0" height="26.0" rx="999" ry="999" fill="#B45309"/>
+<text x="549.8" y="606.2" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.0" font-weight="600" fill="#FFFFFF" text-anchor="start">5  Route</text>
+<text x="1320.0" y="607.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#3730A3" text-anchor="end">Rescue: el orden inverso</text>
+<rect x="64.0" y="647.0" width="1272.0" height="338.0" rx="18" ry="18" fill="#EEF0FB" stroke="#C7D2FE" stroke-width="1.5"/>
+<text x="86.0" y="675.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#3730A3" text-anchor="start" letter-spacing="0.14em">PREPARACIÓN</text>
+<text x="215.0" y="675.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="500" fill="#3730A3" text-anchor="start">·  Antes del block</text>
+<rect x="86.0" y="693.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="693.0" width="8.0" height="80.0" fill="#6D28D9"/>
+<path d="M98.0,693.0 h-4.0 a12,12 0 0 0 -12,12 v56.0 a12,12 0 0 0 12,12 h4 z" fill="#6D28D9"/>
+<circle cx="122.0" cy="733.0" r="14" fill="#F3EDFF" stroke="#6D28D9" stroke-width="1.2"/>
+<text x="122.0" y="738.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#4C1D95" text-anchor="middle">1</text>
+<rect x="148.0" y="705.0" width="105.8" height="24.0" rx="7" ry="7" fill="#F3EDFF"/>
+<text x="158.0" y="721.5" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
+<text x="265.8" y="723.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">read</text>
+<rect x="321.0" y="707.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
+<text x="329.0" y="720.9" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<text x="148.0" y="743.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Obtiene el token del ServiceAccount desde la bóveda, por su nombre. El adaptador CyberArk es nuevo.</text>
+<rect x="86.0" y="783.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="783.0" width="8.0" height="80.0" fill="#2563EB"/>
+<path d="M98.0,783.0 h-4.0 a12,12 0 0 0 -12,12 v56.0 a12,12 0 0 0 12,12 h4 z" fill="#2563EB"/>
+<circle cx="122.0" cy="823.0" r="14" fill="#E7EFFF" stroke="#2563EB" stroke-width="1.2"/>
+<text x="122.0" y="828.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#1E3A8A" text-anchor="middle">2</text>
+<rect x="148.0" y="795.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
+<text x="158.0" y="811.5" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="234.6" y="813.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">connect</text>
+<text x="148.0" y="833.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Arma la sesión con el clúster (sabor OpenShift, autenticación con token) y comprueba que responde.</text>
+<rect x="86.0" y="873.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="873.0" width="8.0" height="80.0" fill="#57534E"/>
+<path d="M98.0,873.0 h-4.0 a12,12 0 0 0 -12,12 v56.0 a12,12 0 0 0 12,12 h4 z" fill="#57534E"/>
+<circle cx="122.0" cy="913.0" r="14" fill="#F1EEE8" stroke="#57534E" stroke-width="1.2"/>
+<text x="122.0" y="918.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#44403C" text-anchor="middle">3</text>
+<rect x="148.0" y="885.0" width="121.4" height="24.0" rx="7" ry="7" fill="#F1EEE8"/>
+<text x="158.0" y="901.5" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
+<text x="281.4" y="903.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">start</text>
+<text x="148.0" y="923.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Abre el registro del despliegue y lee la versión anterior.</text>
+<line x1="700.0" y1="989.0" x2="700.0" y2="1011.0" stroke="#15803D" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="694.0,1009.0 706.0,1009.0 700.0,1019.0" fill="#15803D"/>
+<rect x="64.0" y="1023.0" width="1272.0" height="738.0" rx="18" ry="18" fill="#EAF6F0" stroke="#A7F3D0" stroke-width="1.5"/>
+<text x="86.0" y="1051.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#166534" text-anchor="start" letter-spacing="0.14em">BLOCK</text>
+<text x="155.8" y="1051.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="500" fill="#166534" text-anchor="start">·  Camino feliz</text>
+<rect x="86.0" y="1069.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="1069.0" width="8.0" height="80.0" fill="#0284C7"/>
+<path d="M98.0,1069.0 h-4.0 a12,12 0 0 0 -12,12 v56.0 a12,12 0 0 0 12,12 h4 z" fill="#0284C7"/>
+<circle cx="122.0" cy="1109.0" r="14" fill="#E8F4FC" stroke="#0284C7" stroke-width="1.2"/>
+<text x="122.0" y="1114.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#0C4A6E" text-anchor="middle">4</text>
+<rect x="148.0" y="1081.0" width="82.4" height="24.0" rx="7" ry="7" fill="#E8F4FC"/>
+<text x="158.0" y="1097.5" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
+<text x="242.4" y="1099.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">download</text>
+<text x="148.0" y="1119.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja el paquete o los manifiestos desde el servicio de artefactos y verifica el SHA-256. No se trae código desde Git.</text>
+<rect x="86.0" y="1159.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="1159.0" width="8.0" height="80.0" fill="#D97706"/>
+<path d="M98.0,1159.0 h-4.0 a12,12 0 0 0 -12,12 v56.0 a12,12 0 0 0 12,12 h4 z" fill="#D97706"/>
+<circle cx="122.0" cy="1199.0" r="14" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+<text x="122.0" y="1204.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#78350F" text-anchor="middle">5</text>
+<rect x="148.0" y="1171.0" width="98.0" height="24.0" rx="7" ry="7" fill="#FEF3C7"/>
+<text x="158.0" y="1187.5" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#78350F" text-anchor="start">estrategia</text>
+<text x="258.0" y="1189.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">validar kind</text>
+<rect x="399.5" y="1173.0" width="116.2" height="20.0" rx="999" ry="999" fill="#FEF3C7"/>
+<text x="407.5" y="1186.8" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="600" fill="#78350F" text-anchor="start">sin variable de tipo</text>
+<text x="148.0" y="1209.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Abre cada YAML y lee el campo kind. Si falta o no está en la lista permitida, el job falla aquí, antes de tocar el clúster.</text>
+<rect x="86.0" y="1249.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="1249.0" width="8.0" height="80.0" fill="#0F766E"/>
+<path d="M98.0,1249.0 h-4.0 a12,12 0 0 0 -12,12 v56.0 a12,12 0 0 0 12,12 h4 z" fill="#0F766E"/>
+<circle cx="122.0" cy="1289.0" r="14" fill="#E6F6F1" stroke="#0F766E" stroke-width="1.2"/>
+<text x="122.0" y="1294.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#134E4A" text-anchor="middle">6</text>
+<rect x="148.0" y="1261.0" width="113.6" height="24.0" rx="7" ry="7" fill="#E6F6F1"/>
+<text x="158.0" y="1277.5" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#134E4A" text-anchor="start">template_ops</text>
+<text x="273.6" y="1279.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">render</text>
+<text x="148.0" y="1299.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Renderiza las plantillas con image_tag y los valores del ambiente, y deja los manifiestos listos.</text>
+<rect x="86.0" y="1339.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="1339.0" width="8.0" height="80.0" fill="#2563EB"/>
+<path d="M98.0,1339.0 h-4.0 a12,12 0 0 0 -12,12 v56.0 a12,12 0 0 0 12,12 h4 z" fill="#2563EB"/>
+<circle cx="122.0" cy="1379.0" r="14" fill="#E7EFFF" stroke="#2563EB" stroke-width="1.2"/>
+<text x="122.0" y="1384.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#1E3A8A" text-anchor="middle">7</text>
+<rect x="148.0" y="1351.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
+<text x="158.0" y="1367.5" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="234.6" y="1369.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">info</text>
+<text x="148.0" y="1389.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lee y guarda el estado actual de cada manifiesto, para poder volver atrás si falla.</text>
+<rect x="86.0" y="1429.0" width="1228.0" height="100.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="1429.0" width="8.0" height="100.0" fill="#2563EB"/>
+<path d="M98.0,1429.0 h-4.0 a12,12 0 0 0 -12,12 v76.0 a12,12 0 0 0 12,12 h4 z" fill="#2563EB"/>
+<circle cx="122.0" cy="1479.0" r="14" fill="#E7EFFF" stroke="#2563EB" stroke-width="1.2"/>
+<text x="122.0" y="1484.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#1E3A8A" text-anchor="middle">8</text>
+<rect x="148.0" y="1441.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
+<text x="158.0" y="1457.5" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="234.6" y="1459.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<rect x="300.6" y="1443.0" width="113.0" height="20.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="308.6" y="1456.8" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">ordenado por kind</text>
+<text x="148.0" y="1479.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica en el orden que fija la estrategia, no el de los archivos: Secret y ConfigMap, luego Service, después Deployment o StatefulSet, y al final</text>
+<text x="148.0" y="1499.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Route.</text>
+<rect x="86.0" y="1539.0" width="1228.0" height="100.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="1539.0" width="8.0" height="100.0" fill="#D97706"/>
+<path d="M98.0,1539.0 h-4.0 a12,12 0 0 0 -12,12 v76.0 a12,12 0 0 0 12,12 h4 z" fill="#D97706"/>
+<circle cx="122.0" cy="1589.0" r="14" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+<text x="122.0" y="1594.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#78350F" text-anchor="middle">9</text>
+<rect x="148.0" y="1551.0" width="98.0" height="24.0" rx="7" ry="7" fill="#FEF3C7"/>
+<text x="158.0" y="1567.5" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#78350F" text-anchor="start">estrategia</text>
+<text x="258.0" y="1569.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">rollout restart</text>
+<rect x="431.9" y="1553.0" width="84.5" height="20.0" rx="999" ry="999" fill="#FEF3C7"/>
+<text x="439.9" y="1566.8" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="600" fill="#78350F" text-anchor="start">solo si aplica</text>
+<text x="148.0" y="1589.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Si en la lista no hubo Deployment, sí cambió un ConfigMap y k8s_restart_after_config es true, reinicia el Deployment para que los pods tomen la</text>
+<text x="148.0" y="1609.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">configuración nueva.</text>
+<rect x="86.0" y="1649.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="1649.0" width="8.0" height="80.0" fill="#2563EB"/>
+<path d="M98.0,1649.0 h-4.0 a12,12 0 0 0 -12,12 v56.0 a12,12 0 0 0 12,12 h4 z" fill="#2563EB"/>
+<circle cx="122.0" cy="1689.0" r="14" fill="#E7EFFF" stroke="#2563EB" stroke-width="1.2"/>
+<text x="122.0" y="1694.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#1E3A8A" text-anchor="middle">10</text>
+<rect x="148.0" y="1661.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
+<text x="158.0" y="1677.5" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="234.6" y="1679.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
+<rect x="397.7" y="1663.0" width="191.4" height="20.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="405.7" y="1676.8" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">si hubo carga de trabajo o restart</text>
+<text x="148.0" y="1699.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el Deployment (o StatefulSet) quede listo. Si solo se aplicaron objetos sin rollout y no hubo restart, este paso no corre.</text>
+<line x1="700.0" y1="1765.0" x2="700.0" y2="1787.0" stroke="#C2410C" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="694.0,1785.0 706.0,1785.0 700.0,1795.0" fill="#C2410C"/>
+<text x="714.0" y="1785.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#C2410C" text-anchor="start">si falla</text>
+<rect x="64.0" y="1799.0" width="1272.0" height="268.0" rx="18" ry="18" fill="#FBF1E6" stroke="#FDBA74" stroke-width="1.5"/>
+<text x="86.0" y="1827.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#9A3412" text-anchor="start" letter-spacing="0.14em">RESCUE</text>
+<text x="165.1" y="1827.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="500" fill="#9A3412" text-anchor="start">·  Si algo falla</text>
+<rect x="86.0" y="1845.0" width="1228.0" height="100.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="1845.0" width="8.0" height="100.0" fill="#D97706"/>
+<path d="M98.0,1845.0 h-4.0 a12,12 0 0 0 -12,12 v76.0 a12,12 0 0 0 12,12 h4 z" fill="#D97706"/>
+<circle cx="122.0" cy="1895.0" r="14" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+<text x="122.0" y="1900.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#78350F" text-anchor="middle">11</text>
+<rect x="148.0" y="1857.0" width="98.0" height="24.0" rx="7" ry="7" fill="#FEF3C7"/>
+<text x="158.0" y="1873.5" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#78350F" text-anchor="start">estrategia</text>
+<text x="258.0" y="1875.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">restaurar</text>
+<rect x="367.1" y="1859.0" width="89.0" height="20.0" rx="999" ry="999" fill="#FEF3C7"/>
+<text x="375.1" y="1872.8" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="600" fill="#78350F" text-anchor="start">orden inverso</text>
+<text x="148.0" y="1895.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Recorre los manifiestos al revés. Deployment o StatefulSet: k8s_ops.rollback a la imagen guardada. ConfigMap, Secret, Service y Route:</text>
+<text x="148.0" y="1915.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">k8s_ops.apply del estado que se guardó con info.</text>
+<rect x="86.0" y="1955.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="1955.0" width="8.0" height="80.0" fill="#2563EB"/>
+<path d="M98.0,1955.0 h-4.0 a12,12 0 0 0 -12,12 v56.0 a12,12 0 0 0 12,12 h4 z" fill="#2563EB"/>
+<circle cx="122.0" cy="1995.0" r="14" fill="#E7EFFF" stroke="#2563EB" stroke-width="1.2"/>
+<text x="122.0" y="2000.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#1E3A8A" text-anchor="middle">12</text>
+<rect x="148.0" y="1967.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
+<text x="158.0" y="1983.5" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="234.6" y="1985.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
+<text x="148.0" y="2005.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que la carga de trabajo quede otra vez lista, si se revirtió un Deployment o se reinició.</text>
+<line x1="700.0" y1="2071.0" x2="700.0" y2="2093.0" stroke="#57534E" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="694.0,2091.0 706.0,2091.0 700.0,2101.0" fill="#57534E"/>
+<text x="714.0" y="2091.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#57534E" text-anchor="start">siempre</text>
+<rect x="64.0" y="2105.0" width="1272.0" height="158.0" rx="18" ry="18" fill="#F0EEE9" stroke="#D6D3D1" stroke-width="1.5"/>
+<text x="86.0" y="2133.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#44403C" text-anchor="start" letter-spacing="0.14em">ALWAYS</text>
+<text x="168.9" y="2133.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="500" fill="#44403C" text-anchor="start">·  Siempre, al terminar</text>
+<rect x="86.0" y="2151.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="86.0" y="2151.0" width="8.0" height="80.0" fill="#57534E"/>
+<path d="M98.0,2151.0 h-4.0 a12,12 0 0 0 -12,12 v56.0 a12,12 0 0 0 12,12 h4 z" fill="#57534E"/>
+<circle cx="122.0" cy="2191.0" r="14" fill="#F1EEE8" stroke="#57534E" stroke-width="1.2"/>
+<text x="122.0" y="2196.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#44403C" text-anchor="middle">13</text>
+<rect x="148.0" y="2163.0" width="121.4" height="24.0" rx="7" ry="7" fill="#F1EEE8"/>
+<text x="158.0" y="2179.6" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
+<text x="281.4" y="2181.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">finish</text>
+<text x="148.0" y="2201.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con el resultado (ok, fallido o rollback) y con qué manifiestos se desplegaron. No guarda secretos.</text>
+<line x1="76.0" y1="2281.0" x2="1324.0" y2="2281.0" stroke="#E4DED4" stroke-width="1" stroke-linecap="round"/>
+<text x="76.0" y="2305.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">connect va en la preparación, fuera del block: si no hay sesión, no se aplica nada y no hay que hacer rollback. k8s_ops_force_conflicts se usa solo en la primera migración desde oc.</text>
+</svg>
+</div>
+<p><strong>Preparación</strong> (antes del <code>block</code>):</p>
+<ol>
+<li><code>secrets_ops</code> · <code>read</code> — token del ServiceAccount. Adaptador CyberArk: <strong>nuevo</strong>.</li>
+<li><code>k8s_ops</code> · <code>connect</code> — sesión con el clúster.</li>
+<li><code>deploy_record</code> · <code>start</code> — abre el registro.</li>
+</ol>
+<p><strong>block</strong></p>
+<ol start="4">
+<li><code>file_ops</code> · <code>download</code> — paquete o manifiestos, con SHA-256.</li>
+<li>La estrategia valida el <code>kind</code> de cada YAML. Si falta o no está permitido, falla antes de tocar el clúster.</li>
+<li><code>template_ops</code> · <code>render</code>.</li>
+<li><code>k8s_ops</code> · <code>info</code> — guarda el estado actual de cada manifiesto.</li>
+<li><code>k8s_ops</code> · <code>apply</code> — en el orden Secret / ConfigMap → Service → Deployment / StatefulSet → Route.</li>
+<li>Rollout restart del Deployment, solo si no hubo Deployment en la lista, sí cambió un ConfigMap y <code>k8s_restart_after_config</code> es true.</li>
+<li><code>k8s_ops</code> · <code>rollout_status</code> — solo si hubo carga de trabajo o un restart.</li>
+</ol>
+<p><strong>rescue</strong> (si falla), en orden inverso:</p>
+<ol start="11">
+<li><code>k8s_ops.rollback</code> para Deployment o StatefulSet; <code>k8s_ops.apply</code> del estado anterior para ConfigMap y el resto.</li>
+<li><code>k8s_ops</code> · <code>rollout_status</code> si se revirtió una carga de trabajo.</li>
+</ol>
+<p><strong>always</strong></p>
+<ol start="13">
+<li><code>deploy_record</code> · <code>finish</code>.</li>
+</ol>
+<h2>3. Tres escenarios</h2>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="2480" height="1247" viewBox="0 0 2480 1247" role="img">
+
+  <defs>
+    <style type="text/css"><![CDATA[
+
+
+
+
+
+
+
+
+
+text { font-synthesis: none; }
+    ]]></style>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1A1814" flood-opacity="0.08"/>
+    </filter>
+    <filter id="shadowSoft" x="-6%" y="-6%" width="112%" height="120%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#1A1814" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+<rect width="100%" height="100%" fill="#F3F0E8"/>
+<rect x="56.0" y="36.0" width="26.0" height="26.0" rx="5" ry="5" fill="#2563EB"/>
+<rect x="66.9" y="46.9" width="26.0" height="26.0" rx="5" ry="5" fill="#0F766E" opacity="0.95"/>
+<rect x="66.9" y="46.9" width="26.0" height="26.0" rx="5" ry="5" fill="none" stroke="#F3F0E8" stroke-width="1.5"/>
+<text x="96.0" y="54.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="start" letter-spacing="0.14em">UNA ESTRATEGIA, TRES CASOS</text>
+<text x="56.0" y="100.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="40" font-weight="700" fill="#1A1814" text-anchor="start">Los tres escenarios de strategy_deploy_k8s</text>
+<text x="56.0" y="132.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="17" font-weight="400" fill="#3F3A34" text-anchor="start">Lo único que cambia es la lista k8s_manifests (y, si aplica, image_tag o k8s_restart_after_config). La estrategia lee el kind de cada archivo y decide sola. No hace falta una variable de tipo.</text>
+<rect x="56.0" y="200.0" width="2368.0" height="96.0" rx="16" ry="16" fill="#EEF0FB" stroke="#C7D2FE" stroke-width="1"/>
+<text x="80.0" y="228.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#3730A3" text-anchor="start" letter-spacing="0.12em">LOS TRES CASOS COMPARTEN</text>
+<text x="80.0" y="256.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#3730A3" text-anchor="start">Preparación</text>
+<rect x="190.0" y="238.0" width="147.7" height="24.0" rx="7" ry="7" fill="#F3EDFF"/>
+<text x="199.0" y="254.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="12" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops · read</text>
+<rect x="345.7" y="238.0" width="140.5" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
+<text x="354.7" y="254.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="12" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops · connect</text>
+<rect x="494.1" y="238.0" width="169.3" height="24.0" rx="7" ry="7" fill="#F1EEE8"/>
+<text x="503.1" y="254.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="12" font-weight="600" fill="#44403C" text-anchor="start">deploy_record · start</text>
+<text x="80.0" y="284.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">Always</text>
+<rect x="190.0" y="266.0" width="176.5" height="24.0" rx="7" ry="7" fill="#F1EEE8"/>
+<text x="199.0" y="282.2" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="12" font-weight="600" fill="#44403C" text-anchor="start">deploy_record · finish</text>
+<text x="2400.0" y="258.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="end">Lo que cambia está en el block y en el rescue.</text>
+<rect x="56.0" y="320.0" width="770.7" height="807.0" rx="20" ry="20" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1.2" filter="url(#shadow)"/>
+<path d="M76.0,320.0 h730.7 a20,20 0 0 1 20,20 v4 h-770.7 v-4 a20,20 0 0 1 20,-20 z" fill="#1E3A8A"/>
+<rect x="76.0" y="352.0" width="58.3" height="22.0" rx="999" ry="999" fill="#1E3A8A"/>
+<text x="86.0" y="366.9" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="start">Caso A</text>
+<text x="76.0" y="388.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="22" font-weight="700" fill="#1A1814" text-anchor="start">Solo el Deployment</text>
+<rect x="76.0" y="404.0" width="730.7" height="100.0" rx="12" ry="12" fill="#F8F5EF" stroke="#E4DED4" stroke-width="1"/>
+<text x="88.0" y="426.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_manifests</text>
+<text x="88.0" y="444.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">deployment.yml (kind: Deployment)</text>
+<text x="88.0" y="469.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">image_tag</text>
+<text x="88.0" y="487.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">&quot;1.4.2&quot;</text>
+<rect x="76.0" y="516.0" width="730.7" height="190.0" rx="14" ry="14" fill="#EAF6F0" stroke="#A7F3D0" stroke-width="1.2"/>
+<text x="90.0" y="538.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534" text-anchor="start" letter-spacing="0.12em">BLOCK</text>
+<rect x="84.0" y="548.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="84.0" y="548.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="96.0" y="556.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="103.0" y="569.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="164.2" y="571.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<text x="96.0" y="586.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica el Deployment con la imagen y el tag recibidos.</text>
+<rect x="84.0" y="623.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="84.0" y="623.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="96.0" y="631.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="103.0" y="644.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="164.2" y="646.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
+<text x="96.0" y="661.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que las réplicas queden listas. El rollout ocurre porque cambió la carga de trabajo.</text>
+<rect x="76.0" y="718.0" width="730.7" height="190.0" rx="14" ry="14" fill="#FBF1E6" stroke="#FDBA74" stroke-width="1.2"/>
+<text x="90.0" y="740.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#9A3412" text-anchor="start" letter-spacing="0.12em">RESCUE</text>
+<rect x="84.0" y="750.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="84.0" y="750.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="96.0" y="758.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="103.0" y="771.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="164.2" y="773.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollback</text>
+<text x="96.0" y="788.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Vuelve el contenedor a la imagen anterior, por digest, la que se guardó con info.</text>
+<rect x="84.0" y="825.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="84.0" y="825.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="96.0" y="833.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="103.0" y="846.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="164.2" y="848.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
+<text x="96.0" y="863.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el rollback termine.</text>
+<text x="76.0" y="1093.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">No hace falta restart: el Deployment ya entra en rollout al aplicarse.</text>
+<rect x="854.7" y="320.0" width="770.7" height="807.0" rx="20" ry="20" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1.2" filter="url(#shadow)"/>
+<path d="M874.7,320.0 h730.7 a20,20 0 0 1 20,20 v4 h-770.7 v-4 a20,20 0 0 1 20,-20 z" fill="#0F766E"/>
+<rect x="874.7" y="352.0" width="57.3" height="22.0" rx="999" ry="999" fill="#0F766E"/>
+<text x="884.7" y="366.9" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="start">Caso B</text>
+<text x="874.7" y="388.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="22" font-weight="700" fill="#1A1814" text-anchor="start">Solo los ConfigMap</text>
+<rect x="874.7" y="404.0" width="730.7" height="100.0" rx="12" ry="12" fill="#F8F5EF" stroke="#E4DED4" stroke-width="1"/>
+<text x="886.7" y="426.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_manifests</text>
+<text x="886.7" y="444.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">application-&lt;app&gt;.yml y application-RESOURCES.yml (kind: ConfigMap)</text>
+<text x="886.7" y="469.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_restart_after_config</text>
+<text x="886.7" y="487.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">true</text>
+<rect x="874.7" y="516.0" width="730.7" height="265.0" rx="14" ry="14" fill="#EAF6F0" stroke="#A7F3D0" stroke-width="1.2"/>
+<text x="888.7" y="538.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534" text-anchor="start" letter-spacing="0.12em">BLOCK</text>
+<rect x="882.7" y="548.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="882.7" y="548.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="894.7" y="556.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="901.7" y="569.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="962.8" y="571.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<rect x="1012.9" y="557.0" width="102.7" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1018.9" y="569.5" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">los dos ConfigMap</text>
+<text x="894.7" y="586.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica primero la configuración, en el orden Secret / ConfigMap.</text>
+<rect x="882.7" y="623.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="882.7" y="623.0" width="6.0" height="67.0" fill="#D97706"/>
+<rect x="894.7" y="631.0" width="79.9" height="20.0" rx="6" ry="6" fill="#FEF3C7"/>
+<text x="901.7" y="644.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#78350F" text-anchor="start">estrategia</text>
+<text x="982.6" y="646.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout restart</text>
+<text x="894.7" y="661.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Los pods no leen solos el ConfigMap nuevo. Se reinicia el Deployment ya existente.</text>
+<rect x="882.7" y="698.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="882.7" y="698.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="894.7" y="706.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="901.7" y="719.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="962.8" y="721.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
+<text x="894.7" y="736.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el Deployment reiniciado quede listo.</text>
+<rect x="874.7" y="793.0" width="730.7" height="282.0" rx="14" ry="14" fill="#FBF1E6" stroke="#FDBA74" stroke-width="1.2"/>
+<text x="888.7" y="815.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#9A3412" text-anchor="start" letter-spacing="0.12em">RESCUE</text>
+<rect x="882.7" y="825.0" width="714.7" height="84.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="882.7" y="825.0" width="6.0" height="84.0" fill="#2563EB"/>
+<rect x="894.7" y="833.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="901.7" y="846.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="962.8" y="848.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<rect x="1012.9" y="834.0" width="85.5" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1018.9" y="846.5" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">estado anterior</text>
+<text x="894.7" y="863.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Reaplica los ConfigMap que se guardaron con info. No se usa rollback: esa operación es solo para la imagen de un</text>
+<text x="894.7" y="880.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Deployment.</text>
+<rect x="882.7" y="917.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="882.7" y="917.0" width="6.0" height="67.0" fill="#D97706"/>
+<rect x="894.7" y="925.0" width="79.9" height="20.0" rx="6" ry="6" fill="#FEF3C7"/>
+<text x="901.7" y="938.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#78350F" text-anchor="start">estrategia</text>
+<text x="982.6" y="940.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout restart</text>
+<text x="894.7" y="955.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Reinicia otra vez, para que los pods vuelvan a la configuración anterior.</text>
+<rect x="882.7" y="992.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="882.7" y="992.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="894.7" y="1000.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="901.7" y="1013.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="962.8" y="1015.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
+<text x="894.7" y="1030.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el Deployment quede listo.</text>
+<text x="874.7" y="1075.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Sin k8s_restart_after_config, la configuración quedaría aplicada y los pods seguirían con la vieja hasta el próximo</text>
+<text x="874.7" y="1093.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">recambio.</text>
+<rect x="1653.3" y="320.0" width="770.7" height="807.0" rx="20" ry="20" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1.2" filter="url(#shadow)"/>
+<path d="M1673.3,320.0 h730.7 a20,20 0 0 1 20,20 v4 h-770.7 v-4 a20,20 0 0 1 20,-20 z" fill="#9A3412"/>
+<rect x="1673.3" y="352.0" width="58.2" height="22.0" rx="999" ry="999" fill="#9A3412"/>
+<text x="1683.3" y="366.9" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="start">Caso C</text>
+<text x="1673.3" y="388.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="22" font-weight="700" fill="#1A1814" text-anchor="start">ConfigMap y Deployment</text>
+<rect x="1673.3" y="404.0" width="730.7" height="100.0" rx="12" ry="12" fill="#F8F5EF" stroke="#E4DED4" stroke-width="1"/>
+<text x="1685.3" y="426.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_manifests</text>
+<text x="1685.3" y="444.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">application-&lt;app&gt;.yml, application-RESOURCES.yml y deployment.yml</text>
+<text x="1685.3" y="469.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">image_tag</text>
+<text x="1685.3" y="487.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">&quot;1.4.2&quot;</text>
+<rect x="1673.3" y="516.0" width="730.7" height="265.0" rx="14" ry="14" fill="#EAF6F0" stroke="#A7F3D0" stroke-width="1.2"/>
+<text x="1687.3" y="538.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534" text-anchor="start" letter-spacing="0.12em">BLOCK</text>
+<rect x="1681.3" y="548.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="1681.3" y="548.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="1693.3" y="556.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="1700.3" y="569.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="1761.5" y="571.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<rect x="1811.5" y="557.0" width="105.8" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1817.5" y="569.5" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">primero ConfigMap</text>
+<text x="1693.3" y="586.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica la configuración antes, para que los pods nuevos arranquen ya con ella.</text>
+<rect x="1681.3" y="623.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="1681.3" y="623.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="1693.3" y="631.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="1700.3" y="644.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="1761.5" y="646.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<rect x="1811.5" y="632.0" width="114.3" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1817.5" y="644.5" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">después Deployment</text>
+<text x="1693.3" y="661.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica el Deployment con el tag nuevo. El rollout ocurre solo: no hace falta restart.</text>
+<rect x="1681.3" y="698.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="1681.3" y="698.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="1693.3" y="706.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="1700.3" y="719.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="1761.5" y="721.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
+<text x="1693.3" y="736.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el Deployment quede listo.</text>
+<rect x="1673.3" y="793.0" width="730.7" height="265.0" rx="14" ry="14" fill="#FBF1E6" stroke="#FDBA74" stroke-width="1.2"/>
+<text x="1687.3" y="815.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#9A3412" text-anchor="start" letter-spacing="0.12em">RESCUE</text>
+<rect x="1681.3" y="825.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="1681.3" y="825.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="1693.3" y="833.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="1700.3" y="846.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="1761.5" y="848.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollback</text>
+<rect x="1836.7" y="834.0" width="121.6" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1842.7" y="846.5" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">primero el Deployment</text>
+<text x="1693.3" y="863.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Orden inverso: primero vuelve la carga de trabajo a la imagen anterior.</text>
+<rect x="1681.3" y="900.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="1681.3" y="900.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="1693.3" y="908.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="1700.3" y="921.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="1761.5" y="923.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<rect x="1811.5" y="909.0" width="111.9" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1817.5" y="921.5" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">luego los ConfigMap</text>
+<text x="1693.3" y="938.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Reaplica los ConfigMap anteriores, guardados con info.</text>
+<rect x="1681.3" y="975.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="1681.3" y="975.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="1693.3" y="983.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="1700.3" y="996.9" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="1761.5" y="998.0" font-family="ui-monospace, Cascadia Code, Segoe UI Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
+<text x="1693.3" y="1013.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el Deployment revertido quede listo.</text>
+<text x="1673.3" y="1093.0" font-family="system-ui, Segoe UI, Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">El orden lo fija la estrategia, aunque los archivos vengan en otro orden.</text>
+</svg>
+</div>
+<p>Los tres casos comparten la misma preparación y el mismo <code>always</code>. Cambia el <code>block</code> y el <code>rescue</code>.</p>
+<p><strong>Caso A, solo el Deployment.</strong> <code>apply</code> del Deployment y <code>rollout_status</code>. Si falla: <code>rollback</code> y otra vez <code>rollout_status</code>. No hace falta restart.</p>
+<p><strong>Caso B, solo los ConfigMap.</strong> <code>apply</code> de los dos ConfigMap, rollout restart del Deployment (si <code>k8s_restart_after_config</code> es true) y <code>rollout_status</code>. Si falla: reaplica los ConfigMap anteriores, reinicia de nuevo y espera.</p>
+<p><strong>Caso C, ConfigMap y Deployment.</strong> Aplica primero la configuración y después el Deployment. El rollout ocurre solo, sin restart. Si falla, revierte en orden inverso: primero el Deployment, luego los ConfigMap, y espera.</p>
+<h2>Archivos</h2>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-catalogo-roles-atomicos.svg</code> / <code>.png</code></td>
+<td>Lámina del catálogo.</td>
+</tr>
+<tr>
+<td><code>02-strategy-deploy-k8s.svg</code> / <code>.png</code></td>
+<td>Lámina de la estrategia única, con detección del kind.</td>
+</tr>
+<tr>
+<td><code>03-strategy-deploy-k8s-escenarios.svg</code> / <code>.png</code></td>
+<td>Lámina de los tres casos, lado a lado.</td>
+</tr>
+<tr>
+<td><code>01-catalogo-roles-atomicos.mmd</code>, <code>02-strategy-deploy-k8s.mmd</code>, <code>03-strategy-deploy-k8s-escenarios.mmd</code></td>
+<td>Fuentes Mermaid de las láminas.</td>
+</tr>
+<tr>
+<td><code>definiciones.md</code></td>
+<td>Definiciones y descripción de la estrategia.</td>
+</tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>
