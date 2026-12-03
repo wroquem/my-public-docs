@@ -1,4 +1,4 @@
-# Cómo implementar GitOps basado en Ansible con AAP
+# Implementando GitOps usando Ansible con AAP
 
 **Objetivo.** Demostrar que GitOps sí se puede implementar con Ansible sobre Ansible Automation Platform (AAP), y justificar por qué: al final del documento se verifica, principio por principio, que este diseño los cumple.
 
