@@ -308,6 +308,23 @@ Nombres genéricos, con adaptadores (regla Lego). Cada uno hace una sola cosa. E
 - Salida: `start` abre el registro al inicio; `finish` lo cierra en el `always`, haya ido bien o mal. No incluye secretos.
 - Falta: campo `change_id` en `deploy_record`.
 
+El rol escribe **dos archivos**. Solo `finish` (paso 12) escribe, y solo si cambió la versión, el resultado no fue `ok` o no había registro anterior: una segunda corrida idéntica no genera cambios. `start` (paso 3) no escribe: lee el fact local para saber la versión anterior.
+
+**Fact local** (estándar de Ansible): `/etc/ansible/facts.d/deploy_<app>.fact` (ejemplo: `deploy_ms-pagos.fact`).
+
+- La carpeta `/etc/ansible/facts.d` es el directorio estándar de custom facts locales de Ansible. El formato JSON es el que Ansible acepta para esos archivos `.fact`.
+- Ansible lo lee solo durante `gather_facts` y lo expone como `ansible_local.deploy_<app>`. `start` también lo lee de forma directa, así funciona aunque el playbook tenga `gather_facts: false`.
+- El contenido lo definimos nosotros: `version` (la versión activa), `estado_nodo` y `artifact_checksum`.
+- `finish` lo escribe; `start` lo lee en el siguiente despliegue.
+- La ruta se configura con `deploy_record_facts_dir`.
+
+**Log de despliegues** (nuestro, no es de Ansible): `<deploy_record_log_dir>/<app>.log` (ejemplo: `/var/log/despliegues/ms-pagos.log`).
+
+- El nombre y la ruta los definimos nosotros y se pueden cambiar.
+- Cada despliegue agrega una línea JSON con la versión intentada, el resultado (`ok`, `fallido` o `rollback`), la fecha y los orígenes de los secretos (nunca los valores).
+- De forma opcional envía esa misma línea a un colector (`deploy_record_ship_url`).
+- Rota por tamaño: `deploy_record_log_max_bytes` y `deploy_record_log_keep`.
+
 ## Enfoque anterior: dos estrategias
 
 Antes se plantearon dos roles de estrategia, uno por tipo de cambio:
@@ -325,7 +342,7 @@ Un solo rol cubre los tres escenarios. Corre contra un destino del grupo `k8s_ap
 
 1. `secrets_ops.read` (adaptador del gestor de secretos (p. ej. CyberArk), **NUEVO**): trae la credencial de Artifactory y el token del clúster.
 2. `k8s_ops.connect`: valida la conexión al clúster y los permisos en todos los namespaces del paquete.
-3. `deploy_record.start`: abre el registro del despliegue.
+3. `deploy_record.start`: abre el registro del despliegue y lee el fact local de la versión anterior.
 
 **block**
 
@@ -343,7 +360,7 @@ Un solo rol cubre los tres escenarios. Corre contra un destino del grupo `k8s_ap
 
 **always**
 
-12. `deploy_record.finish`: cierra el registro con OK o FALLÓ.
+12. `deploy_record.finish`: cierra el registro con OK o FALLÓ. Escribe el fact local y una línea en el log, si corresponde.
 
 **Los tres escenarios** (lo que cambia es el contenido del paquete, que lo arma el CI; la única diferencia en el JSON es el flag, y solo importa en solo ConfigMap):
 
@@ -465,6 +482,8 @@ Los nombres de las variables atómicas salen de `argument_specs.yml` del laborat
 | `deploy_record_strategy / stack / environment` | Defaults de la estrategia | `—` | `—` | `—` | `—` | `deploy_record_strategy: strategy_deploy_k8s<br>deploy_record_stack: openshift<br>deploy_record_environment: dev` | `deploy_record.start / .finish<br>deploy_record_strategy: strategy_deploy_k8s<br>deploy_record_stack: openshift<br>deploy_record_environment: dev<br>pasos 3 y 12` |
 | `deploy_record_facts_dir / log_dir` | Defaults de la estrategia | `—` | `—` | `—` | `—` | `deploy_record_facts_dir: /etc/ansible/facts.d<br>deploy_record_log_dir: /var/log/despliegues` | `deploy_record.start / .finish<br>deploy_record_facts_dir: /etc/ansible/facts.d<br>deploy_record_log_dir: /var/log/despliegues<br>pasos 3 y 12` |
 | `deploy_record_result` | Lo define el block / rescue | `—` | `—` | `—` | `—` | `ok si el block terminó bien;<br>failed si entró al rescue.` | `deploy_record.finish<br>deploy_record_result: ok  (o failed)<br>paso 12` |
+
+Las rutas de esa tabla se detallan arriba, en `deploy_record`, operaciones start y finish: `deploy_record_facts_dir` es el directorio estándar de custom facts de Ansible; `deploy_record_log_dir` es nuestro y se puede cambiar.
 
 Orden de prioridad, de más débil a más fuerte: defaults del rol < `group_vars` < `host_vars` < `vars` del playbook < extra_vars del Job Template, que siempre ganan.
 

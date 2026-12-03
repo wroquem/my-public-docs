@@ -45,7 +45,17 @@ tr:last-child td{border-bottom:0}td code,li code,p code{background:#EDE9E1;paddi
 pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;margin:0;font-size:13px;line-height:1.5;overflow:auto;white-space:pre-wrap;word-break:break-all}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;margin:0 0 18px}
 .cols h3{margin-top:0}.note{background:#FDE68A;color:#92400E;border-radius:12px;padding:12px 16px;font-size:14px;margin:16px 0}
-.steps li{margin:0 0 6px;color:var(--ink2)}footer.page{max-width:1240px;margin:36px auto 0;padding:0 28px;color:var(--muted);font-size:13px}
+.steps li{margin:0 0 6px;color:var(--ink2)}
+.filecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;margin:8px 0 18px}
+.filecard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.filecard h3{margin:0 0 8px;font-size:16px}
+.filecard p,.filecard li{font-size:14.5px;color:var(--ink2);margin:0 0 8px;max-width:none}
+.filecard ul{margin:0;padding-left:1.15em}
+.filecard li{margin:0 0 6px}
+.filecard .path{font-size:13px;background:#EDE9E1;border-radius:8px;padding:8px 10px;margin:0 0 10px;word-break:break-word}
+.badge{display:inline-block;margin:0 0 8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.badge.ansible{background:#DBEAFE;color:#1E3A8A}
+.badge.custom{background:#EDE9E1;color:#3F3A34}footer.page{max-width:1240px;margin:36px auto 0;padding:0 28px;color:var(--muted);font-size:13px}
 .legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}.legend span{font:600 13px 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace;padding:4px 10px;border-radius:8px}
 @media print{nav,.vbar,.vhint{display:none}.viewer{break-inside:avoid;box-shadow:none}.vstage{height:auto!important}}
 </style></head><body>
@@ -1420,6 +1430,7 @@ pasos 3 y 12</code></td></tr><tr><td class='var'><code>deploy_record_result</cod
 failed si entró al rescue.</code></td><td class=''><code>deploy_record.finish
 deploy_record_result: ok  (o failed)
 paso 12</code></td></tr></tbody></table></div>
+<p class="lead" style="margin-top:16px">Las rutas <code>deploy_record_facts_dir</code> y <code>deploy_record_log_dir</code> se detallan en <a href="#deploy-record-archivos">Qué escribe deploy_record</a>: la primera es el directorio estándar de custom facts de Ansible; la segunda es nuestra y se puede cambiar.</p>
 <h3>El playbook que recibe esas variables</h3>
 <p class="lead"><code>target</code> no entra a la estrategia: lo usa el playbook para elegir el clúster del inventario. El resto se le pasa a <code>strategy_deploy_k8s</code> con los mismos nombres. Las extra_vars son globales y pisan los defaults del rol.</p>
 <div class="cols">
@@ -1833,7 +1844,7 @@ k8s_validate_certs: true</pre>
 <ol class="steps">
 <li><code>secrets_ops.read</code> <strong>NUEVO</strong> (adaptador): trae la credencial de Artifactory y el token del clúster.</li>
 <li><code>k8s_ops.connect</code>: valida la conexión al clúster y los permisos en todos los namespaces del paquete.</li>
-<li><code>deploy_record.start</code>: abre el registro del despliegue.</li>
+<li><code>deploy_record.start</code>: abre el registro del despliegue y lee el fact local de la versión anterior.</li>
 <li><code>file_ops.download</code>: baja el <code>tar.gz</code>, verifica el SHA-256 y lo descomprime.</li>
 <li><code>k8s_ops.classify</code> <strong>NUEVO</strong>: lista los YAML con <code>file_ops.find</code>, lee el <code>kind</code> de cada documento (también si un archivo trae varios separados por <code>---</code>), valida que sea permitido (Secret, ConfigMap, Service, Deployment, StatefulSet, Route) y los agrupa por namespace y por kind (config, service, workload, route). Si aparece un kind no permitido, falla aquí, sin tocar el clúster.</li>
 <li><code>template_ops.render</code>: reemplaza placeholders, si los hay (namespace, tag).</li>
@@ -1842,8 +1853,36 @@ k8s_validate_certs: true</pre>
 <li><code>k8s_ops.rollout_restart</code> <strong>NUEVO</strong>: solo si vino ConfigMap sin Deployment y el flag está en <code>true</code>.</li>
 <li><code>k8s_ops.rollout_status</code>: espera cada Deployment, si hubo Deployment o restart.</li>
 <li><strong>Rescue.</strong> Revierte en orden inverso: <code>k8s_ops.rollback</code> del Deployment y <code>k8s_ops.apply</code> del estado guardado en el paso 7 para el resto.</li>
-<li><strong>Always.</strong> <code>deploy_record.finish</code> cierra el registro con OK o FALLÓ.</li>
+<li><strong>Always.</strong> <code>deploy_record.finish</code> cierra el registro con OK o FALLÓ. Escribe el fact local y una línea en el log, si corresponde.</li>
 </ol>
+<h3 id="deploy-record-archivos">Qué escribe deploy_record</h3>
+<p class="lead">El rol deja constancia en <strong>dos archivos</strong>. Solo <code>finish</code> (paso 12) escribe, y solo si cambió la versión, el resultado no fue <code>ok</code> o no había registro anterior: una segunda corrida idéntica no genera cambios. <code>start</code> (paso 3) no escribe: lee el fact local para saber la versión anterior.</p>
+<div class="filecards">
+<div class="filecard">
+<span class="badge ansible">Estándar de Ansible</span>
+<h3>Fact local</h3>
+<p class="path"><code>/etc/ansible/facts.d/deploy_ms-pagos.fact</code></p>
+<ul>
+<li>La carpeta <code>/etc/ansible/facts.d</code> es el directorio estándar de custom facts locales de Ansible. El formato JSON es el que Ansible acepta para esos archivos <code>.fact</code>.</li>
+<li>Ansible lo lee solo durante <code>gather_facts</code> y lo expone como <code>ansible_local.deploy_ms-pagos</code>. <code>start</code> también lo lee de forma directa, así funciona aunque el playbook tenga <code>gather_facts: false</code>.</li>
+<li>El contenido lo definimos nosotros: <code>version</code> (la versión activa), <code>estado_nodo</code> y <code>artifact_checksum</code>.</li>
+<li><code>finish</code> lo escribe; <code>start</code> lo lee en el siguiente despliegue.</li>
+<li>La ruta se configura con <code>deploy_record_facts_dir</code>.</li>
+</ul>
+</div>
+<div class="filecard">
+<span class="badge custom">Nuestro (no es de Ansible)</span>
+<h3>Log de despliegues</h3>
+<p class="path"><code>/var/log/despliegues/ms-pagos.log</code></p>
+<ul>
+<li>Este archivo no es de Ansible: el nombre y la ruta los definimos nosotros y se pueden cambiar (<code>deploy_record_log_dir</code>).</li>
+<li>Cada despliegue agrega una línea JSON con la versión intentada, el resultado (<code>ok</code>, <code>fallido</code> o <code>rollback</code>), la fecha y los orígenes de los secretos (nunca los valores).</li>
+<li>De forma opcional envía esa misma línea a un colector (<code>deploy_record_ship_url</code>).</li>
+<li>Rota por tamaño: <code>deploy_record_log_max_bytes</code> y <code>deploy_record_log_keep</code>.</li>
+</ul>
+</div>
+</div>
+
 <div class="note"><strong>Falta:</strong> campo <code>change_id</code> en <code>deploy_record</code>.</div>
 </section>
 <section id="escenarios"><h2>7. Los tres escenarios, lado a lado</h2>
