@@ -105,12 +105,7 @@ def main():
     render_page(
         ROOT / 'docs/diseno-despliegue-openshift.md',
         ROOT / 'docs/diseno-despliegue-openshift.html',
-        '<a href="../index.html">Índice</a><a href="estrategia-deploy-k8s.html">Diagramas de la estrategia</a><a href="gitops/guia-completa-gitops-parte-1.html">GitOps</a><a href="inventario-plantilla.xlsx">Plantilla de inventario</a>',
-    )
-    render_page(
-        ROOT / 'docs/gitops/guia-completa-gitops-parte-1.md',
-        ROOT / 'docs/gitops/guia-completa-gitops-parte-1.html',
-        '<a href="../../index.html">Índice</a><a href="../diseno-despliegue-openshift.html">Diseño del despliegue</a><a href="guia-completa-gitops-parte-1.md">Fuente Markdown</a>',
+        '<a href="../index.html">Índice</a><a href="estrategia-deploy-k8s.html">Diagramas de la estrategia</a><a href="gitops/gitops-con-ansible.html">GitOps</a><a href="inventario-plantilla.xlsx">Plantilla de inventario</a>',
     )
     index_body = (
         '<h1>My Public Docs</h1>\n'
@@ -118,7 +113,7 @@ def main():
         '<ul>\n'
         '<li><a href="docs/diseno-despliegue-openshift.html">Diseño del flujo de despliegue en OpenShift</a></li>\n'
         '<li><a href="docs/estrategia-deploy-k8s.html">Implementación interactiva de la estrategia</a></li>\n'
-        '<li><a href="docs/gitops/guia-completa-gitops-parte-1.html">GitOps: fundamentos, parte 1</a> (<a href="docs/gitops/guia-completa-gitops-parte-1.md">Markdown</a>)</li>\n'
+        '<li><a href="docs/gitops/gitops-con-ansible.html">Cómo implementar GitOps basado en Ansible con AAP</a> (<a href="docs/gitops/gitops-con-ansible.md">Markdown</a>)</li>\n'
         '<li><a href="docs/inventario-plantilla.xlsx">Plantilla de inventario</a></li>\n'
         '</ul>'
     )
