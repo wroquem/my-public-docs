@@ -1,0 +1,8 @@
+---
+# Reglas del sabor eks para connect (identidad del rol, no valores del entorno).
+__k8s_ops_auths: [exec_iam]
+__k8s_ops_auth_requires:
+  exec_iam: [k8s_ops_ca_path, k8s_ops_cluster_ref, k8s_ops_region]
+# Huella: la versión del servidor lleva -eks-.
+__k8s_ops_guard_openshift: false
+__k8s_ops_guard_version: '-eks-'

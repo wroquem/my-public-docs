@@ -1,0 +1,19 @@
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: app-demo
+  namespace: demo
+  labels:
+    app.kubernetes.io/name: app-demo
+spec:
+  host: app-demo.apps.ocp-dev.example.com
+  to:
+    kind: Service
+    name: app-demo
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

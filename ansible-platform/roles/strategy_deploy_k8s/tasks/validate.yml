@@ -1,0 +1,30 @@
+---
+- name: Strategy_deploy_k8s | Exigir entradas válidas
+  ansible.builtin.assert:
+    that:
+      - k8s_manifest_kinds is defined and k8s_manifest_kinds is sequence and k8s_manifest_kinds is not string and k8s_manifest_kinds | length > 0
+      - target is string and target | length > 0
+      - ansible_play_hosts_all | length == 1
+      - ansible_connection is defined and ansible_connection == 'local'
+      - strategy_deploy_k8s_lock_host == inventory_hostname or strategy_deploy_k8s_lock_host == 'localhost'
+      - app_name is match('^[a-z0-9]+(-[a-z0-9]+)*$')
+      - namespace is match('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')
+      - artifact_url is match('^https?://')
+      - artifact_sha256 is match('^[0-9a-f]{64}$')
+      - strategy_deploy_k8s_work_dir is match('^/')
+      - strategy_deploy_k8s_lock_dir is match('^/')
+      - strategy_deploy_k8s_lock_host is match('^[A-Za-z0-9_.-]+$')
+      - strategy_deploy_k8s_health_url is not defined or (strategy_deploy_k8s_health_retries is defined and strategy_deploy_k8s_health_delay is defined)
+    fail_msg: Entradas de despliegue inválidas.
+    quiet: true
+- name: Strategy_deploy_k8s | Rechazar credenciales en variables de ejecución
+  ansible.builtin.assert:
+    that: vars[item] is not defined or not vars[item]
+    fail_msg: "No se admiten credenciales en la variable {{ item }}."
+    quiet: true
+  loop: >-
+    {{ query('ansible.builtin.varnames', '(?i)(password|passwd|token|secret|api_key|client_key|kubeconfig)')
+    | difference(['strategy_deploy_k8s_secrets_backend', 'strategy_deploy_k8s_secrets_fallback',
+    'strategy_deploy_k8s_secrets_backend_options', 'strategy_deploy_k8s_secrets_map', 'strategy_deploy_k8s_secrets']) }}
+  loop_control:
+    label: "{{ item }}"

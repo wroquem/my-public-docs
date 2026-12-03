@@ -1,0 +1,24 @@
+---
+# Común a eks, aks, gke y oke: kubeconfig en memoria con el exec del sabor y la CA del API server.
+- name: K8s_ops | Armar la sesión con kubeconfig en memoria
+  ansible.builtin.set_fact:
+    __k8s_ops_session:
+      kubeconfig:
+        apiVersion: v1
+        kind: Config
+        clusters:
+          - name: "{{ k8s_ops_cluster }}"
+            cluster:
+              server: "{{ k8s_ops_api_url }}"
+              certificate-authority: "{{ k8s_ops_ca_path }}"
+        users:
+          - name: "{{ k8s_ops_cluster }}"
+            user:
+              exec: "{{ __k8s_ops_exec }}"
+        contexts:
+          - name: "{{ k8s_ops_cluster }}"
+            context:
+              cluster: "{{ k8s_ops_cluster }}"
+              user: "{{ k8s_ops_cluster }}"
+        current-context: "{{ k8s_ops_cluster }}"
+  no_log: true

@@ -1,0 +1,64 @@
+---
+# --------------------------------------------------------------------------------------------------
+# preflight | artifact: Comprueba que el artefacto existe y que su .sha256 publicado coincide con el declarado.
+#
+# Cuándo usarla: Al inicio, para comprobar que el artefacto existe y que su .sha256 publicado coincide con el
+#   declarado.
+# Cómo funciona: Comprueba que el artefacto existe y que el SHA-256 publicado junto a él coincide con el
+#   declarado; así un checksum desactualizado se detecta antes de descargar nada.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: preflight_artifact_url, preflight_artifact_checksum
+#   Opcionales: preflight_http_timeout
+# Salida: Ninguna; falla si no existe o el checksum no coincide.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Comprobar el artefacto y su checksum
+#     ansible.builtin.include_role:
+#       name: preflight
+#       tasks_from: artifact
+#     vars:
+#       preflight_artifact_url: https://artefactos.example.com/pagos/pagos-api-1.4.2.jar
+#       preflight_artifact_checksum: '{{ pagos_artifact_checksum }}'
+# --------------------------------------------------------------------------------------------------
+- name: Preflight | Validar entradas
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Preflight | Comprobar el artefacto desde Linux
+  when: "'windows' not in group_names"
+  block:
+    - name: Preflight | Comprobar que el artefacto existe
+      ansible.builtin.uri:
+        url: "{{ preflight_artifact_url }}"
+        method: HEAD
+        timeout: "{{ __preflight_effective_http_timeout }}"
+      vars:
+        __preflight_effective_http_timeout: >-
+          {{ preflight_http_timeout if preflight_http_timeout is defined
+             else __preflight_specs.argument_specs.artifact.options.preflight_http_timeout.default }}
+      check_mode: false
+      changed_when: false
+
+    - name: Preflight | Leer el checksum publicado
+      ansible.builtin.uri:
+        url: "{{ preflight_artifact_url }}.sha256"
+        method: GET
+        return_content: true
+        timeout: "{{ __preflight_effective_http_timeout }}"
+      vars:
+        __preflight_effective_http_timeout: >-
+          {{ preflight_http_timeout if preflight_http_timeout is defined
+             else __preflight_specs.argument_specs.artifact.options.preflight_http_timeout.default }}
+      register: __preflight_published
+      check_mode: false
+      changed_when: false
+
+    - name: Preflight | Exigir que el checksum publicado coincida
+      ansible.builtin.assert:
+        that: (__preflight_published.content | trim | split | first) == preflight_artifact_checksum
+        fail_msg: "El checksum publicado en {{ preflight_artifact_url }}.sha256 no coincide con el declarado."
+        quiet: true
+
+- name: Preflight | Comprobar el artefacto desde Windows
+  ansible.builtin.include_tasks: artifact_windows.yml
+  when: "'windows' in group_names"

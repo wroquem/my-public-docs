@@ -1,0 +1,18 @@
+---
+# Adaptador GKE: gke-gcloud-auth-plugin con las Application Default Credentials del nodo de control o del EE.
+# La sesión es un kubeconfig en memoria con un exec: el binario pide un token corto en cada llamada
+# y no se guarda ningún token.
+- name: K8s_ops | Armar el exec de gke
+  ansible.builtin.set_fact:
+    __k8s_ops_exec:
+      apiVersion: client.authentication.k8s.io/v1beta1
+      command: gke-gcloud-auth-plugin
+      args: >-
+        {{ [] }}
+      env: "{{ [] }}"
+      interactiveMode: Never
+      provideClusterInfo: true
+  no_log: true
+
+- name: K8s_ops | Armar el kubeconfig en memoria
+  ansible.builtin.import_tasks: connect_exec.yml

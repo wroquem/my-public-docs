@@ -1,0 +1,92 @@
+---
+# --------------------------------------------------------------------------------------------------
+# k8s_ops | connect: Arma la sesión con el clúster según su sabor y comprueba que responde y es del sabor
+#   declarado.
+#
+# Cuándo usarla: Al inicio (en el preflight, fuera del block) de toda estrategia de Kubernetes, para armar la
+#   sesión con el clúster y comprobar que es del sabor declarado en la CMDB.
+# Cómo funciona: Carga vars/<sabor>.yml (métodos admitidos y huella del sabor), exige las opciones del método,
+#   arma la sesión con connect_<sabor>.yml, llama a k8s_cluster_info y falla si el clúster no responde o no es del
+#   sabor declarado. Deja la sesión en k8s_ops_session (no se imprime) y la versión y el sabor en k8s_ops_result.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: k8s_ops_cluster, k8s_ops_flavor, k8s_ops_api_url, k8s_ops_auth
+#   Opcionales: k8s_ops_ca_path, k8s_ops_token, k8s_ops_client_cert, k8s_ops_client_key, k8s_ops_username,
+#     k8s_ops_password, k8s_ops_cluster_ref, k8s_ops_region, k8s_ops_client_id, k8s_ops_tenant_id,
+#     k8s_ops_client_secret
+# Salida: k8s_ops_session (sesión para las demás operaciones; nunca se imprime) y k8s_ops_result (cluster,
+#   flavor, version).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Conectar con el clúster de producción
+#     ansible.builtin.include_role:
+#       name: k8s_ops
+#       tasks_from: connect
+#     vars:
+#       k8s_ops_cluster: ocp-prod-lima
+#       k8s_ops_flavor: openshift
+#       k8s_ops_api_url: https://api.ocp-prod.example.com:6443
+#       k8s_ops_auth: token
+#       k8s_ops_ca_path: /etc/pki/ansible/ocp-prod-ca.crt
+#       k8s_ops_token: '{{ app_secrets.ocp_deployer_token }}'
+# --------------------------------------------------------------------------------------------------
+- name: K8s_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: K8s_ops | Cargar las reglas del sabor
+  ansible.builtin.include_vars:
+    file: "{{ k8s_ops_flavor }}.yml"
+
+- name: K8s_ops | Exigir un método de autenticación del sabor
+  ansible.builtin.assert:
+    that: k8s_ops_auth in __k8s_ops_auths
+    fail_msg: "{{ k8s_ops_flavor }} admite auth {{ __k8s_ops_auths | join(', ') }}; se pidió {{ k8s_ops_auth }}."
+    quiet: true
+
+- name: K8s_ops | Exigir las opciones del método de autenticación
+  ansible.builtin.assert:
+    that: __k8s_ops_missing | length == 0
+    fail_msg: "Con {{ k8s_ops_flavor }} y auth {{ k8s_ops_auth }} faltan: {{ __k8s_ops_missing | sort | join(', ') }}."
+  vars:
+    __k8s_ops_missing: "{{ __k8s_ops_auth_requires[k8s_ops_auth] | difference(query('ansible.builtin.varnames', '^k8s_ops_')) }}"
+    quiet: true
+
+- name: K8s_ops | Armar la sesión con el adaptador del sabor
+  ansible.builtin.include_tasks: "connect_{{ k8s_ops_flavor }}.yml"
+
+- name: K8s_ops | Consultar el clúster con la sesión
+  kubernetes.core.k8s_cluster_info:
+    host: "{{ __k8s_ops_session.host | default(omit) }}"
+    api_key: "{{ __k8s_ops_session.api_key | default(omit) }}"
+    ca_cert: "{{ __k8s_ops_session.ca_cert | default(omit) }}"
+    client_cert: "{{ __k8s_ops_session.client_cert | default(omit) }}"
+    client_key: "{{ __k8s_ops_session.client_key | default(omit) }}"
+    kubeconfig: "{{ __k8s_ops_session.kubeconfig | default(omit) }}"
+    validate_certs: true
+  register: __k8s_ops_cluster_info
+  no_log: true
+  check_mode: false
+
+- name: K8s_ops | Calcular la huella del clúster
+  ansible.builtin.set_fact:
+    __k8s_ops_git_version: "{{ __k8s_ops_cluster_info.version.server.get('gitVersion', '') }}"
+    __k8s_ops_is_openshift: "{{ 'config.openshift.io' in __k8s_ops_cluster_info.apis }}"
+
+- name: K8s_ops | Exigir que el clúster sea del sabor declarado
+  ansible.builtin.assert:
+    that:
+      - __k8s_ops_is_openshift | bool == __k8s_ops_guard_openshift
+      - __k8s_ops_git_version is search(__k8s_ops_guard_version)
+    fail_msg: >-
+      {{ k8s_ops_cluster }} ({{ k8s_ops_api_url }}) no parece {{ k8s_ops_flavor }}: versión
+      {{ __k8s_ops_git_version }}, OpenShift {{ __k8s_ops_is_openshift }}. Revise la hoja clusters de la CMDB.
+    quiet: true
+
+- name: K8s_ops | Publicar la sesión y el resultado
+  ansible.builtin.set_fact:
+    k8s_ops_session: "{{ __k8s_ops_session }}"
+    k8s_ops_result:
+      cluster: "{{ k8s_ops_cluster }}"
+      flavor: "{{ k8s_ops_flavor }}"
+      version: "{{ __k8s_ops_git_version }}"
+  no_log: true

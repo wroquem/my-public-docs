@@ -1,0 +1,242 @@
+---
+argument_specs:
+  disk:
+    short_description: Exige un mínimo de espacio libre en el sistema de archivos de una ruta.
+    author:
+      - Equipo de plataforma
+    options:
+      preflight_disk_path:
+        type: path
+        required: true
+        description: 'Ruta cuyo sistema de archivos (o unidad, en Windows) se mide. Patrón: ^(/|[A-Za-z]:) (ruta absoluta de Linux o de Windows).'
+      preflight_disk_min_mb:
+        type: int
+        required: true
+        description: Megabytes libres mínimos.
+  ports:
+    short_description: Exige que los puertos estén libres o los ocupe el servicio esperado.
+    author:
+      - Equipo de plataforma
+    options:
+      preflight_ports:
+        type: list
+        required: true
+        description: Puertos TCP que se comprueban.
+        elements: int
+      preflight_service:
+        type: str
+        required: true
+        description: Servicio systemd (o servicio Windows) al que se permite ocupar esos puertos.
+      preflight_host:
+        type: str
+        required: true
+        description: Interfaz o host donde se comprueba cada puerto (desde el propio nodo, normalmente la interfaz local).
+      preflight_port_timeout:
+        type: int
+        required: false
+        default: 1
+        description: >-
+          Segundos de espera para decidir si un puerto está ocupado.
+          Si se omite, rige 1.
+  runtime:
+    short_description: Ejecuta el comando de versión del runtime y comprueba su salida.
+    author:
+      - Equipo de plataforma
+    options:
+      preflight_runtime_argv:
+        type: list
+        required: true
+        description: Comando de versión como lista de argumentos.
+        elements: str
+      preflight_runtime_match:
+        type: str
+        required: true
+        description: Texto que debe aparecer en la salida del comando.
+  repository:
+    short_description: Comprueba que el repositorio de artefactos responde.
+    author:
+      - Equipo de plataforma
+    options:
+      preflight_repository_url:
+        type: str
+        required: true
+        description: 'URL del repositorio. Patrón: ^https?://.'
+      preflight_http_timeout:
+        type: int
+        required: false
+        default: 10
+        description: >-
+          Segundos de espera de la petición HTTP al repositorio.
+          Si se omite, rige 10.
+  artifact:
+    short_description: Comprueba que el artefacto existe y que su .sha256 publicado coincide con el declarado.
+    author:
+      - Equipo de plataforma
+    options:
+      preflight_artifact_url:
+        type: str
+        required: true
+        description: 'URL del artefacto; su checksum está en <url>.sha256. Patrón: ^https?://.'
+      preflight_artifact_checksum:
+        type: str
+        required: true
+        description: 'SHA-256 declarado del artefacto. Patrón: ^[0-9a-f]{64}$.'
+      preflight_http_timeout:
+        type: int
+        required: false
+        default: 10
+        description: >-
+          Segundos de espera de la petición HTTP al artefacto y a su .sha256.
+          Si se omite, rige 10.
+  window:
+    short_description: Exige que la hora del nodo caiga en la ventana de cambios y fuera de los congelamientos.
+    author:
+      - Equipo de plataforma
+    options:
+      preflight_window_timezone:
+        type: str
+        required: true
+        description: 'Zona horaria de la ventana (IANA, America/Lima). Patrón: ^[A-Za-z_]+(/[A-Za-z0-9_+-]+)*$.'
+      preflight_window_start:
+        type: str
+        required: true
+        description: 'Inicio de la ventana, HH:MM. Patrón: ^([01][0-9]|2[0-3]):[0-5][0-9]$.'
+      preflight_window_end:
+        type: str
+        required: true
+        description: >-
+          Fin de la ventana, HH:MM (exclusivo). Patrón: ^([01][0-9]|2[0-3]):[0-5][0-9]$. Si es menor
+          que el inicio, la ventana cruza la medianoche (22:00 a 02:00).
+      preflight_window_days:
+        type: list
+        elements: str
+        required: false
+        description: Días permitidos (del día en curso en la zona). Si se omite, todos.
+        choices:
+          - mon
+          - tue
+          - wed
+          - thu
+          - fri
+          - sat
+          - sun
+      preflight_window_freeze:
+        type: list
+        elements: dict
+        required: false
+        description: >-
+          Congelamientos: lista de {start, end, motivo} con fechas YYYY-MM-DD inclusivas en la zona.
+          Si la fecha de hoy cae en uno, falla con su motivo.
+  signature:
+    short_description: Verifica la firma de un artefacto (GPG) o de una imagen de contenedor (cosign).
+    author:
+      - Equipo de plataforma
+    options:
+      preflight_signature_method:
+        type: str
+        required: true
+        description: Método de firma; elige el adaptador signature_<método>.yml.
+        choices:
+          - gpg
+          - cosign
+      preflight_signature_artifact:
+        type: str
+        required: true
+        description: >-
+          gpg: ruta absoluta del artefacto en el nodo o su URL http(s) (se descarga a un temporal).
+          cosign: la imagen por digest (registro/repositorio@sha256:...).
+      preflight_signature_signature:
+        type: str
+        required: false
+        description: 'Firma GPG separada (ruta o URL). Si se omite se usa <artefacto>.asc.'
+      preflight_signature_keyring:
+        type: path
+        required: false
+        description: 'Llavero GPG binario con las llaves de confianza (gpg). Patrón: ^/ (ruta absoluta). Obligatorio con gpg.'
+      preflight_signature_fingerprint:
+        type: str
+        required: false
+        description: 'Huella de 40 hexadecimales de la llave firmante (gpg, obligatoria ahí). Patrón: ^[0-9A-F]{40}$.'
+      preflight_signature_key:
+        type: path
+        required: false
+        description: 'Llave pública de cosign. Patrón: ^/ (ruta absoluta). Con cosign, use key o identity con issuer (keyless).'
+      preflight_signature_identity:
+        type: str
+        required: false
+        description: Identidad del certificado keyless de cosign (correo o URI del workflow que firmó).
+      preflight_signature_issuer:
+        type: str
+        required: false
+        description: 'Emisor OIDC del certificado keyless de cosign. Patrón: ^https://.'
+  image:
+    short_description: Comprueba que la imagen existe en el registro y que su digest es el esperado.
+    author:
+      - Equipo de plataforma
+    options:
+      preflight_image_ref:
+        type: str
+        required: true
+        description: >-
+          Imagen: registro/repositorio:tag o registro/repositorio@sha256:... Patrón:
+          ^[a-z0-9.-]+(:[0-9]+)?/[a-z0-9._/-]+(:[A-Za-z0-9._-]+)?(@sha256:[0-9a-f]{64})?$.
+      preflight_image_digest:
+        type: str
+        required: false
+        description: >-
+          Digest esperado (sha256:...). Patrón: ^sha256:[0-9a-f]{64}$. Obligatorio si la referencia es
+          un tag; si la referencia trae digest, se compara con ese.
+      preflight_image_registry_type:
+        type: str
+        required: true
+        description: Tipo de registro; elige el adaptador de credenciales image_credentials_<tipo>.yml.
+        choices:
+          - generic
+          - ecr
+          - acr
+          - gar
+          - ocir
+          - openshift
+      preflight_image_username:
+        type: str
+        required: false
+        description: Usuario del registro (generic, ocir con tenancy/usuario, openshift). Si se omite en generic, acceso anónimo.
+      preflight_image_password:
+        type: str
+        required: false
+        no_log: true
+        description: Clave o token del registro (generic, ocir con auth token, openshift con el token de la sesión).
+      preflight_image_region:
+        type: str
+        required: false
+        description: 'Región de ECR. Patrón: ^[a-z0-9-]+$. Obligatoria con ecr.'
+      preflight_image_ca_path:
+        type: path
+        required: false
+        description: 'CA del registro. Patrón: ^/ (ruta absoluta). Si se omite rige el almacén del sistema.'
+      preflight_http_timeout:
+        type: int
+        required: false
+        default: 10
+        description: >-
+          Segundos de espera de cada petición HTTP al registro.
+          Si se omite, rige 10.
+  platform:
+    short_description: Exige que el nodo sea de la plataforma de la estrategia (grupo del inventario y sistema real) y de una versión de la matriz.
+    author:
+      - Equipo de plataforma
+    options:
+      preflight_platform:
+        type: str
+        required: true
+        description: Plataforma que espera la estrategia.
+        choices:
+          - linux
+          - windows
+      preflight_platform_versions:
+        type: list
+        required: false
+        description: >-
+          Versiones admitidas. En Windows, el año que aparece en el nombre del sistema (2022, 2025); en Linux, la
+          versión mayor (9, 10). Si se omite, no se comprueba la versión.
+        elements: str

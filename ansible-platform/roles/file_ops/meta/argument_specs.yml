@@ -1,0 +1,358 @@
+---
+argument_specs:
+  copy:
+    short_description: Copia un archivo del controlador al nodo, o escribe un texto, comparando checksum, propietario y modo.
+    author:
+      - Equipo de plataforma
+    options:
+      file_ops_src:
+        type: path
+        required: false
+        description: 'Archivo en el controlador. Obligatorio si no se indica content. Patrón: ^/ (ruta absoluta).'
+      file_ops_content:
+        type: str
+        required: false
+        description: Texto que se escribe en el destino. Alternativa a src.
+      file_ops_dest:
+        type: path
+        required: true
+        description: 'Ruta de destino en el nodo. Patrón: ^/ (ruta absoluta).'
+      file_ops_owner:
+        type: str
+        required: false
+        description: Propietario del destino. Si se omite se conserva el actual.
+      file_ops_group:
+        type: str
+        required: false
+        description: Grupo del destino. Si se omite se conserva el actual.
+      file_ops_mode:
+        type: str
+        required: false
+        description: Modo en octal entre comillas, por ejemplo '0640'. Si se omite se conserva el actual.
+      file_ops_backup:
+        type: bool
+        required: false
+        description: Si es true guarda una copia fechada del destino antes de reemplazarlo. Si se omite no se envía al módulo y rige su valor
+          por defecto.
+      file_ops_secret:
+        type: bool
+        required: false
+        description: Si es true oculta el contenido y el diff en la salida (para secretos). Si se omite no se oculta.
+      file_ops_validate:
+        type: str
+        required: false
+        description: 'Orden que valida el archivo antes de reemplazar el destino; %s es la ruta del temporal y debe aparecer. Ejemplos: ''nginx
+          -t -c %s'' (nginx.conf completo), ''visudo -cf %s'' (sudoers). Si la orden falla, el destino no se toca y la tarea falla. Si se omite
+          no se valida.'
+  copy_remote:
+    short_description: Copia un archivo dentro del propio nodo; falla si el origen no existe.
+    author:
+      - Equipo de plataforma
+    options:
+      file_ops_src:
+        type: path
+        required: true
+        description: 'Archivo de origen en el nodo. Patrón: ^/ (ruta absoluta).'
+      file_ops_dest:
+        type: path
+        required: true
+        description: 'Ruta de destino en el nodo. Patrón: ^/ (ruta absoluta).'
+      file_ops_owner:
+        type: str
+        required: false
+        description: Propietario del destino. Si se omite se conserva el actual.
+      file_ops_group:
+        type: str
+        required: false
+        description: Grupo del destino. Si se omite se conserva el actual.
+      file_ops_mode:
+        type: str
+        required: false
+        description: Modo en octal entre comillas, por ejemplo '0640'. Si se omite se conserva el actual.
+      file_ops_validate:
+        type: str
+        required: false
+        description: 'Orden que valida el archivo antes de reemplazar el destino; %s es la ruta del temporal y debe aparecer. Ejemplos: ''nginx
+          -t -c %s'' (nginx.conf completo), ''visudo -cf %s'' (sudoers). Si la orden falla, el destino no se toca y la tarea falla. Si se omite
+          no se valida.'
+  mkdir:
+    short_description: Crea directorios (con sus padres) con propietario y modo.
+    author:
+      - Equipo de plataforma
+    options:
+      file_ops_paths:
+        type: list
+        required: true
+        description: 'Directorios que se crean. Cada uno Patrón: ^/ (ruta absoluta).'
+        elements: path
+      file_ops_owner:
+        type: str
+        required: false
+        description: Propietario del destino. Si se omite se conserva el actual.
+      file_ops_group:
+        type: str
+        required: false
+        description: Grupo del destino. Si se omite se conserva el actual.
+      file_ops_mode:
+        type: str
+        required: false
+        description: Modo en octal entre comillas, por ejemplo '0640'. Si se omite se conserva el actual.
+  delete:
+    short_description: Borra archivos o directorios; no falla si ya no existen.
+    author:
+      - Equipo de plataforma
+    options:
+      file_ops_paths:
+        type: list
+        required: true
+        description: 'Rutas que se borran; nunca la raíz. Cada una Patrón: ^/ (ruta absoluta).'
+        elements: path
+  move:
+    short_description: Mueve un archivo o directorio dentro del nodo; es idempotente si el destino ya existe y el origen no.
+    author:
+      - Equipo de plataforma
+    options:
+      file_ops_src:
+        type: path
+        required: true
+        description: 'Origen en el nodo. Patrón: ^/ (ruta absoluta).'
+      file_ops_dest:
+        type: path
+        required: true
+        description: 'Destino en el nodo. Patrón: ^/ (ruta absoluta).'
+  symlink:
+    short_description: Crea o reemplaza un enlace simbólico de forma atómica.
+    author:
+      - Equipo de plataforma
+    options:
+      file_ops_src:
+        type: path
+        required: true
+        description: 'Objetivo al que apunta el enlace. Patrón: ^/ (ruta absoluta).'
+      file_ops_dest:
+        type: path
+        required: true
+        description: 'Ruta del enlace. Patrón: ^/ (ruta absoluta).'
+      file_ops_force:
+        type: bool
+        required: false
+        description: Si es true reemplaza un enlace o archivo existente. Si se omite no se envía al módulo y rige su valor por defecto.
+      file_ops_notify:
+        type: list
+        required: false
+        description: Nombres de handlers (listen) que se notifican si el enlace cambia.
+        elements: str
+  permissions:
+    short_description: Cambia propietario, grupo y modo de una ruta existente.
+    author:
+      - Equipo de plataforma
+    options:
+      file_ops_path:
+        type: path
+        required: true
+        description: 'Ruta a la que se cambian los permisos. Patrón: ^/ (ruta absoluta).'
+      file_ops_owner:
+        type: str
+        required: false
+        description: Propietario del destino. Si se omite se conserva el actual.
+      file_ops_group:
+        type: str
+        required: false
+        description: Grupo del destino. Si se omite se conserva el actual.
+      file_ops_mode:
+        type: str
+        required: false
+        description: Modo en octal entre comillas, por ejemplo '0640'. Si se omite se conserva el actual.
+      file_ops_recurse:
+        type: bool
+        required: false
+        description: Si es true aplica los cambios de forma recursiva. Si se omite no se envía al módulo y rige su valor por defecto.
+  download:
+    short_description: Descarga un archivo por HTTP y exige su SHA-256.
+    author:
+      - Equipo de plataforma
+    options:
+      file_ops_url:
+        type: str
+        required: true
+        description: 'URL del archivo. Patrón: ^https?://.'
+      file_ops_dest:
+        type: path
+        required: true
+        description: 'Ruta de destino en el nodo. Patrón: ^/ (ruta absoluta).'
+      file_ops_checksum:
+        type: str
+        required: true
+        description: 'SHA-256 esperado en hexadecimal; con él la descarga es idempotente. Patrón: ^[0-9a-f]{64}$.'
+      file_ops_owner:
+        type: str
+        required: false
+        description: Propietario del destino. Si se omite se conserva el actual.
+      file_ops_group:
+        type: str
+        required: false
+        description: Grupo del destino. Si se omite se conserva el actual.
+      file_ops_mode:
+        type: str
+        required: false
+        description: Modo en octal entre comillas, por ejemplo '0640'. Si se omite se conserva el actual.
+      file_ops_timeout:
+        type: int
+        required: false
+        description: Segundos de espera de la conexión. Si se omite no se envía al módulo y rige su valor por defecto.
+  lineinfile:
+    short_description: Asegura una línea en un archivo (o la elimina).
+    author:
+      - Equipo de plataforma
+    options:
+      file_ops_path:
+        type: path
+        required: true
+        description: 'Archivo que se edita. Patrón: ^/ (ruta absoluta).'
+      file_ops_line:
+        type: str
+        required: false
+        description: Línea final. Obligatoria si state es present.
+      file_ops_regexp:
+        type: str
+        required: false
+        description: Expresión regular que localiza la línea a reemplazar.
+      file_ops_state:
+        type: str
+        required: false
+        description: Si la línea debe existir o no. Si se omite no se envía al módulo y rige su valor por defecto.
+        choices:
+          - present
+          - absent
+      file_ops_create:
+        type: bool
+        required: false
+        description: Si es true crea el archivo cuando no existe. Si se omite no se envía al módulo y rige su valor por defecto.
+      file_ops_insertafter:
+        type: str
+        required: false
+        description: Expresión regular tras la que se inserta la línea si no hay coincidencia (o EOF).
+      file_ops_owner:
+        type: str
+        required: false
+        description: Propietario del destino. Si se omite se conserva el actual.
+      file_ops_group:
+        type: str
+        required: false
+        description: Grupo del destino. Si se omite se conserva el actual.
+      file_ops_mode:
+        type: str
+        required: false
+        description: Modo en octal entre comillas, por ejemplo '0640'. Si se omite se conserva el actual.
+      file_ops_backup:
+        type: bool
+        required: false
+        description: Si es true guarda una copia fechada antes de editar. Si se omite no se envía al módulo y rige su valor por defecto.
+  blockinfile:
+    short_description: Asegura un bloque de texto delimitado por marcas en un archivo (o lo elimina).
+    author:
+      - Equipo de plataforma
+    options:
+      file_ops_path:
+        type: path
+        required: true
+        description: 'Archivo que se edita. Patrón: ^/ (ruta absoluta).'
+      file_ops_block:
+        type: str
+        required: true
+        description: Texto del bloque.
+      file_ops_marker:
+        type: str
+        required: false
+        description: Plantilla de las marcas; debe incluir {mark}. Si se omite no se envía al módulo y rige su valor por defecto.
+      file_ops_state:
+        type: str
+        required: false
+        description: Si el bloque debe existir o no. Si se omite no se envía al módulo y rige su valor por defecto.
+        choices:
+          - present
+          - absent
+      file_ops_create:
+        type: bool
+        required: false
+        description: Si es true crea el archivo cuando no existe. Si se omite no se envía al módulo y rige su valor por defecto.
+      file_ops_owner:
+        type: str
+        required: false
+        description: Propietario del destino. Si se omite se conserva el actual.
+      file_ops_group:
+        type: str
+        required: false
+        description: Grupo del destino. Si se omite se conserva el actual.
+      file_ops_mode:
+        type: str
+        required: false
+        description: Modo en octal entre comillas, por ejemplo '0640'. Si se omite se conserva el actual.
+  replace:
+    short_description: Reemplaza con una expresión regular todas las coincidencias de un archivo.
+    author:
+      - Equipo de plataforma
+    options:
+      file_ops_path:
+        type: path
+        required: true
+        description: 'Archivo que se edita. Patrón: ^/ (ruta absoluta).'
+      file_ops_regexp:
+        type: str
+        required: true
+        description: Expresión regular que se busca.
+      file_ops_replace:
+        type: str
+        required: true
+        description: Texto de reemplazo.
+      file_ops_backup:
+        type: bool
+        required: false
+        description: Si es true guarda una copia fechada antes de editar. Si se omite no se envía al módulo y rige su valor por defecto.
+  stat:
+    short_description: Consulta rutas del nodo (existencia, tipo, enlace, checksum) sin cambiar nada.
+    author: &id001
+      - Equipo de plataforma
+    options:
+      file_ops_paths:
+        type: list
+        required: true
+        description: 'Rutas que se consultan; el resultado sigue el mismo orden. Cada una Patrón: ^/ (ruta absoluta).'
+        elements: path
+      file_ops_checksum_algorithm:
+        type: str
+        required: false
+        description: Algoritmo del checksum que se calcula. Si se omite no se envía al módulo y rige su valor por defecto.
+        choices:
+          - md5
+          - sha1
+          - sha224
+          - sha256
+          - sha384
+          - sha512
+  find:
+    short_description: Busca archivos por patrón en directorios del nodo sin cambiar nada.
+    author: *id001
+    options:
+      file_ops_paths:
+        type: list
+        required: true
+        description: 'Directorios donde se busca. Cada uno Patrón: ^/ (ruta absoluta).'
+        elements: path
+      file_ops_patterns:
+        type: list
+        required: true
+        description: Patrones de nombre (glob), por ejemplo '*.sql'.
+        elements: str
+      file_ops_recurse:
+        type: bool
+        required: false
+        description: Busca también en subdirectorios; por defecto false.
+  read:
+    short_description: Lee un archivo del nodo (contenido en base64) sin cambiar nada; falla si no existe.
+    author: *id001
+    options:
+      file_ops_path:
+        type: path
+        required: true
+        description: 'Archivo que se lee. Patrón: ^/ (ruta absoluta).'

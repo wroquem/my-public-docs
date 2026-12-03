@@ -1,0 +1,97 @@
+---
+# Valida los patrones y fija la identidad del despliegue y las rutas de su registro.
+- name: Deploy_record | Exigir patrones válidos
+  ansible.builtin.assert:
+    that:
+      - deploy_record_app is match('^[a-z0-9]+(-[a-z0-9]+)*$')
+      - deploy_record_version is match('^\d+\.\d+\.\d+$')
+      - deploy_record_artifact_checksum is match('^[0-9a-f]{64}$')
+      - deploy_record_facts_dir is match('^(/|[A-Za-z]:)')
+      - deploy_record_log_dir is match('^(/|[A-Za-z]:)')
+    fail_msg: >-
+      deploy_record_app debe ser kebab-case, deploy_record_version semver, deploy_record_artifact_checksum sha256
+      y los directorios absolutos (de Linux o de Windows).
+    quiet: true
+
+- name: Deploy_record | Exigir un colector https y una CA absoluta
+  ansible.builtin.assert:
+    that:
+      - deploy_record_ship_url is not defined or deploy_record_ship_url is match('^(https://|http://127\.0\.0\.1(?::[0-9]+)?/)')
+      - deploy_record_ship_ca_path is not defined or deploy_record_ship_ca_path is match('^/')
+    fail_msg: "deploy_record_ship_url debe usar HTTPS o HTTP local y deploy_record_ship_ca_path ser absoluto."
+    quiet: true
+
+- name: Deploy_record | Validar los límites del registro
+  ansible.builtin.assert:
+    that:
+      - deploy_record_log_max_bytes is not defined or deploy_record_log_max_bytes | int > 0
+      - deploy_record_log_keep is not defined or deploy_record_log_keep | int > 0
+    fail_msg: Los límites del registro deben ser enteros positivos.
+    quiet: true
+
+- name: Deploy_record | Validar el directorio de logrotate
+  ansible.builtin.assert:
+    that:
+      - >-
+        not (deploy_record_logrotate is defined and deploy_record_logrotate | bool) or
+        (deploy_record_logrotate_dir is defined and deploy_record_logrotate_dir is match('^/'))
+    fail_msg: deploy_record_logrotate_dir debe ser absoluto cuando se activa logrotate.
+    quiet: true
+  when: "'windows' not in group_names"
+
+- name: Deploy_record | Fijar la identidad y las rutas del registro
+  ansible.builtin.set_fact:
+    # En Windows el fact es deploy_<app>.json: el setup de Windows lee *.json (y *.ps1) de su fact_path.
+    __deploy_record_fact_file: >-
+      {{ (deploy_record_facts_dir ~ '\\deploy_' ~ deploy_record_app ~ '.json') if 'windows' in group_names
+         else (deploy_record_facts_dir ~ '/deploy_' ~ deploy_record_app ~ '.fact') }}
+    __deploy_record_log_file: >-
+      {{ deploy_record_log_dir ~ ('\\' if 'windows' in group_names else '/') ~ deploy_record_app ~ '.log' }}
+    # run_id lo fija tools/run-playbook.sh; sin él se usa ANSIBLE_RUN_ID y, si tampoco existe, la marca manual.
+    __deploy_record_max_bytes: "{{ deploy_record_log_max_bytes if deploy_record_log_max_bytes is defined else 10485760 }}"
+    __deploy_record_keep: "{{ deploy_record_log_keep if deploy_record_log_keep is defined else 5 }}"
+    __deploy_record_logrotate: "{{ deploy_record_logrotate if deploy_record_logrotate is defined else false }}"
+    deploy_record_run_id: "{{ run_id if run_id is defined else (lookup('ansible.builtin.env', 'ANSIBLE_RUN_ID') or 'manual') }}"
+
+- name: Deploy_record | Leer el fact local anterior
+  ansible.builtin.stat:
+    path: "{{ __deploy_record_fact_file }}"
+  register: __deploy_record_stat
+  check_mode: false
+  when: "'windows' not in group_names"
+
+# Va después de la tarea Linux: si fuera antes, el stat saltado de Linux pisaría su registro.
+- name: Deploy_record | Leer el fact local anterior en Windows
+  ansible.builtin.include_tasks: validate_windows.yml
+  when: "'windows' in group_names"
+
+- name: Deploy_record | Leer el contenido del fact anterior
+  ansible.builtin.slurp:
+    src: "{{ __deploy_record_fact_file }}"
+  register: __deploy_record_slurp
+  check_mode: false
+  when: __deploy_record_stat.stat.exists
+
+# Un fact ilegible (escritura cortada, edición a mano) no debe romper el cierre en el always: se trata como
+# si no hubiera registro anterior y se avisa. Solo se lee como JSON si tiene forma de objeto JSON.
+- name: Deploy_record | Comprobar que el fact anterior se puede leer
+  ansible.builtin.set_fact:
+    __deploy_record_parsable: >-
+      {{ __deploy_record_stat.stat.exists
+         and ((__deploy_record_slurp.content | b64decode) is match('(?s)^\s*\{.*\}\s*$')) }}
+
+- name: Deploy_record | Publicar la versión anterior
+  ansible.builtin.set_fact:
+    deploy_record_fact_exists: "{{ __deploy_record_stat.stat.exists }}"
+    deploy_record_fact_corrupt: "{{ __deploy_record_stat.stat.exists and not (__deploy_record_parsable | bool) }}"
+    deploy_record_previous_version: >-
+      {{ (__deploy_record_slurp.content | b64decode | from_json).get('version', '') if __deploy_record_parsable | bool else '' }}
+    deploy_record_previous_state: >-
+      {{ (__deploy_record_slurp.content | b64decode | from_json).get('estado_nodo', 'consistente') if __deploy_record_parsable | bool else 'incierto' }}
+    deploy_record_previous_checksum: >-
+      {{ (__deploy_record_slurp.content | b64decode | from_json).get('artifact_checksum', '') if __deploy_record_parsable | bool else '' }}
+
+- name: Deploy_record | Avisar que el fact anterior no se pudo leer
+  ansible.builtin.debug:
+    msg: "AVISO: {{ __deploy_record_fact_file }} no es un JSON válido; se trata como si no hubiera registro anterior y se reescribe."
+  when: deploy_record_fact_corrupt | bool

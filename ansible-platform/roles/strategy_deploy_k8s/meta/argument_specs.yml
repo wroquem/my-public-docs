@@ -1,0 +1,151 @@
+---
+argument_specs:
+  main:
+    short_description: Despliega manifiestos Kubernetes.
+    options:
+      target:
+        type: str
+        description: Único nodo local de ejecución con acceso al API.
+        required: true
+      app_name:
+        type: str
+        description: Nombre de la aplicación.
+        required: true
+      namespace:
+        type: str
+        description: Namespace predeterminado para manifiestos sin namespace.
+        required: true
+      artifact_url:
+        type: str
+        description: URL HTTP o HTTPS del paquete.
+        required: true
+      artifact_sha256:
+        type: str
+        description: SHA-256 del paquete.
+        required: true
+      k8s_manifest_kinds:
+        type: list
+        description: Tipos declarados que deben estar presentes en el paquete.
+        required: true
+        elements: str
+      k8s_restart_after_config:
+        type: bool
+        description: Reinicia las cargas afectadas tras cambios exclusivos de configuración.
+        required: false
+      strategy_deploy_k8s_cluster:
+        type: str
+        description: Identificador del clúster de destino.
+        required: true
+      strategy_deploy_k8s_flavor:
+        type: str
+        description: Sabor del clúster para el adaptador de conexión.
+        required: true
+      strategy_deploy_k8s_api_url:
+        type: str
+        description: URL HTTPS del API del clúster.
+        required: true
+      strategy_deploy_k8s_auth:
+        type: str
+        description: Método de autenticación del clúster.
+        required: true
+      strategy_deploy_k8s_work_dir:
+        type: path
+        description: 'Directorio temporal del despliegue. Patrón: ^/.'
+        required: true
+      strategy_deploy_k8s_min_disk_mb:
+        type: int
+        description: Espacio libre mínimo en el directorio de trabajo, en MiB.
+        required: true
+      strategy_deploy_k8s_secrets_backend:
+        type: str
+        description: Gestor principal de secretos.
+        required: true
+      strategy_deploy_k8s_secrets_fallback:
+        type: list
+        description: Gestores de respaldo en orden de consulta.
+        required: true
+        elements: str
+      strategy_deploy_k8s_secrets_backend_options:
+        type: dict
+        description: Opciones de conexión de los gestores de secretos.
+        required: true
+      strategy_deploy_k8s_secrets_map:
+        type: dict
+        description: Asignación de nombres de secretos en el gestor.
+        required: true
+      strategy_deploy_k8s_secrets:
+        type: list
+        description: Nombres de secretos que se deben resolver.
+        required: true
+        elements: str
+      strategy_deploy_k8s_lock_dir:
+        type: path
+        description: 'Directorio del lock. Patrón: ^/.'
+        required: true
+      strategy_deploy_k8s_lock_host:
+        type: str
+        description: 'Nodo del lock. Patrón: ^[A-Za-z0-9_.-]+$.'
+        required: true
+      strategy_deploy_k8s_lock_stale_seconds:
+        type: int
+        description: Tiempo en segundos para considerar huérfano un lock.
+        required: true
+      strategy_deploy_k8s_environment:
+        type: str
+        description: Nombre del entorno para el registro.
+        required: true
+      strategy_deploy_k8s_facts_dir:
+        type: path
+        description: Directorio del fact local de despliegue.
+        required: true
+      strategy_deploy_k8s_record_dir:
+        type: path
+        description: Directorio del log de despliegues.
+        required: true
+      strategy_deploy_k8s_wait_timeout:
+        type: int
+        description: Tiempo máximo en segundos de cada rollout.
+        required: true
+      strategy_deploy_k8s_restart_targets:
+        type: list
+        description: Cargas adicionales a reiniciar tras cambios de configuración.
+        required: false
+        elements: dict
+        options:
+          kind:
+            type: str
+            required: true
+            choices: [Deployment, StatefulSet]
+            description: Tipo de carga.
+          name:
+            type: str
+            required: true
+            description: Nombre de la carga.
+          namespace:
+            type: str
+            required: true
+            description: Namespace de la carga.
+      strategy_deploy_k8s_ca_path:
+        type: path
+        description: Ruta de la CA para verificar el API.
+        required: false
+      strategy_deploy_k8s_client_cert:
+        type: path
+        description: Ruta del certificado de cliente.
+        required: false
+      strategy_deploy_k8s_username:
+        type: str
+        description: Usuario para autenticación compatible.
+        required: false
+      strategy_deploy_k8s_health_url:
+        type: str
+        required: false
+        description: URL opcional de salud posterior al despliegue.
+      strategy_deploy_k8s_health_retries:
+        type: int
+        required: false
+        description: Número de reintentos de salud cuando se usa la URL.
+      strategy_deploy_k8s_health_delay:
+        type: int
+        required: false
+        description: Segundos entre comprobaciones de salud.

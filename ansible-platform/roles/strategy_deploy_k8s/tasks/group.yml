@@ -1,0 +1,7 @@
+---
+- name: Strategy_deploy_k8s | Procesar objetos del grupo
+  ansible.builtin.include_tasks: prepare_object.yml
+  loop: "{{ __namespace.value[__group] }}"
+  loop_control:
+    loop_var: __object
+    label: "{{ __object.kind }}/{{ __object.name }}"

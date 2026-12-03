@@ -1,0 +1,31 @@
+---
+# --------------------------------------------------------------------------------------------------
+# flow_ops | wait_port: Espera a que un puerto TCP quede abierto o cerrado.
+#
+# Cuándo usarla: Después de arrancar o detener un servicio, para esperar a que su puerto se abra o se cierre.
+# Cómo funciona: Espera a un puerto TCP; wait_for solo lee estado, por eso nunca cuenta como cambio.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: flow_ops_host, flow_ops_port, flow_ops_timeout
+#   Opcionales: flow_ops_state
+# Salida: flow_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Esperar a que la aplicación escuche
+#     ansible.builtin.include_role:
+#       name: flow_ops
+#       tasks_from: wait_port
+#     vars:
+#       flow_ops_host: 127.0.0.1
+#       flow_ops_port: 8080
+#       flow_ops_state: started
+#       flow_ops_timeout: 120
+# --------------------------------------------------------------------------------------------------
+- name: Flow_ops | Esperar el puerto
+  ansible.builtin.wait_for:
+    host: "{{ flow_ops_host }}"
+    port: "{{ flow_ops_port }}"
+    state: "{{ flow_ops_state | default(omit) }}"
+    timeout: "{{ flow_ops_timeout }}"
+  check_mode: false
+  register: flow_ops_result

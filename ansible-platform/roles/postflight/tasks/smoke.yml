@@ -1,0 +1,42 @@
+---
+# --------------------------------------------------------------------------------------------------
+# postflight | smoke: Exige que una URL funcional devuelva el contenido esperado.
+#
+# Cuándo usarla: Después de la salud, para probar una función real de la aplicación (prueba de humo).
+# Cómo funciona: Humo: una URL funcional debe devolver el contenido esperado.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: postflight_url, postflight_expected, postflight_retries, postflight_delay,
+#     postflight_status_code
+#   Opcionales: postflight_ca_path
+# Salida: Ninguna; falla si la respuesta no trae el texto esperado.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Prueba de humo de la consulta de pagos
+#     ansible.builtin.include_role:
+#       name: postflight
+#       tasks_from: smoke
+#     vars:
+#       postflight_url: http://127.0.0.1:8080/api/v1/pagos/ping
+#       postflight_expected: pong
+#       postflight_retries: 10
+#       postflight_delay: 3
+#       postflight_status_code:
+#         - 200
+# --------------------------------------------------------------------------------------------------
+- name: Postflight | Hacer la prueba de humo
+  ansible.builtin.include_role:
+    name: flow_ops
+    tasks_from: http_health
+  when: "'windows' not in group_names"
+  vars:
+    flow_ops_url: "{{ postflight_url }}"
+    flow_ops_status_code: "{{ postflight_status_code }}"
+    flow_ops_content: "{{ postflight_expected }}"
+    flow_ops_retries: "{{ postflight_retries }}"
+    flow_ops_delay: "{{ postflight_delay }}"
+    flow_ops_ca_path: "{{ postflight_ca_path | default(omit) }}"
+
+- name: Postflight | Hacer la prueba de humo en Windows
+  ansible.builtin.include_tasks: smoke_windows.yml
+  when: "'windows' in group_names"

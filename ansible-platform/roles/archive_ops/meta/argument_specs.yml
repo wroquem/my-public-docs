@@ -1,0 +1,76 @@
+---
+argument_specs:
+  compress:
+    short_description: Comprime rutas del nodo en un archivo; no lo recrea si el contenido no cambió.
+    author:
+      - Equipo de plataforma
+    options:
+      archive_ops_src:
+        type: list
+        required: true
+        description: 'Rutas del nodo que se comprimen. Cada una Patrón: ^/ (ruta absoluta).'
+        elements: path
+      archive_ops_dest:
+        type: path
+        required: true
+        description: 'Archivo resultante. Patrón: ^/ (ruta absoluta).'
+      archive_ops_format:
+        type: str
+        required: true
+        description: Formato del archivo. gz y bz2 generan tar.gz y tar.bz2 cuando hay varias rutas o directorios.
+        choices:
+          - gz
+          - bz2
+          - xz
+          - tar
+          - zip
+      archive_ops_remove:
+        type: bool
+        required: false
+        description: Si es true borra los orígenes tras comprimir. Si se omite no se envía al módulo y rige su valor por defecto.
+      archive_ops_owner:
+        type: str
+        required: false
+        description: Propietario del destino. Si se omite se conserva el actual.
+      archive_ops_group:
+        type: str
+        required: false
+        description: Grupo del destino. Si se omite se conserva el actual.
+      archive_ops_mode:
+        type: str
+        required: false
+        description: Modo en octal entre comillas, por ejemplo '0640'. Si se omite se conserva el actual.
+  extract:
+    short_description: Extrae un archivo tar.gz o zip en un directorio; con creates no repite la extracción.
+    author:
+      - Equipo de plataforma
+    options:
+      archive_ops_src:
+        type: path
+        required: true
+        description: 'Archivo comprimido. Patrón: ^/ (ruta absoluta).'
+      archive_ops_dest:
+        type: path
+        required: true
+        description: 'Directorio donde se extrae; debe existir. Patrón: ^/ (ruta absoluta).'
+      archive_ops_remote_src:
+        type: bool
+        required: false
+        description: Si es true el archivo ya está en el nodo; si es false se copia desde el controlador. Si se omite no se envía al módulo y
+          rige su valor por defecto.
+      archive_ops_creates:
+        type: path
+        required: false
+        description: Ruta que, si ya existe, evita la extracción (idempotencia).
+      archive_ops_owner:
+        type: str
+        required: false
+        description: Propietario del destino. Si se omite se conserva el actual.
+      archive_ops_group:
+        type: str
+        required: false
+        description: Grupo del destino. Si se omite se conserva el actual.
+      archive_ops_mode:
+        type: str
+        required: false
+        description: Modo en octal entre comillas, por ejemplo '0640'. Si se omite se conserva el actual.

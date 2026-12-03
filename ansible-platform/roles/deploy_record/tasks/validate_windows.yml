@@ -1,0 +1,9 @@
+---
+# Adaptador Windows de la lectura del fact anterior: win_stat en vez de stat. El contenido se lee después con
+# slurp, que sirve en las dos plataformas.
+- name: Deploy_record | Comprobar el fact local anterior en Windows
+  ansible.windows.win_stat:
+    path: "{{ __deploy_record_fact_file }}"
+    get_checksum: false
+  register: __deploy_record_stat
+  check_mode: false

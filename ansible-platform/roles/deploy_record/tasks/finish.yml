@@ -1,0 +1,212 @@
+---
+# --------------------------------------------------------------------------------------------------
+# deploy_record | finish: Escribe fact y registro solo si hubo cambio de versión o el resultado no fue ok.
+#
+# Cuándo usarla: En el always de la estrategia, para dejar escrito cómo terminó el despliegue (ok, fallido,
+#   rollback).
+# Cómo funciona: Cierra el despliegue. Solo escribe si cambió la versión, si el resultado no fue ok o si aún no
+#   había registro: así una segunda corrida idéntica no genera cambios. El fact local guarda la versión activa; la
+#   línea del registro, la versión intentada. Finish escribe <deploy_record_facts_dir>/deploy_<app>.fact con
+#   contenido propio en JSON. La ubicación estándar /etc/ansible/facts.d se lee durante gather_facts como
+#   ansible_local. El log propio <deploy_record_log_dir>/<app>.log tiene una línea JSON por registro escrito; rota
+#   con deploy_record_log_max_bytes y deploy_record_log_keep o con logrotate si deploy_record_logrotate está
+#   activo.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: deploy_record_app, deploy_record_stack, deploy_record_strategy, deploy_record_environment,
+#     deploy_record_version, deploy_record_artifact_checksum, deploy_record_result, deploy_record_facts_dir,
+#     deploy_record_log_dir
+#   Opcionales: deploy_record_secret_sources, deploy_record_ship_url, deploy_record_ship_format,
+#     deploy_record_ship_headers, deploy_record_ship_ca_path, deploy_record_ship_required,
+#     deploy_record_ship_timeout, deploy_record_log_max_bytes, deploy_record_log_keep, deploy_record_logrotate,
+#     deploy_record_logrotate_dir
+# Salida: Escribe /etc/ansible/facts.d/deploy_<app>.fact y una línea JSON en <log_dir>/<app>.log; con
+#   deploy_record_ship_url envía la misma línea al colector (un fallo solo avisa salvo
+#   deploy_record_ship_required).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Registrar el fin del despliegue
+#     ansible.builtin.include_role:
+#       name: deploy_record
+#       tasks_from: finish
+#     vars:
+#       deploy_record_app: pagos-api
+#       deploy_record_stack: java
+#       deploy_record_strategy: rolling
+#       deploy_record_environment: dev
+#       deploy_record_version: 1.4.2
+#       deploy_record_artifact_checksum: '{{ pagos_artifact_checksum }}'
+#       deploy_record_result: ok
+#       deploy_record_secret_sources:
+#         db_password: ansible_vault
+#       deploy_record_facts_dir: /etc/ansible/facts.d
+#       deploy_record_log_dir: /var/log/despliegues
+#       deploy_record_log_max_bytes: 10485760
+#       deploy_record_log_keep: 5
+#       deploy_record_logrotate: true
+#       deploy_record_logrotate_dir: /etc/logrotate.d
+#       deploy_record_ship_url: https://splunk.example.com:8088/services/collector/event
+#       deploy_record_ship_format: splunk_hec
+#       deploy_record_ship_headers:
+#         Authorization: Splunk {{ app_secrets.splunk_hec_token }}
+# --------------------------------------------------------------------------------------------------
+- name: Deploy_record | Validar patrones y leer el estado anterior
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Deploy_record | Decidir si hay que escribir
+  ansible.builtin.set_fact:
+    __deploy_record_write: >-
+      {{ deploy_record_result != 'ok'
+         or deploy_record_version != deploy_record_previous_version
+         or not deploy_record_fact_exists
+         or deploy_record_fact_corrupt
+         or (deploy_record_fact_exists and deploy_record_previous_state != 'consistente') }}
+
+- name: Deploy_record | Instalar la configuración de logrotate
+  ansible.builtin.template:
+    src: logrotate.j2
+    dest: "{{ deploy_record_logrotate_dir }}/deploy-record-{{ deploy_record_app }}"
+    mode: "0644"
+  when:
+    - "'windows' not in group_names"
+    - __deploy_record_logrotate | bool
+
+- name: Deploy_record | Escribir el registro
+  when: __deploy_record_write | bool
+  block:
+    - name: Deploy_record | Armar el registro
+      ansible.builtin.set_fact:
+        __deploy_record_entry:
+          run_id: "{{ deploy_record_run_id }}"
+          app: "{{ deploy_record_app }}"
+          stack: "{{ deploy_record_stack }}"
+          version: "{{ deploy_record_version }}"
+          artifact_checksum: "{{ deploy_record_artifact_checksum }}"
+          estrategia: "{{ deploy_record_strategy }}"
+          entorno: "{{ deploy_record_environment }}"
+          usuario: "{{ lookup('ansible.builtin.env', 'USER') or lookup('ansible.builtin.pipe', 'id -un') }}"
+          control_node: "{{ lookup('ansible.builtin.pipe', 'hostname') | trim }}"
+          # Sin start (o con el start de otra aplicación) el inicio es la hora del cierre: finish no depende de start.
+          inicio: >-
+            {{ deploy_record_started
+               if (deploy_record_started is defined and deploy_record_started_app is defined
+                   and deploy_record_started_app == deploy_record_app)
+               else now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ') }}
+          fin: "{{ now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ') }}"
+          resultado: "{{ deploy_record_result }}"
+          version_anterior: "{{ deploy_record_previous_version }}"
+          # consistente: el nodo quedó en una versión conocida (ok o vuelta atrás completa). incierto: falló sin
+          # vuelta atrás o la vuelta atrás falló; el nodo puede tener cambios a medias y hay que revisarlo.
+          estado_nodo: "{{ 'consistente' if deploy_record_result in ['ok', 'rollback'] else 'incierto' }}"
+
+    # Origen de los secretos (nombre -> gestor), solo si la estrategia lo pasa. Nunca valores.
+    - name: Deploy_record | Anotar el gestor que resolvió cada secreto
+      ansible.builtin.set_fact:
+        __deploy_record_entry: "{{ __deploy_record_entry | combine({'secretos_origen': deploy_record_secret_sources}) }}"
+      when: deploy_record_secret_sources is defined and deploy_record_secret_sources | length > 0
+
+    - name: Deploy_record | Escribir en un nodo Linux
+      when: "'windows' not in group_names"
+      block:
+        - name: Deploy_record | Crear los directorios del registro
+          ansible.builtin.include_role:
+            name: file_ops
+            tasks_from: mkdir
+          vars:
+            file_ops_paths: ["{{ deploy_record_facts_dir }}", "{{ deploy_record_log_dir }}"]
+            file_ops_mode: "0755"
+
+        - name: Deploy_record | Escribir el fact local
+          ansible.builtin.include_role:
+            name: file_ops
+            tasks_from: copy
+          vars:
+            file_ops_content: >-
+              {{ __deploy_record_entry
+                 | combine({'version': deploy_record_version if deploy_record_result == 'ok' else deploy_record_previous_version,
+                            'artifact_checksum': deploy_record_artifact_checksum if deploy_record_result == 'ok'
+                                                 else deploy_record_previous_checksum})
+                 | to_nice_json }}
+            file_ops_dest: "{{ __deploy_record_fact_file }}"
+            file_ops_mode: "0644"
+
+        - name: Deploy_record | Medir el registro
+          ansible.builtin.stat:
+            path: "{{ __deploy_record_log_file }}"
+          register: __deploy_record_log_stat
+
+        - name: Deploy_record | Rotar el registro
+          ansible.builtin.include_tasks: rotate_linux.yml
+          loop: "{{ range((__deploy_record_keep | int) - 1, -1, -1) | list }}"
+          loop_control:
+            loop_var: __deploy_record_rotation_index
+          when:
+            - not (__deploy_record_logrotate | bool)
+            - __deploy_record_log_stat.stat.exists
+            - __deploy_record_log_stat.stat.size > (__deploy_record_max_bytes | int)
+
+        - name: Deploy_record | Añadir la línea al registro
+          ansible.builtin.include_role:
+            name: file_ops
+            tasks_from: lineinfile
+          vars:
+            file_ops_path: "{{ __deploy_record_log_file }}"
+            file_ops_line: "{{ __deploy_record_entry | to_json }}"
+            file_ops_create: true
+            file_ops_mode: "0640"
+
+        # Envío al log central o SIEM: la misma línea, desde el nodo. Opcional y por defecto no bloqueante.
+        - name: Deploy_record | Enviar la línea al colector central
+          ansible.builtin.uri:
+            url: "{{ deploy_record_ship_url }}"
+            method: POST
+            body_format: json
+            body: >-
+              {{ {'event': __deploy_record_entry, 'sourcetype': 'ansible:deploy'}
+                 if (deploy_record_ship_format is defined and deploy_record_ship_format == 'splunk_hec')
+                 else __deploy_record_entry }}
+            headers: "{{ deploy_record_ship_headers | default(omit) }}"
+            ca_path: "{{ deploy_record_ship_ca_path | default(omit) }}"
+            status_code: [200, 201, 202, 204]
+            timeout: "{{ deploy_record_ship_timeout | default(omit) }}"
+          register: __deploy_record_ship
+          failed_when: false
+          no_log: true
+          when: deploy_record_ship_url is defined
+
+    # Va después del bloque Linux: si fuera antes, las tareas saltadas de Linux pisarían __deploy_record_ship.
+    - name: Deploy_record | Escribir en un nodo Windows
+      ansible.builtin.include_tasks: finish_windows.yml
+      when: "'windows' in group_names"
+
+    - name: Deploy_record | Calcular si el envío llegó
+      ansible.builtin.set_fact:
+        __deploy_record_ship_origin: >-
+          {{ (deploy_record_ship_url | urlsplit('scheme')) ~ '://' ~
+             ((deploy_record_ship_url | urlsplit('netloc')) | regex_replace('^.*@', '')) }}
+        __deploy_record_shipped: "{{ __deploy_record_ship.status is defined and __deploy_record_ship.status in [200, 201, 202, 204] }}"
+        __deploy_record_ship_error: >-
+          {{ (__deploy_record_ship.msg if __deploy_record_ship.msg is defined else 'sin detalle')
+             | regex_replace('[A-Za-z][A-Za-z0-9+.-]*://[^\s]+', '[URL omitida]')
+             | regex_replace('\?[^\s]*', '[consulta omitida]') }}
+        __deploy_record_ship_status: "{{ __deploy_record_ship.status if __deploy_record_ship.status is defined else 'sin respuesta' }}"
+      when: deploy_record_ship_url is defined
+
+    - name: Deploy_record | Exigir el envío al colector
+      ansible.builtin.assert:
+        that: __deploy_record_shipped | bool
+        fail_msg: >-
+          No se pudo enviar el registro a {{ __deploy_record_ship_origin }}
+          (estado {{ __deploy_record_ship_status }}; motivo: {{ __deploy_record_ship_error }}).
+        quiet: true
+      when: deploy_record_ship_url is defined and deploy_record_ship_required is defined and deploy_record_ship_required | bool
+
+    - name: Deploy_record | Avisar que el envío al colector falló
+      ansible.builtin.debug:
+        msg: >-
+          AVISO: el registro quedó en el nodo pero no llegó a {{ __deploy_record_ship_origin }}
+          (estado {{ __deploy_record_ship_status }}; motivo: {{ __deploy_record_ship_error }}).
+      when:
+        - deploy_record_ship_url is defined
+        - not (deploy_record_ship_required is defined and deploy_record_ship_required | bool)
+        - not (__deploy_record_shipped | bool)

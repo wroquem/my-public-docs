@@ -1,0 +1,51 @@
+---
+# --------------------------------------------------------------------------------------------------
+# k8s_ops | scale: Cambia las réplicas de un Deployment o StatefulSet.
+#
+# Cuándo usarla: Para bajar a cero un Deployment antes de una migración de base y volver a subirlo después.
+# Cómo funciona: kubernetes.core.k8s_scale; si ya tiene esas réplicas no cambia nada.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: k8s_ops_connection, k8s_ops_kind, k8s_ops_name, k8s_ops_namespace, k8s_ops_replicas
+#   Opcionales: k8s_ops_wait_timeout
+# Salida: k8s_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Bajar el worker a cero réplicas
+#     ansible.builtin.include_role:
+#       name: k8s_ops
+#       tasks_from: scale
+#     vars:
+#       k8s_ops_connection: '{{ k8s_ops_session }}'
+#       k8s_ops_kind: Deployment
+#       k8s_ops_name: pagos-worker
+#       k8s_ops_namespace: pagos
+#       k8s_ops_replicas: 0
+#       k8s_ops_wait_timeout: 120
+# --------------------------------------------------------------------------------------------------
+- name: K8s_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: K8s_ops | Exigir réplicas no negativas
+  ansible.builtin.assert:
+    that: k8s_ops_replicas | int >= 0
+    fail_msg: "k8s_ops_replicas debe ser 0 o más."
+    quiet: true
+
+- name: K8s_ops | Cambiar las réplicas
+  kubernetes.core.k8s_scale:
+    host: "{{ k8s_ops_connection.host | default(omit) }}"
+    api_key: "{{ k8s_ops_connection.api_key | default(omit) }}"
+    ca_cert: "{{ k8s_ops_connection.ca_cert | default(omit) }}"
+    client_cert: "{{ k8s_ops_connection.client_cert | default(omit) }}"
+    client_key: "{{ k8s_ops_connection.client_key | default(omit) }}"
+    kubeconfig: "{{ k8s_ops_connection.kubeconfig | default(omit) }}"
+    validate_certs: true
+    kind: "{{ k8s_ops_kind }}"
+    api_version: apps/v1
+    name: "{{ k8s_ops_name }}"
+    namespace: "{{ k8s_ops_namespace }}"
+    replicas: "{{ k8s_ops_replicas }}"
+    wait_timeout: "{{ k8s_ops_wait_timeout | default(omit) }}"
+  register: k8s_ops_result
+  no_log: true

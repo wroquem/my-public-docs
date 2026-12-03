@@ -1,0 +1,87 @@
+---
+# --------------------------------------------------------------------------------------------------
+# k8s_ops | classify: Clasifica manifiestos locales por namespace y tipo.
+#
+# Cuándo usarla: Antes de consultar permisos y aplicar manifiestos.
+# Cómo funciona: Busca YAML recursivamente, lee todos sus documentos y rechaza tipos no permitidos.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: k8s_ops_directory, k8s_ops_namespace, k8s_ops_kinds
+#   Opcionales: k8s_ops_allowed_kinds
+# Salida: Mapa k8s_ops_classified por namespace con listas config, service, workload, hpa y route.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: App | Clasificar manifiestos locales
+#     ansible.builtin.include_role:
+#       name: k8s_ops
+#       tasks_from: classify
+#     vars:
+#       k8s_ops_directory: /opt/ansible/manifiestos
+#       k8s_ops_namespace: demo
+#       k8s_ops_kinds:
+#         - Deployment
+# --------------------------------------------------------------------------------------------------
+- name: K8s_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: K8s_ops | Exigir tipos declarados
+  ansible.builtin.assert:
+    that: k8s_ops_kinds is sequence and k8s_ops_kinds is not string and k8s_ops_kinds | length > 0
+    fail_msg: "k8s_ops_kinds: lista no vacía obligatoria."
+    quiet: true
+
+- name: K8s_ops | Validar directorio y namespace
+  ansible.builtin.assert:
+    that:
+      - k8s_ops_directory is match('^/')
+      - k8s_ops_namespace is match('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')
+    fail_msg: Directorio absoluto y namespace válido son obligatorios.
+    quiet: true
+
+- name: K8s_ops | Buscar manifiestos en el control
+  ansible.builtin.include_role:
+    name: file_ops
+    tasks_from: find
+    apply:
+      delegate_to: localhost
+  vars:
+    file_ops_paths: ['{{ k8s_ops_directory }}']
+    file_ops_patterns: ['*.yml', '*.yaml']
+    file_ops_recurse: true
+
+- name: K8s_ops | Preparar clasificación
+  ansible.builtin.set_fact:
+    k8s_ops_classified: {}
+    __k8s_ops_identities: []
+    __k8s_ops_present_kinds: []
+    __k8s_ops_files: "{{ file_ops_result.files | map(attribute='path') | sort }}"
+
+- name: K8s_ops | Exigir tipos declarados del catálogo
+  ansible.builtin.assert:
+    that: k8s_ops_kinds | difference((k8s_ops_allowed_kinds if k8s_ops_allowed_kinds is defined else __k8s_ops_api_versions.keys() | list)) | length == 0
+    fail_msg: "La declaración contiene tipos fuera del catálogo permitido: {{ k8s_ops_kinds | join(', ') }}."
+    quiet: true
+
+- name: K8s_ops | Leer todos los manifiestos
+  ansible.builtin.include_tasks: classify_file.yml
+  loop: "{{ __k8s_ops_files }}"
+  loop_control:
+    loop_var: __k8s_ops_file
+
+- name: K8s_ops | Exigir manifiestos
+  ansible.builtin.assert:
+    that: k8s_ops_classified | length > 0
+    fail_msg: El paquete no contiene manifiestos.
+    quiet: true
+
+- name: K8s_ops | Exigir tipos declarados presentes
+  ansible.builtin.assert:
+    that: k8s_ops_kinds | difference(__k8s_ops_present_kinds) | length == 0
+    fail_msg: "Tipos declarados ausentes: {{ k8s_ops_kinds | difference(__k8s_ops_present_kinds) | join(', ') }}."
+    quiet: true
+
+- name: K8s_ops | Avisar tipos adicionales
+  ansible.builtin.debug:
+    msg: "Declaraste {{ k8s_ops_kinds }} pero el paquete trae {{ __k8s_ops_present_kinds }}."
+  register: __k8s_ops_extra_warning
+  when: __k8s_ops_present_kinds | difference(k8s_ops_kinds) | length > 0

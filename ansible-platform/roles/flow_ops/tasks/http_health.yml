@@ -1,0 +1,70 @@
+---
+# --------------------------------------------------------------------------------------------------
+# flow_ops | http_health: Reintenta una petición GET hasta que el estado y el contenido sean los esperados;
+#   falla si no lo logra.
+#
+# Cuándo usarla: Para esperar a que una URL responda bien (código y contenido) y fallar si no lo hace a tiempo.
+# Cómo funciona: Consulta la URL hasta que el estado y el contenido sean los esperados. uri no falla por sí
+#   mismo (failed_when false) para que until decida y el resultado final lo valide assert con un mensaje que
+#   muestra el último estado. Solo lee, así que corre también en --check.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: flow_ops_url, flow_ops_status_code, flow_ops_retries, flow_ops_delay
+#   Opcionales: flow_ops_content, flow_ops_content_exact, flow_ops_timeout, flow_ops_ca_path
+# Salida: flow_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Esperar a que la salud responda UP
+#     ansible.builtin.include_role:
+#       name: flow_ops
+#       tasks_from: http_health
+#     vars:
+#       flow_ops_url: http://127.0.0.1:8080/actuator/health
+#       flow_ops_status_code:
+#         - 200
+#       flow_ops_content: '"status":"UP"'
+#       flow_ops_retries: 30
+#       flow_ops_delay: 5
+# --------------------------------------------------------------------------------------------------
+- name: Flow_ops | Exigir una URL http o https
+  ansible.builtin.assert:
+    that: flow_ops_url is match('^https?://')
+    fail_msg: "flow_ops_url debe cumplir ^https?:// y vale '{{ flow_ops_url }}'."
+    quiet: true
+
+- name: Flow_ops | Consultar la URL
+  ansible.builtin.uri:
+    url: "{{ flow_ops_url }}"
+    method: GET
+    return_content: true
+    timeout: "{{ flow_ops_timeout | default(omit) }}"
+    ca_path: "{{ flow_ops_ca_path | default(omit) }}"
+  register: flow_ops_result
+  check_mode: false
+  failed_when: false
+  changed_when: false
+  until: >-
+    flow_ops_result.status in flow_ops_status_code
+    and (flow_ops_content is not defined
+         or (flow_ops_result.content is defined
+             and (((flow_ops_content_exact is defined and flow_ops_content_exact | bool)
+                   and (flow_ops_result.content | trim) == flow_ops_content)
+                  or (not (flow_ops_content_exact is defined and flow_ops_content_exact | bool)
+                      and flow_ops_content in flow_ops_result.content))))
+  retries: "{{ flow_ops_retries }}"
+  delay: "{{ flow_ops_delay }}"
+
+- name: Flow_ops | Exigir la respuesta esperada
+  ansible.builtin.assert:
+    that:
+      - flow_ops_result.status in flow_ops_status_code
+      - flow_ops_content is not defined
+        or (flow_ops_result.content is defined
+            and (((flow_ops_content_exact is defined and flow_ops_content_exact | bool)
+                  and (flow_ops_result.content | trim) == flow_ops_content)
+                 or (not (flow_ops_content_exact is defined and flow_ops_content_exact | bool)
+                     and flow_ops_content in flow_ops_result.content)))
+    fail_msg: >-
+      {{ flow_ops_url }} no devolvió lo esperado: estado {{ flow_ops_result.status }},
+      contenido '{{ (flow_ops_result.content if flow_ops_result.content is defined else flow_ops_result.msg) | trim | truncate(120) }}'.
+    quiet: true

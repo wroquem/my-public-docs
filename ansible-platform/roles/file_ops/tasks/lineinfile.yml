@@ -1,0 +1,40 @@
+---
+# --------------------------------------------------------------------------------------------------
+# file_ops | lineinfile: Asegura una línea en un archivo (o la elimina).
+#
+# Cuándo usarla: Para asegurar una sola línea en un archivo de configuración (agregarla, cambiarla o quitarla).
+# Cómo funciona: Asegura una línea; con regexp reemplaza la existente en vez de duplicarla.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: file_ops_path
+#   Opcionales: file_ops_line, file_ops_regexp, file_ops_state, file_ops_create, file_ops_insertafter,
+#     file_ops_owner, file_ops_group, file_ops_mode, file_ops_backup
+# Salida: file_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Fijar el puerto en la configuración
+#     ansible.builtin.include_role:
+#       name: file_ops
+#       tasks_from: lineinfile
+#     vars:
+#       file_ops_path: /opt/apps/pagos-api/config/app.properties
+#       file_ops_regexp: ^server\.port=
+#       file_ops_line: server.port=8080
+#       file_ops_state: present
+# --------------------------------------------------------------------------------------------------
+- name: File_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: File_ops | Asegurar la línea
+  ansible.builtin.lineinfile:
+    path: "{{ file_ops_path }}"
+    line: "{{ file_ops_line | default(omit) }}"
+    regexp: "{{ file_ops_regexp | default(omit) }}"
+    state: "{{ file_ops_state | default(omit) }}"
+    create: "{{ file_ops_create | default(omit) }}"
+    insertafter: "{{ file_ops_insertafter | default(omit) }}"
+    owner: "{{ file_ops_owner | default(omit) }}"
+    group: "{{ file_ops_group | default(omit) }}"
+    mode: "{{ file_ops_mode | default(omit) }}"
+    backup: "{{ file_ops_backup | default(omit) }}"
+  register: file_ops_result

@@ -1,0 +1,40 @@
+---
+- name: K8s_ops | Consultar autorización
+  kubernetes.core.k8s:
+    host: "{{ k8s_ops_connection.host | default(omit) }}"
+    api_key: "{{ k8s_ops_connection.api_key | default(omit) }}"
+    ca_cert: "{{ k8s_ops_connection.ca_cert | default(omit) }}"
+    client_cert: "{{ k8s_ops_connection.client_cert | default(omit) }}"
+    client_key: "{{ k8s_ops_connection.client_key | default(omit) }}"
+    kubeconfig: "{{ k8s_ops_connection.kubeconfig | default(omit) }}"
+    validate_certs: true
+    state: present
+    definition:
+      apiVersion: authorization.k8s.io/v1
+      kind: SelfSubjectAccessReview
+      spec:
+        resourceAttributes:
+          namespace: "{{ __k8s_ops_namespace_entry.key }}"
+          group: "{{ __k8s_ops_groups[__k8s_ops_permission[0]] }}"
+          resource: "{{ __k8s_ops_resources[__k8s_ops_permission[0]] }}"
+          verb: "{{ __k8s_ops_permission[1] }}"
+  vars:
+    __k8s_ops_groups:
+      {Secret: '', ConfigMap: '', Service: '', Deployment: apps, StatefulSet: apps,
+       HorizontalPodAutoscaler: autoscaling, Route: route.openshift.io, Pod: ''}
+    __k8s_ops_resources:
+      {Secret: secrets, ConfigMap: configmaps, Service: services, Deployment: deployments,
+       StatefulSet: statefulsets, HorizontalPodAutoscaler: horizontalpodautoscalers, Route: routes, Pod: pods}
+  register: __k8s_ops_access
+  no_log: true
+  ignore_errors: true
+  changed_when: false
+  check_mode: false
+
+- name: K8s_ops | Exigir autorización
+  ansible.builtin.assert:
+    that:
+      - not (__k8s_ops_access.failed if __k8s_ops_access.failed is defined else false)
+      - (__k8s_ops_access.result.status.allowed if __k8s_ops_access.result.status.allowed is defined else false) | bool
+    fail_msg: "Acceso denegado: {{ __k8s_ops_namespace_entry.key }}, {{ __k8s_ops_permission | join(' ') }}."
+    quiet: true

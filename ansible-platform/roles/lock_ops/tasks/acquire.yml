@@ -1,0 +1,113 @@
+---
+# --------------------------------------------------------------------------------------------------
+# lock_ops | acquire: Toma el lock (mkdir atómico) o falla diciendo qué corrida lo tiene.
+#
+# Cuándo usarla: Al inicio de un despliegue, para que dos corridas no toquen la misma aplicación a la vez.
+# Cómo funciona: mkdir es atómico: si dos corridas lo intentan a la vez, solo una lo crea. El lock es
+#   transitorio (se toma y se suelta en la misma corrida), por eso no cuenta como cambio y una segunda corrida
+#   idéntica sigue dando changed=0. En --check también se toma y se suelta, para evitar choques y locks huérfanos.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: lock_ops_path, lock_ops_owner, lock_ops_stale_seconds
+#   Opcionales: ninguna
+# Salida: lock_ops_acquired (true cuando esta corrida tomó el lock).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Tomar el lock del despliegue
+#     ansible.builtin.include_role:
+#       name: lock_ops
+#       tasks_from: acquire
+#     vars:
+#       lock_ops_path: /var/lock/despliegues/pagos-api
+#       lock_ops_owner: run-20261129-2315
+#       lock_ops_stale_seconds: 3600
+# --------------------------------------------------------------------------------------------------
+- name: Lock_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Lock_ops | Leer un lock existente
+  ansible.builtin.stat:
+    path: "{{ lock_ops_path }}"
+  register: __lock_ops_stat
+  check_mode: false
+
+- name: Lock_ops | Leer el dueño del lock existente
+  ansible.builtin.slurp:
+    src: "{{ __lock_ops_owner_file }}"
+  register: __lock_ops_current
+  failed_when: false
+  check_mode: false
+  when: __lock_ops_stat.stat.exists
+
+- name: Lock_ops | Calcular si el lock existente quedó huérfano
+  ansible.builtin.set_fact:
+    __lock_ops_holder: >-
+      {{ (__lock_ops_current.content | b64decode | trim)
+         if __lock_ops_stat.stat.exists and __lock_ops_current.content is defined else 'desconocido' }}
+    __lock_ops_stale: >-
+      {{ __lock_ops_stat.stat.exists and lock_ops_stale_seconds | int > 0
+         and (now().timestamp() - __lock_ops_stat.stat.mtime) > lock_ops_stale_seconds | int }}
+
+- name: Lock_ops | Avisar que se reemplaza un lock huérfano
+  ansible.builtin.debug:
+    msg: >-
+      El lock {{ lock_ops_path }} de la corrida {{ __lock_ops_holder }} tiene más de
+      {{ lock_ops_stale_seconds }} s: se considera huérfano y se reemplaza.
+  when: __lock_ops_stale | bool
+
+- name: Lock_ops | Quitar el lock huérfano
+  ansible.builtin.file:
+    path: "{{ lock_ops_path }}"
+    state: absent
+  changed_when: false
+  check_mode: false
+  when: __lock_ops_stale | bool
+
+- name: Lock_ops | Asegurar el directorio de los locks
+  ansible.builtin.file:
+    path: "{{ lock_ops_path | dirname }}"
+    state: directory
+    mode: "0755"
+  check_mode: false
+
+- name: Lock_ops | Tomar el lock
+  ansible.builtin.command:
+    argv: [mkdir, "{{ lock_ops_path }}"]
+  register: __lock_ops_mkdir
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Lock_ops | Fallar si no se pudo crear el lock por otro motivo
+  ansible.builtin.fail:
+    msg: "No se pudo crear el lock {{ lock_ops_path }}: {{ __lock_ops_mkdir.stderr }}"
+  when: __lock_ops_mkdir.rc != 0 and 'File exists' not in __lock_ops_mkdir.stderr
+
+- name: Lock_ops | Leer quién tiene el lock
+  ansible.builtin.slurp:
+    src: "{{ __lock_ops_owner_file }}"
+  register: __lock_ops_other
+  failed_when: false
+  check_mode: false
+  when: __lock_ops_mkdir.rc != 0
+
+- name: Lock_ops | Fallar si otra corrida tiene el lock
+  ansible.builtin.fail:
+    msg: >-
+      Hay otro despliegue en curso: el lock {{ lock_ops_path }} es de la corrida
+      {{ (__lock_ops_other.content | b64decode | trim) if __lock_ops_other.content is defined else 'desconocida' }}.
+      No se tocó nada. Si esa corrida murió, el lock se reemplaza solo pasados
+      {{ lock_ops_stale_seconds }} s, o se borra a mano el directorio.
+  when: __lock_ops_mkdir.rc != 0
+
+- name: Lock_ops | Anotar el dueño
+  ansible.builtin.copy:
+    content: "{{ lock_ops_owner }}\n"
+    dest: "{{ __lock_ops_owner_file }}"
+    mode: "0644"
+  changed_when: false
+  check_mode: false
+
+- name: Lock_ops | Publicar que el lock es de esta corrida
+  ansible.builtin.set_fact:
+    lock_ops_acquired: true

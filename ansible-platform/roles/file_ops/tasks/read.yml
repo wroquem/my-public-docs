@@ -1,0 +1,30 @@
+---
+# --------------------------------------------------------------------------------------------------
+# file_ops | read: Lee un archivo del nodo (contenido en base64) sin cambiar nada; falla si no existe.
+#
+# Cuándo usarla: Para leer el contenido de un archivo del nodo (por ejemplo un archivo de versión) y usarlo en
+#   la estrategia.
+# Cómo funciona: Lee un archivo del nodo sin cambiar nada; el contenido queda en base64 en
+#   file_ops_result.content. Falla si el archivo no existe: consulte antes con stat si puede faltar.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: file_ops_path
+#   Opcionales: ninguna
+# Salida: file_ops_result.content con el contenido en base64; use file_ops_result.content | b64decode.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Leer el archivo de versión
+#     ansible.builtin.include_role:
+#       name: file_ops
+#       tasks_from: read
+#     vars:
+#       file_ops_path: /opt/apps/pagos-api/current/VERSION
+# --------------------------------------------------------------------------------------------------
+- name: File_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: File_ops | Leer el archivo
+  ansible.builtin.slurp:
+    src: "{{ file_ops_path }}"
+  register: file_ops_result
+  check_mode: false

@@ -1,0 +1,41 @@
+---
+# Valores comunes a todos los destinos del grupo k8s_api (ejemplos genéricos).
+# Nombres idénticos a las variables del rol strategy_deploy_k8s: cualquiera de ellos se puede
+# sobrescribir con extra_vars del Job Template, que tienen la máxima precedencia.
+
+# Conexión: la API del clúster se consume desde el EE, sin SSH.
+ansible_connection: local
+
+# Adaptador de conexión y método de autenticación. El token del ServiceAccount se lee con
+# secrets_ops (más abajo); nunca va en variables de ejecución.
+strategy_deploy_k8s_flavor: openshift
+strategy_deploy_k8s_auth: token
+
+# Directorios en el nodo de ejecución (el EE). work_dir debe existir antes de la corrida: el
+# preflight mide su espacio libre; el rol crea dentro de él una carpeta por aplicación y paquete.
+strategy_deploy_k8s_work_dir: /tmp
+strategy_deploy_k8s_min_disk_mb: 200
+strategy_deploy_k8s_lock_dir: /tmp/locks
+strategy_deploy_k8s_lock_host: localhost
+strategy_deploy_k8s_lock_stale_seconds: 3600
+
+# Registro del despliegue (deploy_record): fact local y log de despliegues. Si el registro debe
+# sobrevivir entre jobs, apunte estas rutas a un volumen montado en el EE.
+strategy_deploy_k8s_facts_dir: /tmp/deploy-record/facts
+strategy_deploy_k8s_record_dir: /tmp/deploy-record/log
+
+# Tiempo máximo de cada rollout, en segundos.
+strategy_deploy_k8s_wait_timeout: 600
+
+# Gestor de secretos: HashiCorp Vault (motor KV v2) mediante secrets_ops. El adaptador del rol
+# se llama openbao y habla la misma API que Vault. La credencial de Vault la inyecta AAP como
+# archivo en el EE; su ruta llega en la variable de entorno VAULT_TOKEN_FILE.
+strategy_deploy_k8s_secrets_backend: openbao
+strategy_deploy_k8s_secrets_fallback: []
+strategy_deploy_k8s_secrets_backend_options:
+  openbao:
+    url: https://vault.example.com:8200
+    token_file: "{{ lookup('ansible.builtin.env', 'VAULT_TOKEN_FILE') }}"
+    mount: secret
+    validate_certs: true
+    timeout: 10

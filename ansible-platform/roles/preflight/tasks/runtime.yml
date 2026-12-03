@@ -1,0 +1,44 @@
+---
+# --------------------------------------------------------------------------------------------------
+# preflight | runtime: Ejecuta el comando de versión del runtime y comprueba su salida.
+#
+# Cuándo usarla: Al inicio, para exigir que el runtime (Java, Node, Python) esté instalado y en la versión
+#   correcta.
+# Cómo funciona: Ejecuta el comando de versión del runtime (la salida puede ir a stdout o a stderr, como java
+#   -version).
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: preflight_runtime_argv, preflight_runtime_match
+#   Opcionales: ninguna
+# Salida: Ninguna; falla si la salida no contiene el texto pedido.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Exigir Java 21
+#     ansible.builtin.include_role:
+#       name: preflight
+#       tasks_from: runtime
+#     vars:
+#       preflight_runtime_argv:
+#         - java
+#         - -version
+#       preflight_runtime_match: version "21
+# --------------------------------------------------------------------------------------------------
+- name: Preflight | Comprobar el runtime en Linux
+  when: "'windows' not in group_names"
+  block:
+    - name: Preflight | Ejecutar el comando de versión
+      ansible.builtin.command:
+        argv: "{{ preflight_runtime_argv }}"
+      register: __preflight_runtime
+      check_mode: false
+      changed_when: false
+
+    - name: Preflight | Exigir la salida esperada
+      ansible.builtin.assert:
+        that: preflight_runtime_match in (__preflight_runtime.stdout ~ __preflight_runtime.stderr)
+        fail_msg: "La salida de {{ preflight_runtime_argv | join(' ') }} no contiene '{{ preflight_runtime_match }}'."
+        quiet: true
+
+- name: Preflight | Comprobar el runtime en Windows
+  ansible.builtin.include_tasks: runtime_windows.yml
+  when: "'windows' in group_names"

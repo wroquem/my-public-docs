@@ -1,0 +1,50 @@
+---
+# --------------------------------------------------------------------------------------------------
+# file_ops | copy_remote: Copia un archivo dentro del propio nodo; falla si el origen no existe.
+#
+# Cuándo usarla: Para copiar un archivo que ya está en el nodo a otra ruta del mismo nodo.
+# Cómo funciona: Copia dentro del nodo. Comprueba antes que el origen exista para fallar con un mensaje claro.
+#   Con file_ops_validate el archivo se valida sobre un temporal antes de reemplazar el destino.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: file_ops_src, file_ops_dest
+#   Opcionales: file_ops_owner, file_ops_group, file_ops_mode, file_ops_validate
+# Salida: file_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Copiar la configuración base a la release
+#     ansible.builtin.include_role:
+#       name: file_ops
+#       tasks_from: copy_remote
+#     vars:
+#       file_ops_src: /opt/apps/pagos-api/config/application.yml
+#       file_ops_dest: /opt/apps/pagos-api/releases/1.4.2/application.yml
+#       file_ops_owner: pagos
+#       file_ops_group: pagos
+#       file_ops_mode: '0640'
+# --------------------------------------------------------------------------------------------------
+- name: File_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: File_ops | Comprobar que el origen existe
+  ansible.builtin.stat:
+    path: "{{ file_ops_src }}"
+  register: __file_ops_src_stat
+  check_mode: false
+
+- name: File_ops | Exigir el origen
+  ansible.builtin.assert:
+    that: __file_ops_src_stat.stat.exists
+    fail_msg: "El origen {{ file_ops_src }} no existe en el nodo."
+    quiet: true
+
+- name: File_ops | Copiar dentro del nodo
+  ansible.builtin.copy:
+    src: "{{ file_ops_src }}"
+    dest: "{{ file_ops_dest }}"
+    remote_src: true
+    owner: "{{ file_ops_owner | default(omit) }}"
+    group: "{{ file_ops_group | default(omit) }}"
+    mode: "{{ file_ops_mode | default(omit) }}"
+    validate: "{{ file_ops_validate | default(omit) }}"
+  register: file_ops_result

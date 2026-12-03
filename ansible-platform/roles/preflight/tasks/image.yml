@@ -1,0 +1,120 @@
+---
+# --------------------------------------------------------------------------------------------------
+# preflight | image: Comprueba que la imagen existe en el registro y que su digest es el esperado.
+#
+# Cuándo usarla: Al inicio de una estrategia de Kubernetes, para comprobar que la imagen existe en el registro y
+#   tiene el digest que se va a desplegar.
+# Cómo funciona: Obtiene las credenciales con image_credentials_<tipo>.yml (ECR, ACR y GAR con su CLI; generic,
+#   OCIR y OpenShift con usuario y clave), hace el desafío de token del registro (Bearer o Basic según
+#   WWW-Authenticate) y pide el manifiesto con HEAD; compara el cabezal Docker-Content-Digest con el digest
+#   esperado. Solo lee; corre también en --check.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: preflight_image_ref, preflight_image_registry_type
+#   Opcionales: preflight_image_digest, preflight_image_username, preflight_image_password,
+#     preflight_image_region, preflight_image_ca_path, preflight_http_timeout
+# Salida: Ninguna; falla si la imagen no existe o su digest no es el esperado.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Comprobar la imagen en el registro
+#     ansible.builtin.include_role:
+#       name: preflight
+#       tasks_from: image
+#     vars:
+#       preflight_image_ref: 123456789012.dkr.ecr.us-east-1.amazonaws.com/pagos/pagos-api:1.4.2
+#       preflight_image_digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+#       preflight_image_registry_type: ecr
+#       preflight_image_region: us-east-1
+# --------------------------------------------------------------------------------------------------
+- name: Preflight | Exigir un nodo Linux
+  ansible.builtin.assert:
+    that: "'windows' not in group_names"
+    fail_msg: "preflight image no aplica en Windows: las imágenes de contenedor (Podman) son solo de Linux."
+    quiet: true
+
+- name: Preflight | Validar entradas
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Preflight | Separar registro, repositorio y referencia
+  ansible.builtin.set_fact:
+    __preflight_img_registry: "{{ preflight_image_ref.split('/')[0] }}"
+    __preflight_img_repo: "{{ (preflight_image_ref.split('/')[1:] | join('/')).split('@')[0] | regex_replace(':[^:/]+$', '') }}"
+    __preflight_img_reference: >-
+      {{ preflight_image_ref.split('@')[1] if '@' in preflight_image_ref
+         else (preflight_image_ref.split('/')[-1].split(':')[1] if ':' in preflight_image_ref.split('/')[-1] else 'latest') }}
+    __preflight_img_expected: >-
+      {{ preflight_image_ref.split('@')[1] if '@' in preflight_image_ref
+         else (preflight_image_digest if preflight_image_digest is defined else '') }}
+    __preflight_img_timeout: >-
+      {{ preflight_http_timeout if preflight_http_timeout is defined
+         else __preflight_specs.argument_specs.image.options.preflight_http_timeout.default }}
+
+- name: Preflight | Exigir un digest con el que comparar
+  ansible.builtin.assert:
+    that: __preflight_img_expected | length > 0
+    fail_msg: "{{ preflight_image_ref }} es un tag: indique preflight_image_digest."
+    quiet: true
+
+- name: Preflight | Obtener las credenciales del registro
+  ansible.builtin.include_tasks: "image_credentials_{{ preflight_image_registry_type }}.yml"
+
+- name: Preflight | Pedir el manifiesto sin autenticación
+  ansible.builtin.uri:
+    url: "https://{{ __preflight_img_registry }}/v2/{{ __preflight_img_repo }}/manifests/{{ __preflight_img_reference }}"
+    method: HEAD
+    headers:
+      Accept: "{{ __preflight_image_accept }}"
+    ca_path: "{{ preflight_image_ca_path | default(omit) }}"
+    timeout: "{{ __preflight_img_timeout }}"
+    status_code: [200, 401]
+  register: __preflight_img_probe
+  check_mode: false
+
+- name: Preflight | Pedir el token del registro
+  ansible.builtin.uri:
+    url: >-
+      {{ __preflight_img_challenge | regex_search('realm="([^"]+)"', '\1') | first }}?service={{
+      (__preflight_img_challenge | regex_search('service="([^"]+)"', '\1') or ['']) | first | urlencode }}&scope={{
+      ('repository:' ~ __preflight_img_repo ~ ':pull') | urlencode }}
+    method: GET
+    url_username: "{{ __preflight_img_user if __preflight_img_user | length > 0 else omit }}"
+    url_password: "{{ __preflight_img_pass if __preflight_img_user | length > 0 else omit }}"
+    force_basic_auth: "{{ __preflight_img_user | length > 0 }}"
+    ca_path: "{{ preflight_image_ca_path | default(omit) }}"
+    timeout: "{{ __preflight_img_timeout }}"
+  vars:
+    __preflight_img_challenge: "{{ __preflight_img_probe.www_authenticate }}"
+  register: __preflight_img_token
+  no_log: true
+  check_mode: false
+  when:
+    - __preflight_img_probe.status == 401
+    - __preflight_img_probe.www_authenticate is match('Bearer ')
+
+- name: Preflight | Pedir el manifiesto autenticado
+  ansible.builtin.uri:
+    url: "https://{{ __preflight_img_registry }}/v2/{{ __preflight_img_repo }}/manifests/{{ __preflight_img_reference }}"
+    method: HEAD
+    headers: >-
+      {{ {'Accept': __preflight_image_accept}
+         | combine({'Authorization': 'Bearer ' ~ __preflight_img_token.json.get('token', __preflight_img_token.json.get('access_token', ''))}
+                   if __preflight_img_token is not skipped else {}) }}
+    url_username: "{{ __preflight_img_user if (__preflight_img_token is skipped and __preflight_img_user | length > 0) else omit }}"
+    url_password: "{{ __preflight_img_pass if (__preflight_img_token is skipped and __preflight_img_user | length > 0) else omit }}"
+    force_basic_auth: "{{ __preflight_img_token is skipped and __preflight_img_user | length > 0 }}"
+    ca_path: "{{ preflight_image_ca_path | default(omit) }}"
+    timeout: "{{ __preflight_img_timeout }}"
+    status_code: [200]
+  register: __preflight_img_manifest
+  no_log: true
+  check_mode: false
+  when: __preflight_img_probe.status == 401
+
+- name: Preflight | Exigir el digest esperado
+  ansible.builtin.assert:
+    that: __preflight_img_digest == __preflight_img_expected
+    fail_msg: "{{ preflight_image_ref }} tiene digest {{ __preflight_img_digest }}; se esperaba {{ __preflight_img_expected }}."
+    quiet: true
+  vars:
+    __preflight_img_digest: >-
+      {{ (__preflight_img_manifest if __preflight_img_probe.status == 401 else __preflight_img_probe).docker_content_digest }}

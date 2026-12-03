@@ -1,0 +1,57 @@
+---
+# Valida los patrones y el contrato que argument_specs no puede expresar. Las opciones de cada
+# backend las exige el propio archivo del backend.
+- name: Secrets_ops | Exigir un nombre de fact válido
+  ansible.builtin.assert:
+    that: "secrets_ops_fact is match('^[a-z_][a-z0-9_]*$')"
+    fail_msg: "secrets_ops_fact debe cumplir ^[a-z_][a-z0-9_]*$."
+    quiet: true
+
+- name: Secrets_ops | Exigir nombres estándar válidos y presentes en el mapa
+  ansible.builtin.assert:
+    that:
+      - item is match('^[a-z][a-z0-9_]*$')
+      - item in secrets_ops_map
+    fail_msg: "Secreto '{{ item }}': el nombre debe cumplir ^[a-z][a-z0-9_]*$ y estar en secrets_ops_map."
+    quiet: true
+  loop: "{{ secrets_ops_names }}"
+
+- name: Secrets_ops | Exigir nombres estándar únicos y al menos uno
+  ansible.builtin.assert:
+    that:
+      - secrets_ops_names | length > 0
+      - secrets_ops_names | unique | length == secrets_ops_names | length
+    fail_msg: secrets_ops_names no puede estar vacío ni repetir nombres.
+    quiet: true
+
+- name: Secrets_ops | Exigir ubicaciones válidas en el mapa
+  ansible.builtin.assert:
+    that:
+      - secrets_ops_map[__secrets_ops_name] is mapping
+      - secrets_ops_map[__secrets_ops_name].path is defined
+      - secrets_ops_map[__secrets_ops_name].path is string
+      - secrets_ops_map[__secrets_ops_name].path is match('^[A-Za-z0-9][A-Za-z0-9/_.-]*#[A-Za-z0-9_.-]+$')
+      - >-
+        secrets_ops_map[__secrets_ops_name].backends is not defined
+        or (secrets_ops_map[__secrets_ops_name].backends is mapping
+            and secrets_ops_map[__secrets_ops_name].backends | dict2items | map(attribute='key')
+                | reject('in', ['ansible_vault', 'infisical', 'openbao', 'cyberark']) | list | length == 0
+            and secrets_ops_map[__secrets_ops_name].backends | dict2items | map(attribute='value')
+                | reject('match', '^[A-Za-z0-9][A-Za-z0-9/_.-]*#[A-Za-z0-9_.-]+$') | list | length == 0)
+    fail_msg: >-
+      secrets_ops_map['{{ __secrets_ops_name }}'] necesita path (ruta#clave) y, opcionalmente, backends
+      (gestor -> ruta#clave) solo con gestores conocidos.
+    quiet: true
+  loop: "{{ secrets_ops_names }}"
+  loop_control:
+    loop_var: __secrets_ops_name
+
+- name: Secrets_ops | Exigir una cadena de gestores sin repetidos y con sus opciones
+  ansible.builtin.assert:
+    that:
+      - ([secrets_ops_backend] + secrets_ops_fallback) | unique | length == secrets_ops_fallback | length + 1
+      - ([secrets_ops_backend] + secrets_ops_fallback) | reject('in', secrets_ops_backend_options) | list | length == 0
+    fail_msg: >-
+      Cadena {{ ([secrets_ops_backend] + secrets_ops_fallback) | join(' -> ') }}: sin gestores repetidos y con
+      las opciones de cada uno en secrets_ops_backend_options.
+    quiet: true

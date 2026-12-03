@@ -1,0 +1,79 @@
+---
+# Backend Ansible Vault: un YAML cifrado con ansible-vault con una clave secrets cuyo valor mapea
+# cada ruta a un mapa clave -> valor. include_vars lo descifra en el control node con la
+# contraseña de --vault-password-file (un script o una variable de entorno, nunca el repo).
+# Caído (el archivo no existe): pasa al siguiente gestor. No se puede descifrar (contraseña
+# inválida o ausente): falla en el acto. Ruta o clave ausente: queda pendiente.
+- name: Secrets_ops | Exigir las opciones del backend ansible_vault
+  ansible.builtin.assert:
+    that:
+      - secrets_ops_backend_options.ansible_vault is mapping
+      - secrets_ops_backend_options.ansible_vault.file is defined
+      - secrets_ops_backend_options.ansible_vault.file is match('^/')
+    fail_msg: El backend ansible_vault necesita en secrets_ops_backend_options.ansible_vault file (ruta absoluta del YAML cifrado).
+    quiet: true
+
+- name: Secrets_ops | Comprobar el archivo de Vault
+  ansible.builtin.stat:
+    path: "{{ secrets_ops_backend_options.ansible_vault.file }}"
+    get_checksum: false
+  register: __secrets_ops_vault_stat
+  delegate_to: localhost
+  become: false
+  check_mode: false
+  no_log: true
+
+- name: Secrets_ops | Descifrar el archivo de Vault
+  ansible.builtin.include_vars:
+    file: "{{ secrets_ops_backend_options.ansible_vault.file }}"
+    name: __secrets_ops_vault
+  register: __secrets_ops_vault_load
+  failed_when: false
+  when: __secrets_ops_vault_stat.stat.exists
+  no_log: true
+
+# Con failed_when: false el resultado no queda como fallido: include_vars deja el motivo del error
+# en message, que solo existe si no pudo cargar el archivo.
+- name: Secrets_ops | Ver si el archivo de Vault se descifró
+  ansible.builtin.set_fact:
+    __secrets_ops_decrypted: "{{ not __secrets_ops_vault_stat.stat.exists or __secrets_ops_vault_load.message is not defined }}"
+  no_log: true
+
+# Sin no_log para que el error se vea: solo nombra el archivo.
+- name: Secrets_ops | Exigir que el archivo de Vault se pueda descifrar
+  ansible.builtin.assert:
+    that: __secrets_ops_decrypted | bool
+    fail_msg: >-
+      Ansible Vault no pudo descifrar {{ secrets_ops_backend_options.ansible_vault.file }} (contraseña inválida o
+      ausente). Una credencial inválida no pasa al gestor de respaldo.
+    quiet: true
+
+# El contenido se toma del resultado registrado de include_vars, no de la variable que crea: la
+# limpieza de abajo es un set_fact, que tiene más precedencia que include_vars, y en una segunda
+# lectura en el mismo play dejaría __secrets_ops_vault vacío (0 secretos resueltos).
+- name: Secrets_ops | Normalizar el contenido de Vault
+  ansible.builtin.set_fact:
+    __secrets_ops_found: >-
+      {{ __secrets_ops_found | combine({item.key:
+           __secrets_ops_vault_data.secrets[item.value.split('#')[0]][item.value.split('#')[1]] | string}) }}
+  vars:
+    __secrets_ops_vault_data: >-
+      {{ __secrets_ops_vault_load.ansible_facts.__secrets_ops_vault
+         if __secrets_ops_vault_load.ansible_facts.__secrets_ops_vault is defined else {} }}
+  loop: "{{ __secrets_ops_requests | dict2items }}"
+  when:
+    - __secrets_ops_vault_stat.stat.exists
+    - __secrets_ops_vault_data.secrets is defined
+    - item.value.split('#')[0] in __secrets_ops_vault_data.secrets
+    - item.value.split('#')[1] in __secrets_ops_vault_data.secrets[item.value.split('#')[0]]
+    - __secrets_ops_vault_data.secrets[item.value.split('#')[0]][item.value.split('#')[1]] | string | length > 0
+  no_log: true
+
+- name: Secrets_ops | Anotar el estado de Vault y olvidar el contenido descifrado
+  ansible.builtin.set_fact:
+    __secrets_ops_status: >-
+      {{ 'ok' if __secrets_ops_vault_stat.stat.exists else 'no disponible (no existe el archivo)' }},
+      {{ __secrets_ops_found | length }} de {{ __secrets_ops_requests | length }}
+    __secrets_ops_vault: {}
+    __secrets_ops_vault_load: {}
+  no_log: true

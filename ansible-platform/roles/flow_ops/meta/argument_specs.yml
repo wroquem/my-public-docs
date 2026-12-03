@@ -1,0 +1,87 @@
+---
+argument_specs:
+  wait_port:
+    short_description: Espera a que un puerto TCP quede abierto o cerrado.
+    author:
+      - Equipo de plataforma
+    options:
+      flow_ops_host:
+        type: str
+        required: true
+        description: Host que se comprueba..
+      flow_ops_port:
+        type: int
+        required: true
+        description: Puerto TCP.
+      flow_ops_state:
+        type: str
+        required: false
+        description: Estado esperado del puerto. Si se omite no se envía al módulo y rige su valor por defecto.
+        choices:
+          - started
+          - stopped
+      flow_ops_timeout:
+        type: int
+        required: true
+        description: Segundos máximos de espera.
+  wait_path:
+    short_description: Espera a que una ruta exista o desaparezca.
+    author:
+      - Equipo de plataforma
+    options:
+      flow_ops_path:
+        type: path
+        required: true
+        description: 'Ruta que se espera. Patrón: ^/ (ruta absoluta).'
+      flow_ops_state:
+        type: str
+        required: false
+        description: Estado esperado de la ruta. Si se omite no se envía al módulo y rige su valor por defecto.
+        choices:
+          - present
+          - absent
+      flow_ops_timeout:
+        type: int
+        required: true
+        description: Segundos máximos de espera.
+  http_health:
+    short_description: Reintenta una petición GET hasta que el estado y el contenido sean los esperados; falla si no lo logra.
+    author:
+      - Equipo de plataforma
+    options:
+      flow_ops_url:
+        type: str
+        required: true
+        description: 'URL que se consulta. Patrón: ^https?://.'
+      flow_ops_status_code:
+        type: list
+        required: true
+        description: Códigos de estado aceptados.
+        elements: int
+      flow_ops_content:
+        type: str
+        required: false
+        description: Texto que debe contener la respuesta.
+      flow_ops_content_exact:
+        type: bool
+        required: false
+        description: Si es true la respuesta (sin espacios en los extremos) debe ser igual a content. Si se omite, basta con que la respuesta
+          contenga content.
+      flow_ops_retries:
+        type: int
+        required: true
+        description: Intentos adicionales tras el primero.
+      flow_ops_delay:
+        type: int
+        required: true
+        description: Segundos entre intentos.
+      flow_ops_timeout:
+        type: int
+        required: false
+        description: Segundos de espera por petición. Si se omite no se envía al módulo y rige su valor por defecto.
+      flow_ops_ca_path:
+        type: path
+        required: false
+        description: >-
+          CA con la que se valida el certificado de una URL https (por ejemplo, la CA interna). Si se omite no
+          se envía al módulo y rige su valor por defecto.

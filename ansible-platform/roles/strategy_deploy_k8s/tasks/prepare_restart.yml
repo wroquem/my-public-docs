@@ -1,0 +1,21 @@
+---
+- name: Strategy_deploy_k8s | Consultar carga destinada al reinicio
+  ansible.builtin.include_role:
+    name: k8s_ops
+    tasks_from: info
+    apply:
+      no_log: true
+  vars:
+    k8s_ops_connection: "{{ k8s_ops_session }}"
+    k8s_ops_kind: "{{ __target.kind }}"
+    k8s_ops_api_version: apps/v1
+    k8s_ops_name: "{{ __target.name }}"
+    k8s_ops_namespace: "{{ __target.namespace }}"
+  no_log: true
+- name: Strategy_deploy_k8s | Guardar carga destinada al reinicio
+  ansible.builtin.set_fact:
+    __strategy_deploy_k8s_restart_previous: >-
+      {{ __strategy_deploy_k8s_restart_previous + [{'object': __target | combine({'apiVersion': 'apps/v1'}),
+      'previous': k8s_ops_result.resources[0]}] }}
+  when: k8s_ops_result.resources | length > 0
+  no_log: true

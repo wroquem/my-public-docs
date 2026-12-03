@@ -1,0 +1,18 @@
+---
+# Valores propios del destino ocp-dev-demo (ejemplos genéricos).
+strategy_deploy_k8s_cluster: ocp-dev-demo
+strategy_deploy_k8s_api_url: https://api.ocp-dev.example.com:6443
+strategy_deploy_k8s_environment: dev
+
+# Qué secretos se piden y dónde viven en Vault (ruta#clave). Solo se declaran nombres y rutas;
+# los valores se leen en la corrida y no se imprimen.
+strategy_deploy_k8s_secrets: [token]
+strategy_deploy_k8s_secrets_map:
+  token:
+    path: apps/ocp-dev-demo/serviceaccount#token
+
+# Opcionales (ver meta/argument_specs.yml del rol):
+# strategy_deploy_k8s_ca_path: /etc/pki/ca-trust/source/anchors/ocp-ca.pem
+# strategy_deploy_k8s_health_url: https://app-demo.apps.ocp-dev.example.com/health
+# strategy_deploy_k8s_health_retries: 10
+# strategy_deploy_k8s_health_delay: 6

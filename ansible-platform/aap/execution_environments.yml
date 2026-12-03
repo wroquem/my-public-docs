@@ -1,0 +1,8 @@
+---
+# Execution environment registrado en AAP: la imagen construida con
+# execution-environment/execution-environment.yml.
+controller_execution_environments:
+  - name: ee-deploy-k8s
+    description: EE con kubernetes.core y community.okd para strategy_deploy_k8s
+    image: registry.example.com/ee/ee-deploy-k8s:1.0.0
+    pull: missing

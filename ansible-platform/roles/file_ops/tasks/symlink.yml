@@ -1,0 +1,34 @@
+---
+# --------------------------------------------------------------------------------------------------
+# file_ops | symlink: Crea o reemplaza un enlace simbólico de forma atómica.
+#
+# Cuándo usarla: Para crear o cambiar un enlace simbólico (por ejemplo un enlace estable a la carpeta de logs).
+# Cómo funciona: Crea o reemplaza el enlace; file state=link lo reemplaza de forma atómica, sin ventana sin
+#   enlace.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: file_ops_src, file_ops_dest
+#   Opcionales: file_ops_force, file_ops_notify
+# Salida: file_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Enlazar la carpeta de logs
+#     ansible.builtin.include_role:
+#       name: file_ops
+#       tasks_from: symlink
+#     vars:
+#       file_ops_src: /opt/apps/pagos-api/logs
+#       file_ops_dest: /var/log/pagos-api
+#       file_ops_force: true
+# --------------------------------------------------------------------------------------------------
+- name: File_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: File_ops | Crear el enlace simbólico
+  ansible.builtin.file:
+    src: "{{ file_ops_src }}"
+    dest: "{{ file_ops_dest }}"
+    state: link
+    force: "{{ file_ops_force | default(omit) }}"
+  notify: "{{ file_ops_notify | default(omit) }}"
+  register: file_ops_result

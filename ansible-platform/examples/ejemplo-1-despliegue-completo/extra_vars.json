@@ -1,0 +1,8 @@
+{
+  "target": "ocp-dev-demo",
+  "app_name": "app-demo",
+  "namespace": "demo",
+  "artifact_url": "https://artifacts.example.com/generic/app-demo/1.0.0/manifests.tar.gz",
+  "artifact_sha256": "776cdd2b846da633a4ac8f91584cb2842b3653a30f5b05d90862a4937ff98376",
+  "k8s_manifest_kinds": ["ConfigMap", "Deployment", "Service", "Route"]
+}

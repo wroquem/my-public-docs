@@ -1,0 +1,58 @@
+---
+- name: Strategy_deploy_k8s | Crear directorio renderizado
+  ansible.builtin.include_role:
+    name: file_ops
+    tasks_from: mkdir
+  vars:
+    file_ops_paths:
+      - "{{ (__strategy_deploy_k8s_dir ~ '/renderizado/' ~ (__object.file | relpath(__strategy_deploy_k8s_dir ~ '/extraido'))) | dirname }}"
+    file_ops_mode: '0700'
+- name: Strategy_deploy_k8s | Renderizar manifiesto
+  ansible.builtin.include_role:
+    name: template_ops
+    tasks_from: render
+    apply:
+      no_log: true
+  vars:
+    template_ops_src: "{{ __object.file }}"
+    template_ops_dest: "{{ __strategy_deploy_k8s_dir }}/renderizado/{{ __object.file | relpath(__strategy_deploy_k8s_dir ~ '/extraido') }}"
+    template_ops_mode: '0600'
+    template_ops_secret: true
+  no_log: true
+- name: Strategy_deploy_k8s | Leer documento renderizado
+  ansible.builtin.set_fact:
+    __strategy_deploy_k8s_definition: >-
+      {{ (lookup('ansible.builtin.file', __strategy_deploy_k8s_dir ~ '/renderizado/' ~ (__object.file |
+      relpath(__strategy_deploy_k8s_dir ~ '/extraido'))) | from_yaml_all | list)[__object.index] }}
+  no_log: true
+- name: Strategy_deploy_k8s | Verificar identidad renderizada
+  ansible.builtin.assert:
+    that:
+      - __strategy_deploy_k8s_definition.kind == __object.kind
+      - __strategy_deploy_k8s_definition.apiVersion == __object.apiVersion
+      - __strategy_deploy_k8s_definition.metadata.name == __object.name
+      - >-
+        (__strategy_deploy_k8s_definition.metadata.namespace if __strategy_deploy_k8s_definition.metadata.namespace is defined
+        else namespace) == __object.namespace
+    fail_msg: La identidad del manifiesto cambió al renderizar.
+    quiet: true
+- name: Strategy_deploy_k8s | Consultar estado anterior
+  ansible.builtin.include_role:
+    name: k8s_ops
+    tasks_from: info
+    apply:
+      no_log: true
+  vars:
+    k8s_ops_connection: "{{ k8s_ops_session }}"
+    k8s_ops_kind: "{{ __object.kind }}"
+    k8s_ops_api_version: "{{ __object.apiVersion }}"
+    k8s_ops_name: "{{ __object.name }}"
+    k8s_ops_namespace: "{{ __object.namespace }}"
+  no_log: true
+- name: Strategy_deploy_k8s | Conservar estado anterior
+  ansible.builtin.set_fact:
+    __strategy_deploy_k8s_prepared: >-
+      {{ __strategy_deploy_k8s_prepared + [{'object': __object, 'group': __group,
+      'definition': __strategy_deploy_k8s_definition, 'previous': (k8s_ops_result.resources[0]
+      if k8s_ops_result.resources | length else {})}] }}
+  no_log: true

@@ -1,0 +1,57 @@
+---
+# --------------------------------------------------------------------------------------------------
+# k8s_ops | apply: Aplica (server-side apply, field manager ansible) o borra manifiestos.
+#
+# Cuándo usarla: Para aplicar los manifiestos de la aplicación (Deployment, Service, Route) con la imagen por
+#   digest.
+# Cómo funciona: Exige exactamente una fuente (definition, src o template) y aplica con kubernetes.core.k8s en
+#   server-side apply con field manager ansible (idempotente: sin diferencias no cambia nada). Con state absent
+#   borra los recursos. En --check el módulo predice el cambio.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: k8s_ops_connection, k8s_ops_namespace
+#   Opcionales: k8s_ops_definition, k8s_ops_src, k8s_ops_template, k8s_ops_state, k8s_ops_force_conflicts,
+#     k8s_ops_wait, k8s_ops_wait_timeout
+# Salida: k8s_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Aplicar los manifiestos
+#     ansible.builtin.include_role:
+#       name: k8s_ops
+#       tasks_from: apply
+#     vars:
+#       k8s_ops_connection: '{{ k8s_ops_session }}'
+#       k8s_ops_namespace: pagos
+#       k8s_ops_template: /opt/ansible/manifiestos/pagos-api.yml.j2
+# --------------------------------------------------------------------------------------------------
+- name: K8s_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: K8s_ops | Exigir una sola fuente de manifiestos
+  ansible.builtin.assert:
+    that: ([k8s_ops_definition is defined, k8s_ops_src is defined, k8s_ops_template is defined] | select | list | length) == 1
+    fail_msg: "Indique exactamente una de k8s_ops_definition, k8s_ops_src o k8s_ops_template."
+    quiet: true
+
+- name: K8s_ops | Aplicar los manifiestos
+  kubernetes.core.k8s:
+    host: "{{ k8s_ops_connection.host | default(omit) }}"
+    api_key: "{{ k8s_ops_connection.api_key | default(omit) }}"
+    ca_cert: "{{ k8s_ops_connection.ca_cert | default(omit) }}"
+    client_cert: "{{ k8s_ops_connection.client_cert | default(omit) }}"
+    client_key: "{{ k8s_ops_connection.client_key | default(omit) }}"
+    kubeconfig: "{{ k8s_ops_connection.kubeconfig | default(omit) }}"
+    validate_certs: true
+    namespace: "{{ k8s_ops_namespace }}"
+    definition: "{{ k8s_ops_definition | default(omit) }}"
+    src: "{{ k8s_ops_src | default(omit) }}"
+    template: "{{ k8s_ops_template | default(omit) }}"
+    state: "{{ k8s_ops_state | default(omit) }}"
+    apply: "{{ k8s_ops_state is not defined or k8s_ops_state == 'present' }}"
+    server_side_apply:
+      field_manager: ansible
+      force_conflicts: "{{ k8s_ops_force_conflicts | default(omit) }}"
+    wait: "{{ k8s_ops_wait | default(omit) }}"
+    wait_timeout: "{{ k8s_ops_wait_timeout | default(omit) }}"
+  register: k8s_ops_result
+  no_log: true

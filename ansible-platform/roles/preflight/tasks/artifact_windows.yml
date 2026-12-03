@@ -1,0 +1,33 @@
+---
+# Adaptador Windows de artifact: HEAD al artefacto y lectura de <url>.sha256 desde el nodo con win_uri.
+- name: Preflight | Comprobar que el artefacto existe desde Windows
+  ansible.windows.win_uri:
+    url: "{{ preflight_artifact_url }}"
+    method: HEAD
+    timeout: "{{ __preflight_effective_http_timeout }}"
+  vars:
+    __preflight_effective_http_timeout: >-
+      {{ preflight_http_timeout if preflight_http_timeout is defined
+         else __preflight_specs.argument_specs.artifact.options.preflight_http_timeout.default }}
+  check_mode: false
+  changed_when: false
+
+- name: Preflight | Leer el checksum publicado desde Windows
+  ansible.windows.win_uri:
+    url: "{{ preflight_artifact_url }}.sha256"
+    method: GET
+    return_content: true
+    timeout: "{{ __preflight_effective_http_timeout }}"
+  vars:
+    __preflight_effective_http_timeout: >-
+      {{ preflight_http_timeout if preflight_http_timeout is defined
+         else __preflight_specs.argument_specs.artifact.options.preflight_http_timeout.default }}
+  register: __preflight_win_published
+  check_mode: false
+  changed_when: false
+
+- name: Preflight | Exigir que el checksum publicado coincida en Windows
+  ansible.builtin.assert:
+    that: (__preflight_win_published.content | trim | split | first) == preflight_artifact_checksum
+    fail_msg: "El checksum publicado en {{ preflight_artifact_url }}.sha256 no coincide con el declarado."
+    quiet: true

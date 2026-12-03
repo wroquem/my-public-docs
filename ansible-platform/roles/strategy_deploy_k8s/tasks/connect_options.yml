@@ -1,0 +1,41 @@
+---
+- name: Strategy_deploy_k8s | Preparar token de conexión  # noqa: var-naming[no-role-prefix]
+  no_log: true
+  ansible.builtin.set_fact:
+    k8s_ops_token: >-
+      {{ (__strategy_deploy_k8s_secrets.token if __strategy_deploy_k8s_secrets.token is defined and
+      __strategy_deploy_k8s_secrets.token else lookup('ansible.builtin.env', 'K8S_AUTH_API_KEY')) }}
+  when: strategy_deploy_k8s_auth == 'token'
+- name: Strategy_deploy_k8s | Preparar CA de conexión  # noqa: var-naming[no-role-prefix]
+  no_log: true
+  ansible.builtin.set_fact:
+    k8s_ops_ca_path: "{{ strategy_deploy_k8s_ca_path }}"
+  when: strategy_deploy_k8s_ca_path is defined
+- name: Strategy_deploy_k8s | Preparar certificado de conexión  # noqa: var-naming[no-role-prefix]
+  no_log: true
+  ansible.builtin.set_fact:
+    k8s_ops_client_cert: "{{ strategy_deploy_k8s_client_cert }}"
+  when: strategy_deploy_k8s_client_cert is defined
+- name: Strategy_deploy_k8s | Preparar clave de conexión  # noqa: var-naming[no-role-prefix]
+  no_log: true
+  ansible.builtin.set_fact:
+    k8s_ops_client_key: >-
+      {{ (__strategy_deploy_k8s_secrets.client_key if __strategy_deploy_k8s_secrets.client_key is defined and
+      __strategy_deploy_k8s_secrets.client_key else lookup('ansible.builtin.env', 'K8S_AUTH_KEY_FILE')) }}
+  when: >-
+    ((__strategy_deploy_k8s_secrets.client_key if __strategy_deploy_k8s_secrets.client_key is defined and
+      __strategy_deploy_k8s_secrets.client_key else lookup('ansible.builtin.env', 'K8S_AUTH_KEY_FILE'))) | length > 0
+- name: Strategy_deploy_k8s | Preparar usuario de conexión  # noqa: var-naming[no-role-prefix]
+  no_log: true
+  ansible.builtin.set_fact:
+    k8s_ops_username: "{{ strategy_deploy_k8s_username }}"
+  when: strategy_deploy_k8s_username is defined
+- name: Strategy_deploy_k8s | Preparar contraseña de conexión  # noqa: var-naming[no-role-prefix]
+  no_log: true
+  ansible.builtin.set_fact:
+    k8s_ops_password: >-
+      {{ (__strategy_deploy_k8s_secrets.password if __strategy_deploy_k8s_secrets.password is defined and
+      __strategy_deploy_k8s_secrets.password else lookup('ansible.builtin.env', 'K8S_AUTH_PASSWORD')) }}
+  when: >-
+    ((__strategy_deploy_k8s_secrets.password if __strategy_deploy_k8s_secrets.password is defined and
+      __strategy_deploy_k8s_secrets.password else lookup('ansible.builtin.env', 'K8S_AUTH_PASSWORD'))) | length > 0

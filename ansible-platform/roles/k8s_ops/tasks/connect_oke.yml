@@ -1,0 +1,19 @@
+---
+# Adaptador OKE: oci ce cluster generate-token (kubeconfig v2.0.0) con instance principal o con la API key del perfil OCI.
+# La sesión es un kubeconfig en memoria con un exec: el binario pide un token corto en cada llamada
+# y no se guarda ningún token.
+- name: K8s_ops | Armar el exec de oke
+  ansible.builtin.set_fact:
+    __k8s_ops_exec:
+      apiVersion: client.authentication.k8s.io/v1beta1
+      command: oci
+      args: >-
+        {{ ['ce', 'cluster', 'generate-token', '--cluster-id', k8s_ops_cluster_ref, '--region', k8s_ops_region]
+                    + (['--auth', 'instance_principal'] if k8s_ops_auth == 'exec_instance_principal' else []) }}
+      env: "{{ [] }}"
+      interactiveMode: Never
+      provideClusterInfo: false
+  no_log: true
+
+- name: K8s_ops | Armar el kubeconfig en memoria
+  ansible.builtin.import_tasks: connect_exec.yml

@@ -1,0 +1,35 @@
+---
+# Adaptador Windows de ports: los puertos deben estar libres salvo que los ocupe el propio servicio arrancado.
+- name: Preflight | Consultar el servicio en Windows
+  ansible.windows.win_service_info:
+    name: "{{ preflight_service }}"
+  register: __preflight_win_service
+  check_mode: false
+
+- name: Preflight | Comprobar cada puerto en Windows
+  ansible.windows.win_wait_for:
+    host: "{{ preflight_host }}"
+    port: "{{ __preflight_port }}"
+    state: stopped
+    timeout: "{{ __preflight_effective_port_timeout }}"
+  vars:
+    __preflight_effective_port_timeout: >-
+      {{ preflight_port_timeout if preflight_port_timeout is defined
+         else __preflight_specs.argument_specs.ports.options.preflight_port_timeout.default }}
+  loop: "{{ preflight_ports }}"
+  loop_control:
+    loop_var: __preflight_port
+  register: __preflight_win_ports
+  check_mode: false
+  failed_when: false
+  changed_when: false
+
+- name: Preflight | Exigir puertos libres o del servicio en Windows
+  ansible.builtin.assert:
+    that: >-
+      __preflight_win_ports.results | selectattr('failed') | list | length == 0
+      or (__preflight_win_service.services | length > 0 and __preflight_win_service.services[0].state == 'started')
+    fail_msg: >-
+      Hay puertos ocupados ({{ preflight_ports | join(', ') }}) y el servicio {{ preflight_service }}
+      no está arrancado, así que los ocupa otro proceso.
+    quiet: true

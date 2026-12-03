@@ -1,0 +1,99 @@
+---
+# --------------------------------------------------------------------------------------------------
+# postflight | command: Exige un texto en la salida de un comando de solo lectura.
+#
+# Cuándo usarla: Al final de la estrategia, para comprobar un comando de solo lectura.
+# Cómo funciona: Ejecuta el comando también en --check y compara su salida con el texto esperado. En Windows usa
+#   win_shell_ops (kind command); allí postflight_command_chdir es una ruta de Windows y
+#   postflight_command_become_user no aplica.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: postflight_command_argv, postflight_command_match
+#   Opcionales: postflight_command_exact_line, postflight_command_chdir, postflight_command_become_user
+# Salida: Ninguna; falla si la salida no contiene el texto esperado.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Verificar la versión instalada
+#     ansible.builtin.include_role:
+#       name: postflight
+#       tasks_from: command
+#     vars:
+#       postflight_command_argv:
+#         - nginx
+#         - -v
+#       postflight_command_match: nginx
+#       postflight_command_exact_line: false
+# --------------------------------------------------------------------------------------------------
+- name: Postflight | Ejecutar el comando de solo lectura
+  ansible.builtin.include_role:
+    name: shell_ops
+    tasks_from: run
+  vars:
+    shell_ops_kind: command
+    shell_ops_argv: "{{ postflight_command_argv }}"
+    shell_ops_readonly: true
+    shell_ops_changed_when: false
+  when:
+    - "'windows' not in group_names"
+    - postflight_command_chdir is not defined
+    - postflight_command_become_user is not defined
+
+- name: Postflight | Ejecutar el comando de solo lectura con directorio
+  ansible.builtin.include_role:
+    name: shell_ops
+    tasks_from: run
+  vars:
+    shell_ops_kind: command
+    shell_ops_argv: "{{ postflight_command_argv }}"
+    shell_ops_chdir: "{{ postflight_command_chdir }}"
+    shell_ops_readonly: true
+    shell_ops_changed_when: false
+  when:
+    - "'windows' not in group_names"
+    - postflight_command_chdir is defined
+    - postflight_command_become_user is not defined
+
+- name: Postflight | Ejecutar el comando de solo lectura con usuario
+  ansible.builtin.include_role:
+    name: shell_ops
+    tasks_from: run
+  vars:
+    shell_ops_kind: command
+    shell_ops_argv: "{{ postflight_command_argv }}"
+    shell_ops_become_user: "{{ postflight_command_become_user }}"
+    shell_ops_readonly: true
+    shell_ops_changed_when: false
+  when:
+    - "'windows' not in group_names"
+    - postflight_command_chdir is not defined
+    - postflight_command_become_user is defined
+
+- name: Postflight | Ejecutar el comando de solo lectura con directorio con usuario
+  ansible.builtin.include_role:
+    name: shell_ops
+    tasks_from: run
+  vars:
+    shell_ops_kind: command
+    shell_ops_argv: "{{ postflight_command_argv }}"
+    shell_ops_chdir: "{{ postflight_command_chdir }}"
+    shell_ops_become_user: "{{ postflight_command_become_user }}"
+    shell_ops_readonly: true
+    shell_ops_changed_when: false
+  when:
+    - "'windows' not in group_names"
+    - postflight_command_chdir is defined
+    - postflight_command_become_user is defined
+
+- name: Postflight | Exigir la salida esperada
+  when: "'windows' not in group_names"
+  ansible.builtin.assert:
+    that: >-
+      (postflight_command_match in (shell_ops_result.stdout_lines | map('trim') | list))
+      if (postflight_command_exact_line is defined and postflight_command_exact_line | bool) else
+      (postflight_command_match in (shell_ops_result.stdout ~ shell_ops_result.stderr))
+    fail_msg: "La salida del comando no contiene '{{ postflight_command_match }}'."
+    quiet: true
+
+- name: Postflight | Comprobar el comando en Windows
+  ansible.builtin.include_tasks: command_windows.yml
+  when: "'windows' in group_names"

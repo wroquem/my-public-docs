@@ -1,0 +1,28 @@
+---
+# Adaptador Windows: el mismo comando de solo lectura con win_shell_ops (kind command, sin intérprete).
+# postflight_command_become_user no aplica en Windows: la conexión ya define el usuario.
+- name: Postflight | Rechazar el usuario del comando en Windows
+  ansible.builtin.assert:
+    that: postflight_command_become_user is not defined
+    fail_msg: "postflight_command_become_user no aplica en Windows; el comando corre con el usuario de la conexión."
+    quiet: true
+
+- name: Postflight | Ejecutar el comando de solo lectura en Windows
+  ansible.builtin.include_role:
+    name: win_shell_ops
+    tasks_from: run
+  vars:
+    win_shell_ops_kind: command
+    win_shell_ops_argv: "{{ postflight_command_argv }}"
+    win_shell_ops_chdir: "{{ postflight_command_chdir | default(omit) }}"
+    win_shell_ops_readonly: true
+    win_shell_ops_changed_when: false
+
+- name: Postflight | Exigir la salida esperada en Windows
+  ansible.builtin.assert:
+    that: >-
+      (postflight_command_match in (win_shell_ops_result.stdout_lines | map('trim') | list))
+      if (postflight_command_exact_line is defined and postflight_command_exact_line | bool) else
+      (postflight_command_match in (win_shell_ops_result.stdout ~ win_shell_ops_result.stderr))
+    fail_msg: "La salida del comando no contiene '{{ postflight_command_match }}'."
+    quiet: true

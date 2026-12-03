@@ -1,0 +1,87 @@
+---
+# --------------------------------------------------------------------------------------------------
+# secrets_ops | read: Resuelve secretos por nombre estándar con una cadena ordenada de gestores (adaptador y
+#   resolver) y publica un fact normalizado (nombre -> valor) más el gestor que resolvió cada uno, sin imprimir
+#   valores.
+#
+# Cuándo usarla: Antes de escribir configuración con credenciales, para leer los secretos de la aplicación sin
+#   ponerlos en el YAML de valores.
+# Cómo funciona: Resolver + adaptadores. La cadena es secrets_ops_backend seguido de secrets_ops_fallback, en
+#   ese orden. Cada gestor vive en tasks/backends/<gestor>.yml: recibe los pendientes (__secrets_ops_requests,
+#   nombre -> ruta#clave de ese gestor) y deja __secrets_ops_found (nombre -> valor, solo lo que encontró) y
+#   __secrets_ops_status (texto sin valores). Un gestor caído, no configurado (Infisical sin sus variables de
+#   entorno) o sin la clave pasa al siguiente; una credencial o petición inválida falla en el acto dentro del
+#   backend. Todo lo que toca valores va con no_log.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: secrets_ops_backend, secrets_ops_fallback, secrets_ops_names, secrets_ops_map,
+#     secrets_ops_fact, secrets_ops_backend_options
+#   Opcionales: ninguna
+# Salida: El fact nombrado en secrets_ops_fact (nombre -> valor, nunca se imprime) y secrets_ops_sources (nombre
+#   -> gestor que lo resolvió).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Leer los secretos de la aplicación
+#     ansible.builtin.include_role:
+#       name: secrets_ops
+#       tasks_from: read
+#     vars:
+#       secrets_ops_backend: ansible_vault
+#       secrets_ops_fallback: []
+#       secrets_ops_names:
+#         - db_password
+#       secrets_ops_map:
+#         db_password:
+#           path: dev/pagos-api/db#password
+#       secrets_ops_fact: pagos_secrets
+#       secrets_ops_backend_options:
+#         ansible_vault:
+#           file: /srv/ansible/secretos/dev.vault.yml
+# --------------------------------------------------------------------------------------------------
+- name: Secrets_ops | Validar patrones, mapa y cadena
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Secrets_ops | Empezar sin valores
+  ansible.builtin.set_fact:
+    __secrets_ops_values: {}
+    __secrets_ops_sources: {}
+    __secrets_ops_trace: []
+  no_log: true
+
+- name: Secrets_ops | Resolver con cada gestor de la cadena, en orden
+  ansible.builtin.include_tasks: resolve.yml
+  loop: "{{ [secrets_ops_backend] + secrets_ops_fallback }}"
+  loop_control:
+    loop_var: __secrets_ops_current
+
+- name: Secrets_ops | Calcular los secretos que no resolvió ningún gestor
+  ansible.builtin.set_fact:
+    __secrets_ops_missing: "{{ secrets_ops_names | reject('in', __secrets_ops_values) | list }}"
+  no_log: true
+
+# Sin no_log para que el error se vea: solo nombra secretos y estados de los gestores.
+- name: Secrets_ops | Exigir todos los secretos
+  ansible.builtin.assert:
+    that: __secrets_ops_missing | length == 0
+    fail_msg: >-
+      Cadena {{ ([secrets_ops_backend] + secrets_ops_fallback) | join(' -> ') }}: faltan o están vacíos los
+      secretos {{ __secrets_ops_missing | join(', ') }} ({{ __secrets_ops_trace | join('; ') }}).
+    quiet: true
+
+- name: Secrets_ops | Publicar el fact normalizado y el origen de cada secreto
+  ansible.builtin.set_fact:
+    "{{ secrets_ops_fact }}": "{{ __secrets_ops_values }}"
+    secrets_ops_sources: "{{ __secrets_ops_sources }}"
+  no_log: true
+
+# Origen (nombre -> gestor), nunca el valor: queda en la salida, en el log y en la traza de
+# OpenTelemetry. Las estrategias lo pasan a deploy_record (secretos_origen).
+- name: Secrets_ops | Informar qué gestor resolvió cada secreto
+  ansible.builtin.debug:
+    msg: "secrets_ops origen: {{ secrets_ops_sources | dictsort | map('join', '=') | join(', ') }}"
+
+- name: Secrets_ops | Borrar las copias internas
+  ansible.builtin.set_fact:
+    __secrets_ops_values: {}
+    __secrets_ops_found: {}
+  no_log: true

@@ -1,0 +1,20 @@
+---
+# Adaptador AKS (Entra ID): kubelogin get-token con identidad administrada, workload identity o service principal.
+# La sesión es un kubeconfig en memoria con un exec: el binario pide un token corto en cada llamada
+# y no se guarda ningún token.
+- name: K8s_ops | Armar el exec de aks
+  ansible.builtin.set_fact:
+    __k8s_ops_exec:
+      apiVersion: client.authentication.k8s.io/v1beta1
+      command: kubelogin
+      args: >-
+        {{ ['get-token', '--server-id', __k8s_ops_aks_server_id, '--login', __k8s_ops_aks_login[k8s_ops_auth]]
+                    + (['--client-id', k8s_ops_client_id] if k8s_ops_client_id is defined else [])
+                    + (['--tenant-id', k8s_ops_tenant_id] if k8s_ops_tenant_id is defined else []) }}
+      env: "{{ [{'name': 'AAD_SERVICE_PRINCIPAL_CLIENT_SECRET', 'value': k8s_ops_client_secret}] if k8s_ops_auth == 'exec_spn' else [] }}"
+      interactiveMode: Never
+      provideClusterInfo: false
+  no_log: true
+
+- name: K8s_ops | Armar el kubeconfig en memoria
+  ansible.builtin.import_tasks: connect_exec.yml

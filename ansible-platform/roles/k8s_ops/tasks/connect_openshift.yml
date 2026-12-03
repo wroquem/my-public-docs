@@ -1,0 +1,22 @@
+---
+# Adaptador OpenShift: token de ServiceAccount, o usuario y clave canjeados por un token OAuth con
+# community.okd.openshift_auth. El token OAuth caduca según la configuración OAuth del clúster.
+- name: K8s_ops | Obtener un token OAuth de OpenShift
+  community.okd.openshift_auth:
+    host: "{{ k8s_ops_api_url }}"
+    username: "{{ k8s_ops_username }}"
+    password: "{{ k8s_ops_password }}"
+    ca_cert: "{{ k8s_ops_ca_path | default(omit) }}"
+    validate_certs: true
+  register: __k8s_ops_oauth
+  no_log: true
+  check_mode: false
+  when: k8s_ops_auth == 'oauth'
+
+- name: K8s_ops | Armar la sesión de OpenShift
+  ansible.builtin.set_fact:
+    __k8s_ops_session: >-
+      {{ {'host': k8s_ops_api_url,
+          'api_key': __k8s_ops_oauth.openshift_auth.api_key if k8s_ops_auth == 'oauth' else k8s_ops_token}
+         | combine({'ca_cert': k8s_ops_ca_path} if k8s_ops_ca_path is defined else {}) }}
+  no_log: true

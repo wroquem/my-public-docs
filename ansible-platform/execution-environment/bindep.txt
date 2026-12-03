@@ -1,0 +1,4 @@
+# Paquetes del sistema del EE (formato bindep). unarchive necesita tar y gzip para extraer el
+# paquete de manifiestos.
+tar [platform:rpm]
+gzip [platform:rpm]

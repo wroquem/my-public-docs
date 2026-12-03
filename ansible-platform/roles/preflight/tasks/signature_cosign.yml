@@ -1,0 +1,28 @@
+---
+# Adaptador cosign: verify --key, o keyless con --certificate-identity y --certificate-oidc-issuer.
+- name: Preflight | Exigir llave o identidad keyless con cosign
+  ansible.builtin.assert:
+    that: >-
+      preflight_signature_key is defined
+      or (preflight_signature_identity is defined and preflight_signature_issuer is defined)
+    fail_msg: "Con cosign indique preflight_signature_key o preflight_signature_identity con preflight_signature_issuer."
+    quiet: true
+
+- name: Preflight | Verificar la firma de la imagen con cosign
+  ansible.builtin.command:
+    argv: >-
+      {{ ['cosign', 'verify']
+         + (['--key', preflight_signature_key] if preflight_signature_key is defined
+            else ['--certificate-identity', preflight_signature_identity,
+                  '--certificate-oidc-issuer', preflight_signature_issuer])
+         + [preflight_signature_artifact] }}
+  register: __preflight_cosign
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Preflight | Exigir una firma válida de la imagen
+  ansible.builtin.assert:
+    that: __preflight_cosign.rc == 0
+    fail_msg: "cosign no pudo verificar {{ preflight_signature_artifact }}: {{ __preflight_cosign.stderr_lines[-5:] | join(' / ') }}"
+    quiet: true

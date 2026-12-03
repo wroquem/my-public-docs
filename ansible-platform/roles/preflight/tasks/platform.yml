@@ -1,0 +1,56 @@
+---
+# --------------------------------------------------------------------------------------------------
+# preflight | platform: Exige que el nodo sea de la plataforma de la estrategia (grupo del inventario y sistema
+#   real) y de una versión de la matriz.
+#
+# Cuándo usarla: Primera comprobación de una estrategia Windows (o Linux), para que un nodo mal clasificado en
+#   el CMDB falle antes de tocar nada.
+# Cómo funciona: Lee solo la distribución del nodo (setup con gather_subset distribution, sirve en Linux y en
+#   Windows) y exige que coincidan la plataforma de la estrategia, el grupo linux o windows del inventario y el
+#   sistema real. Así un nodo mal clasificado en el CMDB falla aquí, antes de tocar nada.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: preflight_platform
+#   Opcionales: preflight_platform_versions
+# Salida: Ninguna; falla si la plataforma o la versión del nodo no son las esperadas.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Exigir Windows Server de la matriz
+#     ansible.builtin.include_role:
+#       name: preflight
+#       tasks_from: platform
+#     vars:
+#       preflight_platform: windows
+#       preflight_platform_versions:
+#         - '2022'
+#         - '2025'
+# --------------------------------------------------------------------------------------------------
+- name: Preflight | Leer la distribución del nodo
+  ansible.builtin.setup:
+    gather_subset:
+      - '!all'
+      - '!min'
+      - distribution
+  check_mode: false
+
+- name: Preflight | Exigir la plataforma del inventario y la del nodo
+  ansible.builtin.assert:
+    that:
+      - (preflight_platform == 'windows') == ('windows' in group_names)
+      - (preflight_platform == 'windows') == (ansible_facts.os_family == 'Windows')
+    fail_msg: >-
+      El nodo es {{ ansible_facts.os_family }} y está en los grupos {{ group_names | join(', ') }}; la estrategia
+      espera {{ preflight_platform }}. Revise la columna so del CMDB.
+    quiet: true
+
+- name: Preflight | Exigir una versión de la matriz
+  ansible.builtin.assert:
+    that: >-
+      (preflight_platform_versions | select('in', ansible_facts.distribution) | list | length > 0)
+      if preflight_platform == 'windows'
+      else (ansible_facts.distribution_major_version in preflight_platform_versions)
+    fail_msg: >-
+      {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }} no está en la matriz admitida
+      ({{ preflight_platform_versions | join(', ') }}).
+    quiet: true
+  when: preflight_platform_versions is defined

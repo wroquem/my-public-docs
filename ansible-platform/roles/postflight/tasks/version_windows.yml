@@ -1,0 +1,14 @@
+---
+# Adaptador Windows: la misma comprobación con win_flow_ops (win_uri desde el nodo). postflight_ca_path no
+# aplica: win_uri usa el almacén de certificados de Windows.
+- name: Postflight | Comprobar la versión desplegada en Windows
+  ansible.builtin.include_role:
+    name: win_flow_ops
+    tasks_from: http_health
+  vars:
+    win_flow_ops_url: "{{ postflight_url }}"
+    win_flow_ops_status_code: "{{ postflight_status_code }}"
+    win_flow_ops_content: "{{ postflight_expected_version }}"
+    win_flow_ops_content_exact: true
+    win_flow_ops_retries: "{{ postflight_retries }}"
+    win_flow_ops_delay: "{{ postflight_delay }}"

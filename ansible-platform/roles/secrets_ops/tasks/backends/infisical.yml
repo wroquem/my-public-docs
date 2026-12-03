@@ -1,0 +1,151 @@
+---
+# Backend Infisical (cloud o self-hosted) por su API REST con el módulo uri, sin colecciones ni SDK:
+# login de Universal Auth con la Machine Identity y lectura de cada secreto (GET /api/v4/secrets).
+# Corre en el control node. El ID del proyecto y las credenciales llegan por variables de entorno
+# (sus nombres van en las opciones), nunca desde el repo, y no se imprimen.
+# Sin las variables de entorno requeridas queda "no configurado" (cuenta como no disponible: la
+# traza nombra las variables que faltan, nunca valores) y pasa al siguiente gestor. Caído (sin
+# conexión, timeout o 5xx): pasa al siguiente gestor. Credencial o petición inválida, o permiso
+# denegado (400/401/403): falla en el acto. 404 (carpeta o secreto inexistente): queda pendiente.
+- name: Secrets_ops | Exigir las opciones del backend infisical
+  ansible.builtin.assert:
+    that:
+      - secrets_ops_backend_options.infisical is mapping
+      - secrets_ops_backend_options.infisical.url is defined
+      - secrets_ops_backend_options.infisical.url is match('^https?://')
+      - secrets_ops_backend_options.infisical.environment is defined
+      - secrets_ops_backend_options.infisical.environment is match('^[a-z0-9][a-z0-9-]*$')
+      - secrets_ops_backend_options.infisical.project_id_env is defined
+      - secrets_ops_backend_options.infisical.project_id_env is match('^[A-Z_][A-Z0-9_]*$')
+      - secrets_ops_backend_options.infisical.client_id_env is defined
+      - secrets_ops_backend_options.infisical.client_id_env is match('^[A-Z_][A-Z0-9_]*$')
+      - secrets_ops_backend_options.infisical.client_secret_env is defined
+      - secrets_ops_backend_options.infisical.client_secret_env is match('^[A-Z_][A-Z0-9_]*$')
+      - secrets_ops_backend_options.infisical.validate_certs is defined
+      - secrets_ops_backend_options.infisical.validate_certs is boolean
+      - secrets_ops_backend_options.infisical.timeout is defined
+      - secrets_ops_backend_options.infisical.timeout is integer
+    fail_msg: >-
+      El backend infisical necesita en secrets_ops_backend_options.infisical: url (^https?://), environment,
+      project_id_env, client_id_env y client_secret_env (nombres de variables de entorno), validate_certs
+      (booleano) y timeout (segundos).
+    quiet: true
+
+- name: Secrets_ops | Ver qué variables de entorno de Infisical faltan
+  ansible.builtin.set_fact:
+    __secrets_ops_env_missing: >-
+      {{ __secrets_ops_env_names | zip(query('ansible.builtin.env', *__secrets_ops_env_names))
+         | selectattr('1', 'equalto', '') | map(attribute='0') | list }}
+  vars:
+    __secrets_ops_env_names:
+      - "{{ secrets_ops_backend_options.infisical.project_id_env }}"
+      - "{{ secrets_ops_backend_options.infisical.client_id_env }}"
+      - "{{ secrets_ops_backend_options.infisical.client_secret_env }}"
+  no_log: true
+
+# Sin las variables el gestor queda "no configurado": equivale a no disponible y la cadena sigue.
+# La traza lo dice nombrando las variables que faltan (nunca valores).
+- name: Secrets_ops | Marcar Infisical como no configurado si faltan variables de entorno
+  ansible.builtin.set_fact:
+    __secrets_ops_down: "{{ __secrets_ops_env_missing | length > 0 }}"
+    __secrets_ops_unconfigured: "{{ __secrets_ops_env_missing | length > 0 }}"
+  no_log: true
+
+- name: Secrets_ops | Leer de Infisical si está configurado
+  when: not __secrets_ops_unconfigured
+  block:
+    - name: Secrets_ops | Iniciar sesión en Infisical con Universal Auth
+      ansible.builtin.uri:
+        url: "{{ secrets_ops_backend_options.infisical.url }}/api/v1/auth/universal-auth/login"
+        method: POST
+        body_format: json
+        body:
+          clientId: "{{ lookup('ansible.builtin.env', secrets_ops_backend_options.infisical.client_id_env) }}"
+          clientSecret: "{{ lookup('ansible.builtin.env', secrets_ops_backend_options.infisical.client_secret_env) }}"
+        status_code: [200]
+        validate_certs: "{{ secrets_ops_backend_options.infisical.validate_certs }}"
+        timeout: "{{ secrets_ops_backend_options.infisical.timeout }}"
+      register: __secrets_ops_infisical_login
+      failed_when: false
+      delegate_to: localhost
+      become: false
+      check_mode: false
+      no_log: true
+
+    - name: Secrets_ops | Clasificar la respuesta del login de Infisical
+      ansible.builtin.set_fact:
+        __secrets_ops_login_status: "{{ __secrets_ops_infisical_login.status }}"
+        __secrets_ops_down: "{{ __secrets_ops_infisical_login.status not in [200, 400, 401, 403] }}"
+      no_log: true
+
+    # Sin no_log para que el error se vea: solo el código HTTP.
+    - name: Secrets_ops | Exigir una credencial válida en Infisical
+      ansible.builtin.assert:
+        that: __secrets_ops_login_status | int not in [400, 401, 403]
+        fail_msg: >-
+          Infisical rechazó la Machine Identity (HTTP {{ __secrets_ops_login_status }}): client ID o client secret
+          inválidos o vencidos. Una credencial inválida no pasa al gestor de respaldo.
+        quiet: true
+
+    - name: Secrets_ops | Leer cada secreto de Infisical
+      ansible.builtin.uri:
+        url: >-
+          {{ secrets_ops_backend_options.infisical.url }}/api/v4/secrets/{{ item.value.split('#')[1] | urlencode }}?projectId={{
+          lookup('ansible.builtin.env', secrets_ops_backend_options.infisical.project_id_env) | urlencode }}&environment={{
+          secrets_ops_backend_options.infisical.environment | urlencode }}&secretPath={{ ('/' ~ item.value.split('#')[0]) | urlencode }}
+        method: GET
+        headers:
+          Authorization: "Bearer {{ __secrets_ops_infisical_login.json.accessToken }}"
+        return_content: true
+        status_code: [200, 404]
+        validate_certs: "{{ secrets_ops_backend_options.infisical.validate_certs }}"
+        timeout: "{{ secrets_ops_backend_options.infisical.timeout }}"
+      loop: "{{ __secrets_ops_requests | dict2items }}"
+      register: __secrets_ops_infisical
+      failed_when: false
+      when: not __secrets_ops_down
+      delegate_to: localhost
+      become: false
+      check_mode: false
+      no_log: true
+
+    - name: Secrets_ops | Clasificar las respuestas de Infisical
+      ansible.builtin.set_fact:
+        __secrets_ops_denied: >-
+          {{ __secrets_ops_infisical_results | selectattr('status', 'defined')
+             | selectattr('status', 'in', [400, 401, 403]) | map(attribute='item.value') | list }}
+        __secrets_ops_down: >-
+          {{ __secrets_ops_down or (__secrets_ops_infisical_results | selectattr('status', 'defined')
+             | rejectattr('status', 'in', [200, 400, 401, 403, 404]) | list | length > 0) }}
+      vars:
+        __secrets_ops_infisical_results: "{{ __secrets_ops_infisical.results if __secrets_ops_infisical.results is defined else [] }}"
+      no_log: true
+
+    # Sin no_log para que el error se vea: solo nombra rutas, nunca valores.
+    - name: Secrets_ops | Exigir acceso a los secretos de Infisical
+      ansible.builtin.assert:
+        that: __secrets_ops_denied | length == 0
+        fail_msg: >-
+          Infisical respondió 400/401/403 (petición o credencial inválida, o sin permiso de lectura) en {{ __secrets_ops_denied | join(', ') }}. Una
+          credencial inválida no pasa al gestor de respaldo.
+        quiet: true
+
+    - name: Secrets_ops | Normalizar la respuesta de Infisical
+      ansible.builtin.set_fact:
+        __secrets_ops_found: "{{ __secrets_ops_found | combine({item.item.key: item.json.secret.secretValue | string}) }}"
+      loop: "{{ __secrets_ops_infisical.results if __secrets_ops_infisical.results is defined else [] }}"
+      when:
+        - item.status is defined
+        - item.status == 200
+        - item.json.secret.secretValue | string | length > 0
+      no_log: true
+
+- name: Secrets_ops | Anotar el estado de Infisical y olvidar el token
+  ansible.builtin.set_fact:
+    __secrets_ops_status: >-
+      {{ ('no configurado (faltan las variables de entorno ' ~ (__secrets_ops_env_missing | join(', ')) ~ ')')
+         if __secrets_ops_unconfigured else ('no disponible' if __secrets_ops_down else 'ok') }},
+      {{ __secrets_ops_found | length }} de {{ __secrets_ops_requests | length }}
+    __secrets_ops_infisical_login: {}
+    __secrets_ops_infisical: {}
+  no_log: true

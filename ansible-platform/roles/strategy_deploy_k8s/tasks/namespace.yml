@@ -1,0 +1,6 @@
+---
+- name: Strategy_deploy_k8s | Aplicar grupos ordenados
+  ansible.builtin.include_tasks: group.yml
+  loop: [config, service, workload, hpa, route]
+  loop_control:
+    loop_var: __group

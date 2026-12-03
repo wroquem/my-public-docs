@@ -1,0 +1,51 @@
+---
+# --------------------------------------------------------------------------------------------------
+# file_ops | copy: Copia un archivo del controlador al nodo, o escribe un texto, comparando checksum,
+#   propietario y modo.
+#
+# Cuándo usarla: Para dejar en el nodo un archivo que está en el controlador, o para escribir un texto corto en
+#   un archivo.
+# Cómo funciona: Copia desde el controlador (src) o escribe un texto (content). copy compara checksum,
+#   propietario y modo, así que solo reporta cambio cuando algo difiere. Con file_ops_validate el archivo nuevo se
+#   valida sobre un temporal y, si la orden falla, el destino no se toca.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: file_ops_dest
+#   Opcionales: file_ops_src, file_ops_content, file_ops_owner, file_ops_group, file_ops_mode, file_ops_backup,
+#     file_ops_secret, file_ops_validate
+# Salida: file_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Copiar la configuración de la aplicación
+#     ansible.builtin.include_role:
+#       name: file_ops
+#       tasks_from: copy
+#     vars:
+#       file_ops_src: /srv/ansible/files/pagos-api/application-dev.yml
+#       file_ops_dest: /opt/apps/pagos-api/config/application.yml
+#       file_ops_owner: pagos
+#       file_ops_group: pagos
+#       file_ops_mode: '0640'
+#       file_ops_backup: true
+# --------------------------------------------------------------------------------------------------
+- name: File_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: File_ops | Exigir src o content
+  ansible.builtin.assert:
+    that: (file_ops_src is defined) != (file_ops_content is defined)
+    fail_msg: "Indique file_ops_src o file_ops_content, pero no ambos."
+    quiet: true
+
+- name: File_ops | Copiar el archivo
+  ansible.builtin.copy:
+    src: "{{ file_ops_src | default(omit) }}"
+    content: "{{ file_ops_content | default(omit) }}"
+    dest: "{{ file_ops_dest }}"
+    owner: "{{ file_ops_owner | default(omit) }}"
+    group: "{{ file_ops_group | default(omit) }}"
+    mode: "{{ file_ops_mode | default(omit) }}"
+    backup: "{{ file_ops_backup | default(omit) }}"
+    validate: "{{ file_ops_validate | default(omit) }}"
+  no_log: "{{ file_ops_secret is defined and file_ops_secret | bool }}"
+  register: file_ops_result

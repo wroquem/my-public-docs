@@ -1,0 +1,28 @@
+---
+# Adaptador Windows de disk: mide el espacio libre de la unidad de preflight_disk_path con DriveInfo (en MB).
+- name: Preflight | Exigir una ruta de Windows
+  ansible.builtin.assert:
+    that: preflight_disk_path is match('^[A-Za-z]:')
+    fail_msg: "En Windows preflight_disk_path debe empezar por la letra de unidad y vale '{{ preflight_disk_path }}'."
+    quiet: true
+
+- name: Preflight | Medir el espacio libre en Windows
+  ansible.windows.win_powershell:
+    parameters:
+      Ruta: "{{ preflight_disk_path }}"
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param([string]$Ruta)
+      $Ansible.Changed = $false
+      $unidad = [System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Ruta))
+      [int64][math]::Floor($unidad.AvailableFreeSpace / 1MB)
+  register: __preflight_win_free
+  check_mode: false
+
+- name: Preflight | Exigir el espacio mínimo en Windows
+  ansible.builtin.assert:
+    that: (__preflight_win_free.output[0] | int) >= (preflight_disk_min_mb | int)
+    fail_msg: >-
+      Espacio libre insuficiente en {{ preflight_disk_path }}: {{ __preflight_win_free.output[0] }}M
+      y se exigen {{ preflight_disk_min_mb }}M.
+    quiet: true

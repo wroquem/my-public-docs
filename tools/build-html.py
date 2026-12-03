@@ -113,6 +113,7 @@ def main():
         '<ul>\n'
         '<li><a href="docs/diseno-despliegue-openshift.html">Diseño del flujo de despliegue en OpenShift</a></li>\n'
         '<li><a href="docs/estrategia-deploy-k8s.html">Implementación interactiva de la estrategia</a></li>\n'
+        '<li><a href="ansible-platform/explicacion.html">Plataforma Ansible de punta a punta: roles, playbook, AAP y ejemplos</a> (<a href="ansible-platform/README.md">README</a>)</li>\n'
         '<li><a href="docs/gitops/gitops-con-ansible.html">Cómo implementar GitOps basado en Ansible con AAP</a> (<a href="docs/gitops/gitops-con-ansible.md">Markdown</a>)</li>\n'
         '<li><a href="docs/inventario-plantilla.xlsx">Plantilla de inventario</a></li>\n'
         '</ul>'

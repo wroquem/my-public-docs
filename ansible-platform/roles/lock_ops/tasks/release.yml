@@ -1,0 +1,41 @@
+---
+# --------------------------------------------------------------------------------------------------
+# lock_ops | release: Suelta el lock si lo tiene el dueño indicado.
+#
+# Cuándo usarla: En el always de la estrategia, para soltar el lock que tomó esta corrida.
+# Cómo funciona: Suelta el lock solo si es del dueño indicado: una corrida que no lo tomó nunca borra el de
+#   otra.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: lock_ops_path, lock_ops_owner
+#   Opcionales: ninguna
+# Salida: Ninguna; borra el lock si es de este dueño.
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Soltar el lock del despliegue
+#     ansible.builtin.include_role:
+#       name: lock_ops
+#       tasks_from: release
+#     vars:
+#       lock_ops_path: /var/lock/despliegues/pagos-api
+#       lock_ops_owner: run-20261129-2315
+# --------------------------------------------------------------------------------------------------
+- name: Lock_ops | Validar patrones
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Lock_ops | Leer el dueño del lock
+  ansible.builtin.slurp:
+    src: "{{ __lock_ops_owner_file }}"
+  register: __lock_ops_current
+  failed_when: false
+  check_mode: false
+
+- name: Lock_ops | Soltar el lock
+  ansible.builtin.file:
+    path: "{{ lock_ops_path }}"
+    state: absent
+  changed_when: false
+  check_mode: false
+  when:
+    - __lock_ops_current.content is defined
+    - (__lock_ops_current.content | b64decode | trim) == lock_ops_owner

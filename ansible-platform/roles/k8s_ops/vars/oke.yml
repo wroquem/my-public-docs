@@ -1,0 +1,9 @@
+---
+# Reglas del sabor oke para connect (identidad del rol, no valores del entorno).
+__k8s_ops_auths: [exec_instance_principal, exec_api_key]
+__k8s_ops_auth_requires:
+  exec_instance_principal: [k8s_ops_ca_path, k8s_ops_cluster_ref, k8s_ops_region]
+  exec_api_key: [k8s_ops_ca_path, k8s_ops_cluster_ref, k8s_ops_region]
+# Huella: OKE no marca la versión; solo se descarta OpenShift.
+__k8s_ops_guard_openshift: false
+__k8s_ops_guard_version: ''

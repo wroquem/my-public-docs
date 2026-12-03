@@ -1,0 +1,8 @@
+---
+# Reglas del sabor gke para connect (identidad del rol, no valores del entorno).
+__k8s_ops_auths: [exec_adc]
+__k8s_ops_auth_requires:
+  exec_adc: [k8s_ops_ca_path]
+# Huella: la versión del servidor lleva -gke.
+__k8s_ops_guard_openshift: false
+__k8s_ops_guard_version: '-gke'

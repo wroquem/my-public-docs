@@ -1,0 +1,35 @@
+---
+# --------------------------------------------------------------------------------------------------
+# flow_ops | wait_path: Espera a que una ruta exista o desaparezca.
+#
+# Cuándo usarla: Para esperar a que aparezca o desaparezca un archivo (por ejemplo un marcador de despliegue).
+# Cómo funciona: Espera a que una ruta exista o desaparezca, por ejemplo los marcadores del escáner de WildFly.
+#
+# Entrada (tipo, patrón y detalle de cada opción en meta/argument_specs.yml):
+#   Obligatorias: flow_ops_path, flow_ops_timeout
+#   Opcionales: flow_ops_state
+# Salida: flow_ops_result (resultado del módulo: changed, failed y los datos que devuelve).
+#
+# Ejemplo (tarea de una estrategia, con valores reales):
+#   - name: Pagos | Esperar el marcador de arranque
+#     ansible.builtin.include_role:
+#       name: flow_ops
+#       tasks_from: wait_path
+#     vars:
+#       flow_ops_path: /opt/apps/pagos-api/run/started
+#       flow_ops_state: present
+#       flow_ops_timeout: 180
+# --------------------------------------------------------------------------------------------------
+- name: Flow_ops | Exigir ruta absoluta
+  ansible.builtin.assert:
+    that: flow_ops_path is match('^/')
+    fail_msg: "flow_ops_path debe ser absoluta (patrón ^/)."
+    quiet: true
+
+- name: Flow_ops | Esperar la ruta
+  ansible.builtin.wait_for:
+    path: "{{ flow_ops_path }}"
+    state: "{{ flow_ops_state | default(omit) }}"
+    timeout: "{{ flow_ops_timeout }}"
+  check_mode: false
+  register: flow_ops_result
