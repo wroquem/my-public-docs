@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía completa de GitOps: fundamentos e implementación, parte 1</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #222; background: #fff; font: 16px/1.6 system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif; }
+header { background: #f1f3f5; border-bottom: 1px solid #d2d6da; }
+header nav, main { max-width: 1100px; margin: auto; padding: 1rem 1.5rem; }
+nav a { margin-right: 1.5rem; }
+a { color: #064f9b; }
+h1, h2, h3 { line-height: 1.25; margin-top: 1.7em; }
+h1 { margin-top: .5em; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; }
+th, td { border: 1px solid #aab1b8; padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: #f1f3f5; }
+pre, code { background: #f1f3f5; border-radius: 3px; }
+code { padding: .1em .25em; }
+pre { padding: 1rem; overflow-x: auto; }
+pre code { padding: 0; }
+.diagram { max-width: 1600px; margin: 1.5rem auto; }
+.diagram svg { width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<header><nav><a href="../../index.html">Índice</a><a href="../diseno-despliegue-openshift.html">Diseño del despliegue</a><a href="guia-completa-gitops-parte-1.md">Fuente Markdown</a></nav></header>
+<main>
+<h1>Guía completa de GitOps: fundamentos e implementación, parte 1</h1>
+<p>Este documento presenta el marco conceptual de GitOps según el estándar OpenGitOps de la Cloud Native Computing Foundation (CNCF): qué es GitOps, los cuatro principios normativos, los pilares arquitectónicos, las fronteras de lo que es y lo que no es, y la matriz de componentes genéricos y herramientas. Es un texto genérico, sin secretos ni datos de un entorno concreto.</p>
+<h2>Qué es GitOps</h2>
+<p>Según el estándar formal definido por OpenGitOps (proyecto de la CNCF respaldado por AWS, GitHub, Microsoft, Red Hat y Weaveworks), GitOps no es una herramienta específica ni un simple pipeline de CI/CD, sino un modelo operativo de ingeniería de sistemas.</p>
+<p>Su tesis central consiste en trasladar la disciplina del desarrollo de software (control de versiones, revisión por pares, pruebas automatizadas y trazabilidad criptográfica) a la operación completa de infraestructura y aplicaciones, convirtiendo a un repositorio versionado en la única fuente de verdad (<em>Single Source of Truth</em>) y delegando la ejecución a un sistema de control en bucle cerrado.</p>
+<h2>Los 4 principios normativos de OpenGitOps</h2>
+<p>El estándar establece cuatro axiomas obligatorios. Si falta alguno, el flujo corresponde a automatización tradicional o a infraestructura como código (IaC), pero no a GitOps.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Principio oficial</th>
+<th>Definición técnica</th>
+<th>Impacto operativo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Declarativo (<em>Declarative</em>)</td>
+<td>El estado deseado del sistema se expresa como datos estructurados (YAML, JSON, HCL) que describen el resultado final, no como scripts imperativos con pasos secuenciales (<code>if/else</code>, comandos).</td>
+<td>Elimina la ambigüedad: el sistema sabe qué debe existir (por ejemplo, 3 réplicas, versión <code>v2.4.1</code>, políticas de red), sin importar el estado previo.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Versionado e inmutable (<em>Versioned and Immutable</em>)</td>
+<td>El estado deseado se almacena en un sistema con historial inmutable y versionado (Git u OCI Registries), donde cada cambio es un objeto rastreable y reversible.</td>
+<td>Garantiza auditoría completa (quién, cuándo y por qué cambió algo) y permite rollbacks deterministas mediante <code>git revert</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Extraído automáticamente (<em>Pulled Automatically</em>)</td>
+<td>Agentes de software (controladores u operadores) dentro del entorno destino extraen (<em>pull</em>) las declaraciones desde la fuente de verdad, sin intervención humana ni disparos externos (<em>push</em>).</td>
+<td>Aísla la red de producción: el entorno destino nunca expone credenciales de escritura hacia servidores externos de CI.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Reconciliado continuamente (<em>Continuously Reconciled</em>)</td>
+<td>Los agentes observan constantemente el estado real y lo comparan contra el estado deseado, ejecutando acciones correctivas automáticas ante cualquier divergencia.</td>
+<td>Provee auto-reparación (<em>self-healing</em>) permanente frente a fallos de nodos o cambios manuales no autorizados (<em>configuration drift</em>).</td>
+</tr>
+</tbody>
+</table>
+<h2>Pilares arquitectónicos</h2>
+<ol>
+<li><strong>Bucle de reconciliación cerrado</strong> (<em>Closed-Loop Control Theory</em>). GitOps sustituye los despliegues puntuales por un ciclo infinito de convergencia: Observar, calcular la diferencia (<em>Diff</em>) y converger (<em>Act</em>) hasta que el estado real coincida con el estado deseado.</li>
+</ol>
+<div class="diagram"><svg id="my-svg" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="flowchart" style="max-width: 569.016px; background-color: white;" viewBox="0 0 569.015625 105" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#my-svg{font-family:system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#my-svg .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#my-svg .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#my-svg .error-icon{fill:#552222;}#my-svg .error-text{fill:#552222;stroke:#552222;}#my-svg .edge-thickness-normal{stroke-width:1px;}#my-svg .edge-thickness-thick{stroke-width:3.5px;}#my-svg .edge-pattern-solid{stroke-dasharray:0;}#my-svg .edge-thickness-invisible{stroke-width:0;fill:none;}#my-svg .edge-pattern-dashed{stroke-dasharray:3;}#my-svg .edge-pattern-dotted{stroke-dasharray:2;}#my-svg .marker{fill:#666;stroke:#666;}#my-svg .marker.cross{stroke:#666;}#my-svg svg{font-family:system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif;font-size:16px;}#my-svg p{margin:0;}#my-svg .label{font-family:system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif;color:#000000;}#my-svg .cluster-label text{fill:#333;}#my-svg .cluster-label span{color:#333;}#my-svg .cluster-label span p{background-color:transparent;}#my-svg .label text,#my-svg span{fill:#000000;color:#000000;}#my-svg .node rect,#my-svg .node circle,#my-svg .node ellipse,#my-svg .node polygon,#my-svg .node path{fill:#eee;stroke:#999;stroke-width:1px;}#my-svg .rough-node .label text,#my-svg .node .label text,#my-svg .image-shape .label,#my-svg .icon-shape .label{text-anchor:middle;}#my-svg .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#my-svg .rough-node .label,#my-svg .node .label,#my-svg .image-shape .label,#my-svg .icon-shape .label{text-align:center;}#my-svg .node.clickable{cursor:pointer;}#my-svg .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#my-svg .arrowheadPath{fill:#333333;}#my-svg .edgePaths .path{stroke:#666;stroke-width:1px;}#my-svg .flowchart-link{stroke:#666;fill:none;}#my-svg .edgeLabel{background-color:white;text-align:center;}#my-svg .edgeLabel p{background-color:white;}#my-svg .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#my-svg .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#my-svg .cluster rect{fill:hsl(0, 0%, 98.9215686275%);stroke:#707070;stroke-width:1px;}#my-svg .cluster text{fill:#333;}#my-svg .cluster span{color:#333;}#my-svg .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#my-svg .node .collapsed-separator{stroke:#707070;stroke-width:0.75px;}#my-svg div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3333333333%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#my-svg .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#my-svg rect.text{fill:none;stroke-width:0;}#my-svg .icon-shape,#my-svg .image-shape{background-color:white;text-align:center;}#my-svg .icon-shape p,#my-svg .image-shape p{background-color:white;padding:2px;}#my-svg .icon-shape .label rect,#my-svg .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#my-svg .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#my-svg .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#my-svg .node .neo-node{stroke:#999;}#my-svg [data-look="neo"].node rect,#my-svg [data-look="neo"].cluster rect,#my-svg [data-look="neo"].node polygon{stroke:url(#my-svg-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#my-svg [data-look="neo"].swimlane.cluster rect{filter:none;}#my-svg [data-look="neo"].node path{stroke:url(#my-svg-gradient);stroke-width:1px;}#my-svg [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#my-svg [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#my-svg [data-look="neo"].node circle{stroke:url(#my-svg-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#my-svg [data-look="neo"].node circle .state-start{fill:#000000;}#my-svg [data-look="neo"].icon-shape .icon{fill:url(#my-svg-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#my-svg [data-look="neo"].icon-shape .icon-neo path{stroke:url(#my-svg-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#my-svg :root{--mermaid-font-family:system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif;}</style><g><marker id="my-svg_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"/></marker><marker id="my-svg_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"/></marker><g class="root"><g class="clusters"/><g class="edgePaths"><path d="M133.797,43.817L137.964,42.347C142.13,40.878,150.464,37.939,158.13,36.469C165.797,35,172.797,35,176.297,35L179.797,35" id="my-svg-L_O_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_O_D_0" data-points="W3sieCI6MTMzLjc5Njg3NSwieSI6NDMuODE2OTk0MDQ0OTczNzh9LHsieCI6MTU4Ljc5Njg3NSwieSI6MzV9LHsieCI6MTgzLjc5Njg3NSwieSI6MzV9XQ==" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M376.313,35L380.479,35C384.646,35,392.979,35,400.68,36.186C408.382,37.373,415.451,39.746,418.986,40.932L422.52,42.119" id="my-svg-L_D_A_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_D_A_0" data-points="W3sieCI6Mzc2LjMxMjUsInkiOjM1fSx7IngiOjQwMS4zMTI1LCJ5IjozNX0seyJ4Ijo0MjYuMzEyNSwieSI6NDMuMzkxODQ1MDIxNTcxNzh9XQ==" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M426.313,88.608L422.146,90.007C417.979,91.405,409.646,94.203,385.27,95.601C360.893,97,320.474,97,280.055,97C239.635,97,199.216,97,175.469,95.752C151.721,94.504,144.645,92.009,141.107,90.761L137.569,89.513" id="my-svg-L_A_O_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_A_O_0" data-points="W3sieCI6NDI2LjMxMjUsInkiOjg4LjYwODE1NDk3ODQyODIyfSx7IngiOjQwMS4zMTI1LCJ5Ijo5N30seyJ4IjoyODAuMDU0Njg3NSwieSI6OTd9LHsieCI6MTU4Ljc5Njg3NSwieSI6OTd9LHsieCI6MTMzLjc5Njg3NSwieSI6ODguMTgzMDA1OTU1MDI2MjJ9XQ==" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_O_D_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_D_A_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_A_O_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="my-svg-flowchart-O-0" data-look="classic" transform="translate(70.8984375, 66)"><rect class="basic label-container" style="" x="-62.8984375" y="-27" width="125.796875" height="54"/><g class="label" style="" transform="translate(-32.8984375, -12)"><rect/><foreignObject width="65.796875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Observar</p></span></div></foreignObject></g></g><g class="node default" id="my-svg-flowchart-D-1" data-look="classic" transform="translate(280.0546875, 35)"><rect class="basic label-container" style="" x="-96.2578125" y="-27" width="192.515625" height="54"/><g class="label" style="" transform="translate(-66.2578125, -12)"><rect/><foreignObject width="132.515625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Calcular diferencia</p></span></div></foreignObject></g></g><g class="node default" id="my-svg-flowchart-A-3" data-look="classic" transform="translate(493.6640625, 66)"><rect class="basic label-container" style="" x="-67.3515625" y="-27" width="134.703125" height="54"/><g class="label" style="" transform="translate(-37.3515625, -12)"><rect/><foreignObject width="74.703125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Converger</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="my-svg-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs><defs><filter id="my-svg-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs><linearGradient id="my-svg-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3333333333%)" stop-opacity="1"/><stop offset="100%" stop-color="hsl(0, 0%, 88.9215686275%)" stop-opacity="1"/></linearGradient></svg></div>
+<p>El ciclo se repite hasta que el estado real es equivalente al estado deseado.</p>
+<ol start="2">
+<li>
+<p><strong>Frontera estricta entre CI y CD.</strong>
+   - <strong>Integración continua (CI):</strong> compila código, ejecuta pruebas, construye un artefacto inmutable y termina modificando una referencia declarativa en el repositorio GitOps (mediante un commit o un pull request).
+   - <strong>Entrega continua (CD):</strong> comienza cuando el operador GitOps detecta el cambio en Git y lo materializa en el entorno. El pipeline de CI nunca ejecuta comandos directos sobre producción.</p>
+</li>
+<li>
+<p><strong>Seguridad zero-trust y gobernanza por código.</strong> Al invertir el flujo hacia un modelo <em>pull</em>, no se exponen credenciales administrativas de producción en herramientas externas de CI. Todo cambio exige un pull request aprobado y validaciones de políticas (<em>Policy-as-Code</em>).</p>
+</li>
+</ol>
+<h2>Fronteras: qué es y qué no es GitOps</h2>
+<table>
+<thead>
+<tr>
+<th>Dimensión</th>
+<th>Esto no es GitOps (antipatrones / <em>push</em> CI/CD)</th>
+<th>Esto sí es GitOps (estándar OpenGitOps)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mecanismo de entrega</td>
+<td>Un pipeline ejecuta <code>kubectl apply</code> o <code>terraform apply</code> al hacer <em>push</em> a una rama.</td>
+<td>Un controlador dentro del entorno detecta el commit en Git y sincroniza el estado.</td>
+</tr>
+<tr>
+<td>Detección de cambios manuales</td>
+<td>Si alguien edita algo en producción por consola, nadie se entera hasta el próximo despliegue.</td>
+<td>El reconciliador detecta la deriva en segundos y revierte el cambio manual automáticamente.</td>
+</tr>
+<tr>
+<td>Causa del despliegue</td>
+<td>Imperativa y puntual (disparada por un job que puede fallar a mitad de camino).</td>
+<td>Declarativa y continua (el sistema insiste hasta converger al estado exacto de Git).</td>
+</tr>
+<tr>
+<td>Fuente de la verdad</td>
+<td>Dispersa entre el estado vivo del servidor, las variables del CI y los scripts.</td>
+<td>Única y centralizada en el historial inmutable del repositorio Git.</td>
+</tr>
+</tbody>
+</table>
+<h2>Matriz de componentes genéricos y herramientas</h2>
+<table>
+<thead>
+<tr>
+<th>Componente genérico</th>
+<th>Responsabilidad arquitectónica</th>
+<th>Microservicios (Kubernetes / OpenShift)</th>
+<th>Aplicaciones móviles (iOS / Android)</th>
+<th>Despliegues tradicionales (máquinas virtuales / bare metal)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Repositorio de código</td>
+<td>Aloja el código fuente y dispara los eventos de integración.</td>
+<td>GitHub (un repositorio por microservicio)</td>
+<td>GitHub (repositorio nativo o multiplataforma)</td>
+<td>GitHub (repositorio del monolito o servicio)</td>
+</tr>
+<tr>
+<td>2. Pipeline de CI</td>
+<td>Compila, prueba, genera artefactos inmutables y actualiza el repositorio GitOps.</td>
+<td>GitHub Actions (imagen OCI con etiqueta SHA)</td>
+<td>GitHub Actions (binarios <code>.aab</code> e <code>.ipa</code>)</td>
+<td>GitHub Actions (paquetes <code>.jar</code>, <code>.deb</code> o imágenes AMI)</td>
+</tr>
+<tr>
+<td>3. Almacén de artefactos</td>
+<td>Custodia los binarios o imágenes versionadas.</td>
+<td>GHCR / Quay / Docker Registry</td>
+<td>TestFlight / Google Play Internal Track</td>
+<td>Nexus / Artifactory / S3 / imágenes de Packer</td>
+</tr>
+<tr>
+<td>4. Repositorio de configuración (GitOps)</td>
+<td>Almacena la definición declarativa por ambiente (<code>dev</code>, <code>staging</code>, <code>prod</code>).</td>
+<td>GitHub (YAML, Helm Charts, Kustomize)</td>
+<td>GitHub (<code>release-manifest.yaml</code> y <em>flags</em> en JSON)</td>
+<td>GitHub (archivos <code>.tf</code> de Terraform y playbooks de Ansible)</td>
+</tr>
+<tr>
+<td>5. Adaptador GitOps</td>
+<td>Observa Git y reconcilia el estado real con el deseado.</td>
+<td>Argo CD (OpenShift GitOps) o Flux CD</td>
+<td>Fastlane (tiendas) y sincronización hacia Firebase / LaunchDarkly</td>
+<td>Terraform (infraestructura y máquinas virtuales) y Ansible (<code>ansible-pull</code> / AWX)</td>
+</tr>
+<tr>
+<td>6. Destino de despliegue</td>
+<td>Entorno final donde opera la carga de trabajo.</td>
+<td>Red Hat OpenShift / Kubernetes</td>
+<td>App Store / Google Play y dispositivos finales</td>
+<td>Máquinas virtuales (nube o en sitio)</td>
+</tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>
