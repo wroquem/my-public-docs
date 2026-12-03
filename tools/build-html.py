@@ -34,6 +34,7 @@ pre, code { background: #f1f3f5; border-radius: 3px; }
 code { padding: .1em .25em; }
 pre { padding: 1rem; overflow-x: auto; }
 pre code { padding: 0; }
+.diagram { max-width: 1600px; margin: 1.5rem auto; }
 .diagram svg { width: 100%; height: auto; }
 '''
 
@@ -97,12 +98,32 @@ def main():
         if placeholder not in body:
             raise ValueError('No se encontró el marcador del diagrama.')
         body = body.replace(placeholder, '<div class="diagram">' + svg + '</div>', 1)
-    nav = '<a href="../index.html">Índice</a><a href="inventario-plantilla.xlsx">Plantilla de inventario</a>'
+    nav = '<a href="../index.html">Índice</a><a href="estrategia-deploy-k8s.html">Diagramas de la estrategia</a><a href="inventario-plantilla.xlsx">Plantilla de inventario</a>'
     (ROOT / 'docs/diseno-despliegue-openshift.html').write_text(page(heading.group(1), nav, body), encoding='utf-8')
+    definitions = (ROOT / 'docs/diagramas/definiciones.md').read_text(encoding='utf-8')
+    svg_diagrams = []
+
+    def inline_svg(match):
+        svg_path = ROOT / 'docs/diagramas' / (match.group(1) + '.svg')
+        svg_diagrams.append(svg_path.read_text(encoding='utf-8'))
+        return f"\n\nSVGDIAGRAMPLACEHOLDER{len(svg_diagrams) - 1}END\n\n"
+
+    definitions = re.sub(r'^!\[[^\]]*\]\(([^/()]+)\.png\)\s*$', inline_svg, definitions, flags=re.MULTILINE)
+    # El documento fuente está en diagramas/, mientras que el HTML está en docs/.
+    definitions = definitions.replace('../estrategia-deploy-k8s.html', 'estrategia-deploy-k8s.html')
+    diagram_body = markdown.markdown(definitions, extensions=['tables', 'fenced_code', 'sane_lists'])
+    for number, svg in enumerate(svg_diagrams):
+        placeholder = f'<p>SVGDIAGRAMPLACEHOLDER{number}END</p>'
+        if placeholder not in diagram_body:
+            raise ValueError('No se encontró el marcador del SVG.')
+        diagram_body = diagram_body.replace(placeholder, '<div class="diagram">' + svg + '</div>', 1)
+    diagram_nav = '<a href="../index.html">Índice</a><a href="diseno-despliegue-openshift.html">Diseño</a><a href="inventario-plantilla.xlsx">Plantilla de inventario</a>'
+    (ROOT / 'docs/estrategia-deploy-k8s.html').write_text(page('Diagramas: strategy_deploy_k8s', diagram_nav, diagram_body), encoding='utf-8')
     index_body = '''<h1>My Public Docs</h1>
 <p>Documentación pública de diseño, con ejemplos ficticios y sin secretos. Se abre localmente haciendo doble clic en este archivo.</p>
 <ul>
 <li><a href="docs/diseno-despliegue-openshift.html">Diseño del flujo de despliegue en OpenShift</a></li>
+<li><a href="docs/estrategia-deploy-k8s.html">Diagramas de la estrategia</a></li>
 <li><a href="docs/inventario-plantilla.xlsx">Plantilla de inventario</a></li>
 </ul>'''
     (ROOT / 'index.html').write_text(page('My Public Docs', '<a href="index.html">Inicio</a>', index_body), encoding='utf-8')

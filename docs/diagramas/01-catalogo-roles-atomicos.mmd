@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph secretos["secrets_ops"]
+    read["read — resuelve secretos por nombre, sin imprimirlos"]
+    nuevo["NUEVO: adaptador CyberArk"]
+    read --- nuevo
+  end
+  subgraph files["file_ops"]
+    download["download — baja el paquete o los manifiestos por HTTP y exige SHA-256"]
+  end
+  subgraph templates["template_ops"]
+    render["render — renderiza las plantillas Jinja2 a YAML"]
+  end
+  subgraph k8s["k8s_ops"]
+    connect["connect — sesión con el clúster y verificación del sabor"]
+    info["info — lee y guarda el estado actual de cada manifiesto"]
+    apply["apply — server-side apply, en el orden de kind que fija la estrategia"]
+    rollout["rollout_status — solo si hubo carga de trabajo o un restart"]
+    rollback["rollback — vuelve a la imagen anterior; solo Deployment o StatefulSet"]
+  end
+  subgraph record["deploy_record"]
+    start["start — abre el registro y lee la versión anterior"]
+    finish["finish — cierra el registro en el always"]
+  end

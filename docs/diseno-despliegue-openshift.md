@@ -59,22 +59,9 @@ Ese modelo funciona, pero no es el adecuado para una automatización auditable: 
 
 ## Patrón recomendado con Ansible
 
-Se publica el mismo resultado (ConfigMap y Deployment en un namespace), de forma idempotente, con Ansible, de punta a punta hasta el job template. Los manifiestos son YAML.
+La estrategia `strategy_deploy_k8s` aplica los manifiestos YAML recibidos de forma idempotente. Consulta la [página de diagramas](estrategia-deploy-k8s.html) y los archivos de la [carpeta de diagramas](diagramas/).
 
-La construcción de la imagen queda fuera de Ansible. La imagen la construye la herramienta de CI/CD, el orquestador de releases o un BuildConfig de OpenShift, y se publica en un registro (Quay, Nexus, Artifactory o el registro interno del clúster) con un tag de versión. Ansible no construye imágenes ni hace `oc login` con usuario y contraseña.
-
-El job template de AAP recibe el tag de la imagen como parámetro (`extra_vars`). El playbook, sobre el execution environment, ejecuta la estrategia, con los roles atómicos que ya existen en el toolkit:
-
-1. `deploy_record` operación `start` abre el registro del cambio.
-2. `preflight` operación `window` comprueba `despliegue_habilitado` y la `ventana_cambio`.
-3. `secrets_ops` operación `read` resuelve, si hace falta, las credenciales por su nombre con el adaptador configurado (OpenBao, HashiCorp Vault, Ansible Vault, Infisical u otro gestor; por ejemplo, un adaptador CyberArk).
-4. `k8s_ops` operación `connect` arma la sesión con el clúster (sabor `openshift`), comprueba que la API responde y que el token tiene acceso.
-5. Si los manifiestos o la configuración no viven en el repositorio del playbook, `file_ops` operación `download` los baja por HTTPS y exige el checksum SHA-256. La imagen no se descarga como archivo: el Deployment referencia el tag en el registro.
-6. `template_ops` operación `render` arma el ConfigMap y el Deployment del ambiente, con la imagen y el tag recibidos.
-7. `k8s_ops` operación `apply` aplica ambos objetos en el namespace (primero el ConfigMap, después el Deployment).
-8. `k8s_ops` operación `rollout_status` espera a que el rollout quede listo.
-9. Si falla, `k8s_ops` operación `rollback` vuelve a la revisión anterior.
-10. `deploy_record` operación `finish` cierra el registro del cambio, en el `always`.
+La construcción de la imagen queda fuera de Ansible. La herramienta de CI/CD construye y publica la imagen en un registro; Ansible no construye imágenes ni hace `oc login` con usuario y contraseña. El job de AAP ejecuta la estrategia con los roles atómicos y recibe `image_tag` solo cuando corresponde a un Deployment.
 
 La herramienta de CI/CD o el orquestador de releases se queda en: compilar, construir la imagen, publicarla en el registro y lanzar el job de AAP con el tag. El despliegue lo ejecuta AAP.
 
@@ -83,7 +70,7 @@ La herramienta de CI/CD o el orquestador de releases se queda en: compilar, cons
 Antes de correr el primer job:
 
 1. El administrador de OpenShift crea, en cada namespace a desplegar, un ServiceAccount con el rol `edit` (no se usa un usuario personal). Emite el token inicial (`oc create token --duration`) y lo entrega al equipo de automatización por un canal seguro.
-2. Esa credencial inicial se carga en el gestor de secretos de la organización y se programa su rotación. AAP la consume por su nombre (credencial del job template o lookup del gestor). El preflight verifica el token vigente; no lo inventa en el momento del despliegue. `secrets_ops` resuelve secretos por nombre con una cadena de adaptadores: OpenBao (también válido para HashiCorp Vault), Ansible Vault e Infisical. Un gestor adicional, por ejemplo CyberArk, se incorpora con el mismo patrón de adaptador, sin cambiar el playbook.
+2. Esa credencial inicial se carga en el gestor de secretos de la organización y se programa su rotación. AAP la consume por su nombre (credencial del job template o lookup del gestor). La conexión verifica el token vigente; no lo inventa en el momento del despliegue. `secrets_ops` resuelve secretos por nombre con una cadena de adaptadores: OpenBao (también válido para HashiCorp Vault), Ansible Vault e Infisical. El adaptador CyberArk es nuevo y se incorpora con el mismo patrón, sin cambiar el playbook.
 3. Del lado de Ansible, en el execution environment de AAP, van el cliente `oc`, la colección `kubernetes.core` (y, si aplica, `community.okd` o `redhat.openshift`) y la librería Python `kubernetes`. No se instala nada en el clúster de OpenShift ni en sus nodos. Todo el job corre en el EE y le habla a la API por HTTPS, puerto 6443, validando el certificado.
 
 ## Inventario
@@ -255,7 +242,7 @@ Nombres y operaciones del Ansible Automation Toolkit. Cada rol hace una sola cos
 - Propósito: resolver un secreto por su nombre estándar, sin que el playbook sepa el backend.
 - Entrada: nombres de los secretos y la cadena de gestores (`secrets_ops_backend` y, si aplica, respaldo).
 - Salida: un fact normalizado con los valores, sin imprimirlos. Nunca se registra el secreto en log ni en `deploy_record`.
-- Adaptadores incluidos: OpenBao (también válido para HashiCorp Vault), Ansible Vault e Infisical. Un adaptador adicional, por ejemplo CyberArk, se agrega con el mismo patrón, sin cambiar la estrategia.
+- Adaptadores incluidos: OpenBao (también válido para HashiCorp Vault), Ansible Vault e Infisical. El adaptador CyberArk es nuevo y se agrega con el mismo patrón, sin cambiar la estrategia.
 - En este flujo cubre el token del ServiceAccount (si no lo inyecta ya la credencial del job template) y, si aplica, la credencial del repositorio de artefactos o del registro.
 
 ### preflight, operación window
@@ -278,17 +265,23 @@ Nombres y operaciones del Ansible Automation Toolkit. Cada rol hace una sola cos
 
 ### template_ops, operación render
 
-- Propósito: renderizar el ConfigMap y el Deployment del ambiente, con la imagen y el tag que llegaron como parámetro del job.
+- Propósito: renderizar los manifiestos recibidos con las variables del ambiente y, cuando corresponda, la imagen y el tag.
 - Entrada: plantillas, variables de ambiente, `k8s_namespace`, nombre de la imagen en el registro, tag de versión y demás valores de configuración.
 - Salida: manifiestos YAML listos para aplicar. El Deployment apunta a `registro.example.com/mi-app:tag`, no a una imagen construida en local.
 
+### k8s_ops, operación info
+
+- Propósito: leer los recursos sin modificarlos y guardar el estado actual de cada manifiesto para la vuelta atrás.
+- Entrada: sesión, namespace y recursos a consultar.
+- Salida: estado anterior de los recursos.
+
 ### k8s_ops, operación apply
 
-- Propósito: aplicar el ConfigMap y después el Deployment en el namespace.
+- Propósito: aplicar los manifiestos en el orden de kind que fija la estrategia.
 - Entrada: sesión de `connect` (`k8s_ops_connection`), `k8s_ops_namespace` y exactamente una fuente: `k8s_ops_src` (archivo), `k8s_ops_template` o `k8s_ops_definition`.
 - Salida: resultado de la API (creado o actualizado). No espera el rollout; eso es `rollout_status`.
 - Implementación: `kubernetes.core.k8s` con server-side apply y field manager `ansible` (`state: present` por defecto), que crea el objeto si no existe y lo actualiza si existe. Cubre en una sola operación el `apply` y el `replace` del patrón con `oc` (`replace` falla si el objeto no existe).
-- Recibe una lista de manifiestos y los aplica en orden, que equivale al `&&` del comando manual.
+- La estrategia ordena los manifiestos por kind antes de aplicarlos.
 - El `--loglevel=4` se reemplaza por la salida del job en AAP más `deploy_record`.
 - Si los objetos los creó antes `oc` y hay conflicto de campos en la primera corrida, se puede usar `k8s_ops_force_conflicts: true` solo en esa migración.
 
@@ -310,14 +303,14 @@ Ejemplo de las dos aplicaciones de ConfigMap, en orden:
 
 ### k8s_ops, operación rollout_status
 
-- Propósito: esperar y confirmar que el Deployment terminó su despliegue (réplicas disponibles; de forma opcional, que los pods corran la imagen con el digest esperado).
-- Entrada: sesión, nombre del Deployment, namespace y tiempo máximo de espera.
+- Propósito: esperar y confirmar que el Deployment o StatefulSet terminó su despliegue (réplicas disponibles; de forma opcional, que los pods corran la imagen con el digest esperado).
+- Entrada: sesión, nombre de la carga de trabajo, namespace y tiempo máximo de espera.
 - Salida: éxito o fallo del rollout. Si falla, la estrategia entra al `rescue`.
 
 ### k8s_ops, operación rollback
 
-- Propósito: volver un contenedor del Deployment a la imagen anterior (por digest) o a una revisión indicada.
-- Entrada: sesión, nombre del Deployment, namespace y revisión o digest destino.
+- Propósito: volver un contenedor del Deployment o StatefulSet a la imagen anterior (por digest) o a una revisión indicada.
+- Entrada: sesión, nombre de la carga de trabajo, namespace y revisión o digest destino.
 - Salida: resultado del rollback.
 
 ### deploy_record, operaciones start y finish
@@ -328,35 +321,48 @@ Ejemplo de las dos aplicaciones de ConfigMap, en orden:
 
 ## Rol de estrategia
 
-Un solo rol de estrategia (por ejemplo `strategy_deploy_k8s`) encadena los atómicos anteriores y no contiene lógica de negocio fuera de este orden. Corre contra un destino del grupo `k8s_api` (conexión local). `k8s_ops` operación `connect` arma la sesión al inicio; el resto de operaciones de `k8s_ops` reciben `k8s_ops_connection: "{{ k8s_ops_session }}"`.
+El rol `strategy_deploy_k8s` corre contra un destino del grupo `k8s_api` (conexión local). Las operaciones de `k8s_ops` reciben `k8s_ops_connection: "{{ k8s_ops_session }}"`.
 
-```text
-block:
-  - deploy_record start
-  - preflight window          # despliegue_habilitado y ventana_cambio
-  - secrets_ops read          # solo si el job aún debe resolver algún secreto
-  - k8s_ops connect
-  - file_ops download         # solo si hay manifiestos o config en el repositorio de artefactos
-  - template_ops render       # ConfigMap y Deployment con imagen:tag
-  - k8s_ops apply             # primero ConfigMap, después Deployment
-  - k8s_ops rollout_status
-rescue:
-  - k8s_ops rollback
-  - fallo controlado
-always:
-  - deploy_record finish
-```
+La entrada principal `k8s_manifests` es una lista de archivos o un paquete que se baja con `file_ops.download`. La estrategia lee el campo `kind` de cada YAML; no hay una variable de tipo. Los kinds permitidos son Secret, ConfigMap, Service, Deployment, StatefulSet y Route. Si falta `kind` o no está permitido, el job falla antes de tocar el clúster. El orden de apply lo fija la estrategia, independientemente del orden de los archivos: Secret y ConfigMap, luego Service, después Deployment o StatefulSet y al final Route.
+
+Las variables adicionales son `image_tag` (opcional, cuando hay un Deployment) y `k8s_restart_after_config` (permite reiniciar el Deployment si solo cambian ConfigMap).
+
+Preparación, antes del `block`:
+
+1. `secrets_ops` · `read`: obtiene el token del ServiceAccount; el adaptador CyberArk es nuevo.
+2. `k8s_ops` · `connect`: abre la sesión.
+3. `deploy_record` · `start`: abre el registro.
+
+**block**
+
+4. `file_ops` · `download`: descarga el paquete o manifiestos cuando corresponda, con SHA-256.
+5. La estrategia valida el `kind` de cada YAML antes de tocar el clúster.
+6. `template_ops` · `render`: prepara los manifiestos.
+7. `k8s_ops` · `info`: guarda el estado actual.
+8. `k8s_ops` · `apply`: aplica en el orden de kind indicado.
+9. Rollout restart del Deployment solo si no hubo Deployment en la lista, cambió un ConfigMap y `k8s_restart_after_config` es true.
+10. `k8s_ops` · `rollout_status` solo si hubo carga de trabajo o restart.
+
+**rescue**, en orden inverso: `k8s_ops` · `rollback` para Deployment o StatefulSet y `k8s_ops` · `apply` del estado anterior para ConfigMap y el resto. Después, `k8s_ops` · `rollout_status` si se revirtió una carga de trabajo.
+
+**always**: `deploy_record` · `finish` cierra el registro.
+
+Los tres escenarios comparten preparación y `always`:
+
+- **A, solo Deployment:** apply y rollout_status; ante fallo, rollback y rollout_status.
+- **B, solo ConfigMap:** apply y, si corresponde, restart del Deployment y rollout_status. Ante fallo se reaplica el estado anterior y, si hubo restart, se reinicia y espera de nuevo.
+- **C, ConfigMap y Deployment:** apply de configuración primero y Deployment después; el rollout es automático, sin restart. En rescue se revierte primero el Deployment, luego se aplica el ConfigMap anterior y se espera el rollout.
 
 ## Playbook, execution environment, job template y lanzamiento por la API de AAP
 
-El playbook no tiene lógica: declara `hosts: k8s_api` (o el destino concreto, por ejemplo `ocp-prod-mi-app`), llama a la estrategia y recibe variables (`aplicacion`, tag de imagen, versión de manifiestos si aplica).
+El playbook no tiene lógica: declara `hosts: k8s_api` (o el destino concreto, por ejemplo `ocp-prod-mi-app`), llama a la estrategia y recibe `k8s_manifests`, `image_tag` (opcional) y `k8s_restart_after_config`, además de la aplicación y el destino o ambiente.
 
 El execution environment es la imagen donde corre el job: `ansible-core`, colecciones `kubernetes.core` y la de OpenShift que corresponda, librería Python `kubernetes` y el binario `oc`. Ahí no se construyen imágenes de la aplicación.
 
-El job template en AAP une el playbook del repositorio, el EE, el inventario generado desde el Excel y las credenciales (Bearer Token de OpenShift y, si hace falta, la del repositorio de artefactos), ambas referenciadas por nombre desde el gestor de secretos. El tag de la imagen es un parámetro del template.
+El job template en AAP une el playbook del repositorio, el EE, el inventario generado desde el Excel y las credenciales (Bearer Token de OpenShift y, si hace falta, la del repositorio de artefactos), ambas referenciadas por nombre desde el gestor de secretos. El job recibe `k8s_manifests`, `image_tag` (opcional) y `k8s_restart_after_config` como parámetros.
 
 La herramienta de CI/CD o el orquestador de releases no ejecuta `oc` ni hace login. Cuando la imagen ya está en el registro, llama a la API de AAP:
 
 `POST /api/v2/job_templates/<id>/launch/`
 
-con `extra_vars` (aplicación, destino o ambiente, y el tag de la imagen). AAP ejecuta el job, deja la auditoría y devuelve el identificador del job para que el orquestador lo siga.
+con `extra_vars` (aplicación, destino o ambiente, `k8s_manifests`, `image_tag` opcional y `k8s_restart_after_config`). AAP ejecuta el job, deja la auditoría y devuelve el identificador del job para que el orquestador lo siga.

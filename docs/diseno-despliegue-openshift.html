@@ -20,11 +20,12 @@ pre, code { background: #f1f3f5; border-radius: 3px; }
 code { padding: .1em .25em; }
 pre { padding: 1rem; overflow-x: auto; }
 pre code { padding: 0; }
+.diagram { max-width: 1600px; margin: 1.5rem auto; }
 .diagram svg { width: 100%; height: auto; }
 </style>
 </head>
 <body>
-<header><nav><a href="../index.html">Índice</a><a href="inventario-plantilla.xlsx">Plantilla de inventario</a></nav></header>
+<header><nav><a href="../index.html">Índice</a><a href="estrategia-deploy-k8s.html">Diagramas de la estrategia</a><a href="inventario-plantilla.xlsx">Plantilla de inventario</a></nav></header>
 <main>
 <h1>Diseño del flujo de despliegue en OpenShift con Ansible</h1>
 <p>Documento de diseño genérico. Ámbito: despliegue de aplicaciones en OpenShift (o Kubernetes) con Ansible Automation Platform (AAP) y los roles atómicos del Ansible Automation Toolkit. Los ejemplos son ficticios. Los secretos no van en este documento, en la plantilla de inventario ni en el inventario generado: solo nombres de credenciales.</p>
@@ -46,27 +47,14 @@ oc --loglevel=4 -n mi-namespace replace -f manifiestos/configmap-recursos.yml
 <p>El primer archivo es el ConfigMap de la aplicación y el segundo el de recursos. Un paso equivalente aplica el Deployment.</p>
 <p>Ese modelo funciona, pero no es el adecuado para una automatización auditable: mezcla construir la imagen con publicarla; usa credenciales personales en lugar de un ServiceAccount; y el login y el apply quedan atados a un operador o a un host concreto, sin preflight ni rollback controlado.</p>
 <h2>Patrón recomendado con Ansible</h2>
-<p>Se publica el mismo resultado (ConfigMap y Deployment en un namespace), de forma idempotente, con Ansible, de punta a punta hasta el job template. Los manifiestos son YAML.</p>
-<p>La construcción de la imagen queda fuera de Ansible. La imagen la construye la herramienta de CI/CD, el orquestador de releases o un BuildConfig de OpenShift, y se publica en un registro (Quay, Nexus, Artifactory o el registro interno del clúster) con un tag de versión. Ansible no construye imágenes ni hace <code>oc login</code> con usuario y contraseña.</p>
-<p>El job template de AAP recibe el tag de la imagen como parámetro (<code>extra_vars</code>). El playbook, sobre el execution environment, ejecuta la estrategia, con los roles atómicos que ya existen en el toolkit:</p>
-<ol>
-<li><code>deploy_record</code> operación <code>start</code> abre el registro del cambio.</li>
-<li><code>preflight</code> operación <code>window</code> comprueba <code>despliegue_habilitado</code> y la <code>ventana_cambio</code>.</li>
-<li><code>secrets_ops</code> operación <code>read</code> resuelve, si hace falta, las credenciales por su nombre con el adaptador configurado (OpenBao, HashiCorp Vault, Ansible Vault, Infisical u otro gestor; por ejemplo, un adaptador CyberArk).</li>
-<li><code>k8s_ops</code> operación <code>connect</code> arma la sesión con el clúster (sabor <code>openshift</code>), comprueba que la API responde y que el token tiene acceso.</li>
-<li>Si los manifiestos o la configuración no viven en el repositorio del playbook, <code>file_ops</code> operación <code>download</code> los baja por HTTPS y exige el checksum SHA-256. La imagen no se descarga como archivo: el Deployment referencia el tag en el registro.</li>
-<li><code>template_ops</code> operación <code>render</code> arma el ConfigMap y el Deployment del ambiente, con la imagen y el tag recibidos.</li>
-<li><code>k8s_ops</code> operación <code>apply</code> aplica ambos objetos en el namespace (primero el ConfigMap, después el Deployment).</li>
-<li><code>k8s_ops</code> operación <code>rollout_status</code> espera a que el rollout quede listo.</li>
-<li>Si falla, <code>k8s_ops</code> operación <code>rollback</code> vuelve a la revisión anterior.</li>
-<li><code>deploy_record</code> operación <code>finish</code> cierra el registro del cambio, en el <code>always</code>.</li>
-</ol>
+<p>La estrategia <code>strategy_deploy_k8s</code> aplica los manifiestos YAML recibidos de forma idempotente. Consulta la <a href="estrategia-deploy-k8s.html">página de diagramas</a> y los archivos de la <a href="diagramas/">carpeta de diagramas</a>.</p>
+<p>La construcción de la imagen queda fuera de Ansible. La herramienta de CI/CD construye y publica la imagen en un registro; Ansible no construye imágenes ni hace <code>oc login</code> con usuario y contraseña. El job de AAP ejecuta la estrategia con los roles atómicos y recibe <code>image_tag</code> solo cuando corresponde a un Deployment.</p>
 <p>La herramienta de CI/CD o el orquestador de releases se queda en: compilar, construir la imagen, publicarla en el registro y lanzar el job de AAP con el tag. El despliegue lo ejecuta AAP.</p>
 <h2>Prerrequisitos</h2>
 <p>Antes de correr el primer job:</p>
 <ol>
 <li>El administrador de OpenShift crea, en cada namespace a desplegar, un ServiceAccount con el rol <code>edit</code> (no se usa un usuario personal). Emite el token inicial (<code>oc create token --duration</code>) y lo entrega al equipo de automatización por un canal seguro.</li>
-<li>Esa credencial inicial se carga en el gestor de secretos de la organización y se programa su rotación. AAP la consume por su nombre (credencial del job template o lookup del gestor). El preflight verifica el token vigente; no lo inventa en el momento del despliegue. <code>secrets_ops</code> resuelve secretos por nombre con una cadena de adaptadores: OpenBao (también válido para HashiCorp Vault), Ansible Vault e Infisical. Un gestor adicional, por ejemplo CyberArk, se incorpora con el mismo patrón de adaptador, sin cambiar el playbook.</li>
+<li>Esa credencial inicial se carga en el gestor de secretos de la organización y se programa su rotación. AAP la consume por su nombre (credencial del job template o lookup del gestor). La conexión verifica el token vigente; no lo inventa en el momento del despliegue. <code>secrets_ops</code> resuelve secretos por nombre con una cadena de adaptadores: OpenBao (también válido para HashiCorp Vault), Ansible Vault e Infisical. El adaptador CyberArk es nuevo y se incorpora con el mismo patrón, sin cambiar el playbook.</li>
 <li>Del lado de Ansible, en el execution environment de AAP, van el cliente <code>oc</code>, la colección <code>kubernetes.core</code> (y, si aplica, <code>community.okd</code> o <code>redhat.openshift</code>) y la librería Python <code>kubernetes</code>. No se instala nada en el clúster de OpenShift ni en sus nodos. Todo el job corre en el EE y le habla a la API por HTTPS, puerto 6443, validando el certificado.</li>
 </ol>
 <h2>Inventario</h2>
@@ -209,7 +197,7 @@ despliegue_habilitado: true
 <li>Propósito: resolver un secreto por su nombre estándar, sin que el playbook sepa el backend.</li>
 <li>Entrada: nombres de los secretos y la cadena de gestores (<code>secrets_ops_backend</code> y, si aplica, respaldo).</li>
 <li>Salida: un fact normalizado con los valores, sin imprimirlos. Nunca se registra el secreto en log ni en <code>deploy_record</code>.</li>
-<li>Adaptadores incluidos: OpenBao (también válido para HashiCorp Vault), Ansible Vault e Infisical. Un adaptador adicional, por ejemplo CyberArk, se agrega con el mismo patrón, sin cambiar la estrategia.</li>
+<li>Adaptadores incluidos: OpenBao (también válido para HashiCorp Vault), Ansible Vault e Infisical. El adaptador CyberArk es nuevo y se agrega con el mismo patrón, sin cambiar la estrategia.</li>
 <li>En este flujo cubre el token del ServiceAccount (si no lo inyecta ya la credencial del job template) y, si aplica, la credencial del repositorio de artefactos o del registro.</li>
 </ul>
 <h3>preflight, operación window</h3>
@@ -232,17 +220,23 @@ despliegue_habilitado: true
 </ul>
 <h3>template_ops, operación render</h3>
 <ul>
-<li>Propósito: renderizar el ConfigMap y el Deployment del ambiente, con la imagen y el tag que llegaron como parámetro del job.</li>
+<li>Propósito: renderizar los manifiestos recibidos con las variables del ambiente y, cuando corresponda, la imagen y el tag.</li>
 <li>Entrada: plantillas, variables de ambiente, <code>k8s_namespace</code>, nombre de la imagen en el registro, tag de versión y demás valores de configuración.</li>
 <li>Salida: manifiestos YAML listos para aplicar. El Deployment apunta a <code>registro.example.com/mi-app:tag</code>, no a una imagen construida en local.</li>
 </ul>
+<h3>k8s_ops, operación info</h3>
+<ul>
+<li>Propósito: leer los recursos sin modificarlos y guardar el estado actual de cada manifiesto para la vuelta atrás.</li>
+<li>Entrada: sesión, namespace y recursos a consultar.</li>
+<li>Salida: estado anterior de los recursos.</li>
+</ul>
 <h3>k8s_ops, operación apply</h3>
 <ul>
-<li>Propósito: aplicar el ConfigMap y después el Deployment en el namespace.</li>
+<li>Propósito: aplicar los manifiestos en el orden de kind que fija la estrategia.</li>
 <li>Entrada: sesión de <code>connect</code> (<code>k8s_ops_connection</code>), <code>k8s_ops_namespace</code> y exactamente una fuente: <code>k8s_ops_src</code> (archivo), <code>k8s_ops_template</code> o <code>k8s_ops_definition</code>.</li>
 <li>Salida: resultado de la API (creado o actualizado). No espera el rollout; eso es <code>rollout_status</code>.</li>
 <li>Implementación: <code>kubernetes.core.k8s</code> con server-side apply y field manager <code>ansible</code> (<code>state: present</code> por defecto), que crea el objeto si no existe y lo actualiza si existe. Cubre en una sola operación el <code>apply</code> y el <code>replace</code> del patrón con <code>oc</code> (<code>replace</code> falla si el objeto no existe).</li>
-<li>Recibe una lista de manifiestos y los aplica en orden, que equivale al <code>&amp;&amp;</code> del comando manual.</li>
+<li>La estrategia ordena los manifiestos por kind antes de aplicarlos.</li>
 <li>El <code>--loglevel=4</code> se reemplaza por la salida del job en AAP más <code>deploy_record</code>.</li>
 <li>Si los objetos los creó antes <code>oc</code> y hay conflicto de campos en la primera corrida, se puede usar <code>k8s_ops_force_conflicts: true</code> solo en esa migración.</li>
 </ul>
@@ -261,14 +255,14 @@ despliegue_habilitado: true
 </code></pre>
 <h3>k8s_ops, operación rollout_status</h3>
 <ul>
-<li>Propósito: esperar y confirmar que el Deployment terminó su despliegue (réplicas disponibles; de forma opcional, que los pods corran la imagen con el digest esperado).</li>
-<li>Entrada: sesión, nombre del Deployment, namespace y tiempo máximo de espera.</li>
+<li>Propósito: esperar y confirmar que el Deployment o StatefulSet terminó su despliegue (réplicas disponibles; de forma opcional, que los pods corran la imagen con el digest esperado).</li>
+<li>Entrada: sesión, nombre de la carga de trabajo, namespace y tiempo máximo de espera.</li>
 <li>Salida: éxito o fallo del rollout. Si falla, la estrategia entra al <code>rescue</code>.</li>
 </ul>
 <h3>k8s_ops, operación rollback</h3>
 <ul>
-<li>Propósito: volver un contenedor del Deployment a la imagen anterior (por digest) o a una revisión indicada.</li>
-<li>Entrada: sesión, nombre del Deployment, namespace y revisión o digest destino.</li>
+<li>Propósito: volver un contenedor del Deployment o StatefulSet a la imagen anterior (por digest) o a una revisión indicada.</li>
+<li>Entrada: sesión, nombre de la carga de trabajo, namespace y revisión o digest destino.</li>
 <li>Salida: resultado del rollback.</li>
 </ul>
 <h3>deploy_record, operaciones start y finish</h3>
@@ -278,29 +272,40 @@ despliegue_habilitado: true
 <li>Salida: <code>start</code> abre el registro al inicio; <code>finish</code> lo cierra en el <code>always</code>, haya ido bien o mal. No incluye secretos.</li>
 </ul>
 <h2>Rol de estrategia</h2>
-<p>Un solo rol de estrategia (por ejemplo <code>strategy_deploy_k8s</code>) encadena los atómicos anteriores y no contiene lógica de negocio fuera de este orden. Corre contra un destino del grupo <code>k8s_api</code> (conexión local). <code>k8s_ops</code> operación <code>connect</code> arma la sesión al inicio; el resto de operaciones de <code>k8s_ops</code> reciben <code>k8s_ops_connection: "{{ k8s_ops_session }}"</code>.</p>
-<pre><code class="language-text">block:
-  - deploy_record start
-  - preflight window          # despliegue_habilitado y ventana_cambio
-  - secrets_ops read          # solo si el job aún debe resolver algún secreto
-  - k8s_ops connect
-  - file_ops download         # solo si hay manifiestos o config en el repositorio de artefactos
-  - template_ops render       # ConfigMap y Deployment con imagen:tag
-  - k8s_ops apply             # primero ConfigMap, después Deployment
-  - k8s_ops rollout_status
-rescue:
-  - k8s_ops rollback
-  - fallo controlado
-always:
-  - deploy_record finish
-</code></pre>
+<p>El rol <code>strategy_deploy_k8s</code> corre contra un destino del grupo <code>k8s_api</code> (conexión local). Las operaciones de <code>k8s_ops</code> reciben <code>k8s_ops_connection: "{{ k8s_ops_session }}"</code>.</p>
+<p>La entrada principal <code>k8s_manifests</code> es una lista de archivos o un paquete que se baja con <code>file_ops.download</code>. La estrategia lee el campo <code>kind</code> de cada YAML; no hay una variable de tipo. Los kinds permitidos son Secret, ConfigMap, Service, Deployment, StatefulSet y Route. Si falta <code>kind</code> o no está permitido, el job falla antes de tocar el clúster. El orden de apply lo fija la estrategia, independientemente del orden de los archivos: Secret y ConfigMap, luego Service, después Deployment o StatefulSet y al final Route.</p>
+<p>Las variables adicionales son <code>image_tag</code> (opcional, cuando hay un Deployment) y <code>k8s_restart_after_config</code> (permite reiniciar el Deployment si solo cambian ConfigMap).</p>
+<p>Preparación, antes del <code>block</code>:</p>
+<ol>
+<li><code>secrets_ops</code> · <code>read</code>: obtiene el token del ServiceAccount; el adaptador CyberArk es nuevo.</li>
+<li><code>k8s_ops</code> · <code>connect</code>: abre la sesión.</li>
+<li><code>deploy_record</code> · <code>start</code>: abre el registro.</li>
+</ol>
+<p><strong>block</strong></p>
+<ol start="4">
+<li><code>file_ops</code> · <code>download</code>: descarga el paquete o manifiestos cuando corresponda, con SHA-256.</li>
+<li>La estrategia valida el <code>kind</code> de cada YAML antes de tocar el clúster.</li>
+<li><code>template_ops</code> · <code>render</code>: prepara los manifiestos.</li>
+<li><code>k8s_ops</code> · <code>info</code>: guarda el estado actual.</li>
+<li><code>k8s_ops</code> · <code>apply</code>: aplica en el orden de kind indicado.</li>
+<li>Rollout restart del Deployment solo si no hubo Deployment en la lista, cambió un ConfigMap y <code>k8s_restart_after_config</code> es true.</li>
+<li><code>k8s_ops</code> · <code>rollout_status</code> solo si hubo carga de trabajo o restart.</li>
+</ol>
+<p><strong>rescue</strong>, en orden inverso: <code>k8s_ops</code> · <code>rollback</code> para Deployment o StatefulSet y <code>k8s_ops</code> · <code>apply</code> del estado anterior para ConfigMap y el resto. Después, <code>k8s_ops</code> · <code>rollout_status</code> si se revirtió una carga de trabajo.</p>
+<p><strong>always</strong>: <code>deploy_record</code> · <code>finish</code> cierra el registro.</p>
+<p>Los tres escenarios comparten preparación y <code>always</code>:</p>
+<ul>
+<li><strong>A, solo Deployment:</strong> apply y rollout_status; ante fallo, rollback y rollout_status.</li>
+<li><strong>B, solo ConfigMap:</strong> apply y, si corresponde, restart del Deployment y rollout_status. Ante fallo se reaplica el estado anterior y, si hubo restart, se reinicia y espera de nuevo.</li>
+<li><strong>C, ConfigMap y Deployment:</strong> apply de configuración primero y Deployment después; el rollout es automático, sin restart. En rescue se revierte primero el Deployment, luego se aplica el ConfigMap anterior y se espera el rollout.</li>
+</ul>
 <h2>Playbook, execution environment, job template y lanzamiento por la API de AAP</h2>
-<p>El playbook no tiene lógica: declara <code>hosts: k8s_api</code> (o el destino concreto, por ejemplo <code>ocp-prod-mi-app</code>), llama a la estrategia y recibe variables (<code>aplicacion</code>, tag de imagen, versión de manifiestos si aplica).</p>
+<p>El playbook no tiene lógica: declara <code>hosts: k8s_api</code> (o el destino concreto, por ejemplo <code>ocp-prod-mi-app</code>), llama a la estrategia y recibe <code>k8s_manifests</code>, <code>image_tag</code> (opcional) y <code>k8s_restart_after_config</code>, además de la aplicación y el destino o ambiente.</p>
 <p>El execution environment es la imagen donde corre el job: <code>ansible-core</code>, colecciones <code>kubernetes.core</code> y la de OpenShift que corresponda, librería Python <code>kubernetes</code> y el binario <code>oc</code>. Ahí no se construyen imágenes de la aplicación.</p>
-<p>El job template en AAP une el playbook del repositorio, el EE, el inventario generado desde el Excel y las credenciales (Bearer Token de OpenShift y, si hace falta, la del repositorio de artefactos), ambas referenciadas por nombre desde el gestor de secretos. El tag de la imagen es un parámetro del template.</p>
+<p>El job template en AAP une el playbook del repositorio, el EE, el inventario generado desde el Excel y las credenciales (Bearer Token de OpenShift y, si hace falta, la del repositorio de artefactos), ambas referenciadas por nombre desde el gestor de secretos. El job recibe <code>k8s_manifests</code>, <code>image_tag</code> (opcional) y <code>k8s_restart_after_config</code> como parámetros.</p>
 <p>La herramienta de CI/CD o el orquestador de releases no ejecuta <code>oc</code> ni hace login. Cuando la imagen ya está en el registro, llama a la API de AAP:</p>
 <p><code>POST /api/v2/job_templates/&lt;id&gt;/launch/</code></p>
-<p>con <code>extra_vars</code> (aplicación, destino o ambiente, y el tag de la imagen). AAP ejecuta el job, deja la auditoría y devuelve el identificador del job para que el orquestador lo siga.</p>
+<p>con <code>extra_vars</code> (aplicación, destino o ambiente, <code>k8s_manifests</code>, <code>image_tag</code> opcional y <code>k8s_restart_after_config</code>). AAP ejecuta el job, deja la auditoría y devuelve el identificador del job para que el orquestador lo siga.</p>
 </main>
 </body>
 </html>
