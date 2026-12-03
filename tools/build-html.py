@@ -16,7 +16,6 @@ if len(sys.argv) > 1:
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / 'docs/diseno-despliegue-openshift.md'
 FONT = 'system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif'
 CSS = '''
 * { box-sizing: border-box; }
@@ -86,27 +85,43 @@ def render_diagrams(text):
     return text, diagrams
 
 
-def main():
-    source = SOURCE.read_text(encoding='utf-8')
+def render_page(source_path, output_path, nav):
+    source = source_path.read_text(encoding='utf-8')
     heading = re.search(r'^#\s+(.+?)\s*$', source, re.MULTILINE)
     if not heading:
-        raise SystemExit('El documento no contiene un título H1.')
+        raise SystemExit(f'El documento {source_path} no contiene un título H1.')
     text, diagrams = render_diagrams(source)
     body = markdown.markdown(text, extensions=['tables', 'fenced_code', 'sane_lists'])
     for number, svg in enumerate(diagrams):
         placeholder = f'<p>MERMAIDDIAGRAMPLACEHOLDER{number}END</p>'
         if placeholder not in body:
-            raise ValueError('No se encontró el marcador del diagrama.')
+            raise ValueError(f'No se encontró el marcador del diagrama en {source_path}.')
         body = body.replace(placeholder, '<div class="diagram">' + svg + '</div>', 1)
-    nav = '<a href="../index.html">Índice</a><a href="estrategia-deploy-k8s.html">Diagramas de la estrategia</a><a href="inventario-plantilla.xlsx">Plantilla de inventario</a>'
-    (ROOT / 'docs/diseno-despliegue-openshift.html').write_text(page(heading.group(1), nav, body), encoding='utf-8')
-    index_body = '''<h1>My Public Docs</h1>
-<p>Documentación pública de diseño, con ejemplos ficticios y sin secretos. Se abre localmente haciendo doble clic en este archivo.</p>
-<ul>
-<li><a href="docs/diseno-despliegue-openshift.html">Diseño del flujo de despliegue en OpenShift</a></li>
-<li><a href="docs/estrategia-deploy-k8s.html">Implementación interactiva de la estrategia</a></li>
-<li><a href="docs/inventario-plantilla.xlsx">Plantilla de inventario</a></li>
-</ul>'''
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(page(heading.group(1), nav, body), encoding='utf-8')
+
+
+def main():
+    render_page(
+        ROOT / 'docs/diseno-despliegue-openshift.md',
+        ROOT / 'docs/diseno-despliegue-openshift.html',
+        '<a href="../index.html">Índice</a><a href="estrategia-deploy-k8s.html">Diagramas de la estrategia</a><a href="gitops/guia-completa-gitops-parte-1.html">GitOps</a><a href="inventario-plantilla.xlsx">Plantilla de inventario</a>',
+    )
+    render_page(
+        ROOT / 'docs/gitops/guia-completa-gitops-parte-1.md',
+        ROOT / 'docs/gitops/guia-completa-gitops-parte-1.html',
+        '<a href="../../index.html">Índice</a><a href="../diseno-despliegue-openshift.html">Diseño del despliegue</a><a href="guia-completa-gitops-parte-1.md">Fuente Markdown</a>',
+    )
+    index_body = (
+        '<h1>My Public Docs</h1>\n'
+        '<p>Documentación pública de diseño, con ejemplos ficticios y sin secretos. Se abre localmente haciendo doble clic en este archivo.</p>\n'
+        '<ul>\n'
+        '<li><a href="docs/diseno-despliegue-openshift.html">Diseño del flujo de despliegue en OpenShift</a></li>\n'
+        '<li><a href="docs/estrategia-deploy-k8s.html">Implementación interactiva de la estrategia</a></li>\n'
+        '<li><a href="docs/gitops/guia-completa-gitops-parte-1.html">GitOps: fundamentos, parte 1</a> (<a href="docs/gitops/guia-completa-gitops-parte-1.md">Markdown</a>)</li>\n'
+        '<li><a href="docs/inventario-plantilla.xlsx">Plantilla de inventario</a></li>\n'
+        '</ul>'
+    )
     (ROOT / 'index.html').write_text(page('My Public Docs', '<a href="index.html">Inicio</a>', index_body), encoding='utf-8')
 
 
