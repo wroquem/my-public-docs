@@ -262,6 +262,22 @@ despliegue_habilitado: true
 <li>Salida: <code>start</code> abre el registro al inicio; <code>finish</code> lo cierra en el <code>always</code>, haya ido bien o mal. No incluye secretos.</li>
 <li>Falta: campo <code>change_id</code> en <code>deploy_record</code>.</li>
 </ul>
+<p>El rol escribe <strong>dos archivos</strong>. Solo <code>finish</code> (paso 12) escribe, y solo si cambió la versión, el resultado no fue <code>ok</code> o no había registro anterior: una segunda corrida idéntica no genera cambios. <code>start</code> (paso 3) no escribe: lee el fact local para saber la versión anterior.</p>
+<p><strong>Fact local</strong> (estándar de Ansible): <code>/etc/ansible/facts.d/deploy_&lt;app&gt;.fact</code> (ejemplo: <code>deploy_ms-pagos.fact</code>).</p>
+<ul>
+<li>La carpeta <code>/etc/ansible/facts.d</code> es el directorio estándar de custom facts locales de Ansible. El formato JSON es el que Ansible acepta para esos archivos <code>.fact</code>.</li>
+<li>Ansible lo lee solo durante <code>gather_facts</code> y lo expone como <code>ansible_local.deploy_&lt;app&gt;</code>. <code>start</code> también lo lee de forma directa, así funciona aunque el playbook tenga <code>gather_facts: false</code>.</li>
+<li>El contenido lo definimos nosotros: <code>version</code> (la versión activa), <code>estado_nodo</code> y <code>artifact_checksum</code>.</li>
+<li><code>finish</code> lo escribe; <code>start</code> lo lee en el siguiente despliegue.</li>
+<li>La ruta se configura con <code>deploy_record_facts_dir</code>.</li>
+</ul>
+<p><strong>Log de despliegues</strong> (nuestro, no es de Ansible): <code>&lt;deploy_record_log_dir&gt;/&lt;app&gt;.log</code> (ejemplo: <code>/var/log/despliegues/ms-pagos.log</code>).</p>
+<ul>
+<li>El nombre y la ruta los definimos nosotros y se pueden cambiar.</li>
+<li>Cada despliegue agrega una línea JSON con la versión intentada, el resultado (<code>ok</code>, <code>fallido</code> o <code>rollback</code>), la fecha y los orígenes de los secretos (nunca los valores).</li>
+<li>De forma opcional envía esa misma línea a un colector (<code>deploy_record_ship_url</code>).</li>
+<li>Rota por tamaño: <code>deploy_record_log_max_bytes</code> y <code>deploy_record_log_keep</code>.</li>
+</ul>
 <h2>Enfoque anterior: dos estrategias</h2>
 <p>Antes se plantearon dos roles de estrategia, uno por tipo de cambio:</p>
 <ul>
@@ -275,7 +291,7 @@ despliegue_habilitado: true
 <ol>
 <li><code>secrets_ops.read</code> (adaptador del gestor de secretos (p. ej. CyberArk), <strong>NUEVO</strong>): trae la credencial de Artifactory y el token del clúster.</li>
 <li><code>k8s_ops.connect</code>: valida la conexión al clúster y los permisos en todos los namespaces del paquete.</li>
-<li><code>deploy_record.start</code>: abre el registro del despliegue.</li>
+<li><code>deploy_record.start</code>: abre el registro del despliegue y lee el fact local de la versión anterior.</li>
 </ol>
 <p><strong>block</strong></p>
 <ol start="4">
@@ -293,7 +309,7 @@ despliegue_habilitado: true
 </ol>
 <p><strong>always</strong></p>
 <ol start="12">
-<li><code>deploy_record.finish</code>: cierra el registro con OK o FALLÓ.</li>
+<li><code>deploy_record.finish</code>: cierra el registro con OK o FALLÓ. Escribe el fact local y una línea en el log, si corresponde.</li>
 </ol>
 <p><strong>Los tres escenarios</strong> (lo que cambia es el contenido del paquete, que lo arma el CI; la única diferencia en el JSON es el flag, y solo importa en solo ConfigMap):</p>
 <table>
@@ -816,6 +832,7 @@ despliegue_habilitado: true
 </tr>
 </tbody>
 </table>
+<p>Las rutas de esa tabla se detallan arriba, en <code>deploy_record</code>, operaciones start y finish: <code>deploy_record_facts_dir</code> es el directorio estándar de custom facts de Ansible; <code>deploy_record_log_dir</code> es nuestro y se puede cambiar.</p>
 <p>Orden de prioridad, de más débil a más fuerte: defaults del rol &lt; <code>group_vars</code> &lt; <code>host_vars</code> &lt; <code>vars</code> del playbook &lt; extra_vars del Job Template, que siempre ganan.</p>
 <h3>Playbook e inventario</h3>
 <pre><code class="language-yaml"># deploy_k8s.yml
