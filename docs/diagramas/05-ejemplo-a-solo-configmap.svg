@@ -11,7 +11,7 @@
 <rect x="86.1" y="70.1" width="24.0" height="24.0" rx="5" ry="5" fill="none" stroke="#F3F0E8" stroke-width="1.5"/>
 <text x="112.0" y="78.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#0F766E" text-anchor="start" letter-spacing="0.12em">EJEMPLO PASO A PASO</text>
 <text x="76.0" y="124.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700" fill="#1A1814" text-anchor="start">Ejemplo · ms-pagos, solo ConfigMap</text>
-<text x="76.0" y="156.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#3F3A34" text-anchor="start">El microservicio ms-pagos ya está desplegado. Solo cambia su configuración: el paquete trae un ConfigMap y en el JSON va el flag en true.</text>
+<text x="76.0" y="156.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#3F3A34" text-anchor="start">El microservicio ms-pagos ya está desplegado. Solo cambia su configuración: el paquete trae un ConfigMap y el JSON lleva el flag y la carga a reiniciar.</text>
 <rect x="76.0" y="184.0" width="183.7" height="26.0" rx="8" ry="8" fill="#EEF0FB"/>
 <text x="86.0" y="201.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#3730A3" text-anchor="start">target: ocp-dev-pagos</text>
 <rect x="269.7" y="184.0" width="175.9" height="26.0" rx="8" ry="8" fill="#EEF0FB"/>
@@ -31,10 +31,8 @@
 <rect x="148.0" y="290.0" width="105.8" height="24.0" rx="7" ry="7" fill="#F3EDFF"/>
 <text x="158.0" y="306.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
 <text x="265.8" y="308.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">read</text>
-<rect x="321.0" y="292.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="329.0" y="305.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
-<text x="148.0" y="328.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lee el token de la credencial aap-ocp-dev-pagos-sa (k8s_credential, del inventario) y, si hace falta, la de Artifactory, desde gestor de</text>
-<text x="148.0" y="348.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">secretos (p. ej. el gestor de secretos (p. ej. CyberArk)). No vienen en el JSON.</text>
+<text x="148.0" y="328.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lee el token del ServiceAccount con secrets_ops (strategy_deploy_k8s_secrets, del inventario) y, si hace falta,</text>
+<text x="148.0" y="348.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">la credencial del repositorio de artefactos. Los valores no vienen en el JSON.</text>
 <rect x="86.0" y="388.0" width="1188.0" height="100.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="388.0" width="8.0" height="100.0" fill="#2563EB"/>
 <path d="M98.0,388.0 h-4.0 a12,12 0 0 0 -12,12 v76.0 a12,12 0 0 0 12,12 h4 z" fill="#2563EB"/>
@@ -43,7 +41,7 @@
 <rect x="148.0" y="400.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="416.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="418.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">connect</text>
-<text x="148.0" y="438.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Se conecta a https://api.ocp-dev.example.com:6443 (k8s_api_url, del inventario) con ese token y valida permisos en todos los namespaces</text>
+<text x="148.0" y="438.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Se conecta a https://api.ocp-dev.example.com:6443 (strategy_deploy_k8s_api_url, del inventario) con ese token y valida permisos en todos los namespaces</text>
 <text x="148.0" y="458.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">del paquete.</text>
 <rect x="86.0" y="498.0" width="1188.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="498.0" width="8.0" height="80.0" fill="#57534E"/>
@@ -67,7 +65,7 @@
 <rect x="148.0" y="710.0" width="82.4" height="24.0" rx="7" ry="7" fill="#E8F4FC"/>
 <text x="158.0" y="726.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
 <text x="242.4" y="728.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">download</text>
-<text x="148.0" y="748.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja manifests.tar.gz desde https://artifactory.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz (artifact_url), verifica artifact_sha256 y</text>
+<text x="148.0" y="748.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja manifests.tar.gz desde https://artifacts.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz (artifact_url), verifica artifact_sha256 y</text>
 <text x="148.0" y="768.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">lo descomprime.</text>
 <rect x="86.0" y="808.0" width="1188.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="808.0" width="8.0" height="80.0" fill="#2563EB"/>
@@ -77,8 +75,6 @@
 <rect x="148.0" y="820.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="836.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="838.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">classify</text>
-<rect x="333.0" y="822.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="341.0" y="835.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="398.3" y="822.0" width="75.0" height="20.0" rx="999" ry="999" fill="#E7EFFF"/>
 <text x="406.3" y="835.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">ConfigMap</text>
 <text x="148.0" y="858.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lista los YAML, lee el kind (también si hay varios documentos) y agrupa. Solo hay ConfigMap, permitido. No toca el clúster todavía.</text>
@@ -119,8 +115,6 @@
 <rect x="148.0" y="1180.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="1196.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="1198.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">rollout_restart</text>
-<rect x="408.5" y="1182.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="416.5" y="1195.8" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="473.9" y="1182.0" width="70.8" height="20.0" rx="999" ry="999" fill="#E7EFFF"/>
 <text x="481.9" y="1195.8" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">flag = true</text>
 <text x="148.0" y="1218.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Vino ConfigMap sin Deployment y el flag está en true: reinicia el Deployment ms-pagos para que los pods lean la config nueva.</text>
@@ -164,7 +158,7 @@
 <rect x="148.0" y="1670.0" width="121.4" height="24.0" rx="7" ry="7" fill="#F1EEE8"/>
 <text x="158.0" y="1686.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
 <text x="281.4" y="1688.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">finish</text>
-<text x="148.0" y="1708.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con OK o FALLÓ. No guarda secretos. Falta: campo change_id en deploy_record.</text>
+<text x="148.0" y="1708.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con OK o FALLÓ. No guarda secretos.</text>
 <line x1="76.0" y1="1786.0" x2="1284.0" y2="1786.0" stroke="#E4DED4" stroke-width="1" stroke-linecap="round"/>
 <text x="76.0" y="1810.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">El flag solo importa en este escenario. Sin él, la config queda aplicada y los pods la toman cuando se reinicien.</text>
 </svg>

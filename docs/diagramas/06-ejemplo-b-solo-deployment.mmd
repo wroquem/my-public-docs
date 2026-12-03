@@ -1,9 +1,9 @@
 flowchart TB
   subgraph prep["PREPARACIÓN"]
-    a1["1 secrets_ops.read NUEVO"] --> a2["2 k8s_ops.connect"] --> a3["3 deploy_record.start"]
+    a1["1 secrets_ops.read"] --> a2["2 k8s_ops.connect"] --> a3["3 deploy_record.start"]
   end
   subgraph blk["BLOCK"]
-    b4["4 file_ops.download tar.gz"] --> b5["5 k8s_ops.classify NUEVO: Deployment"] --> b6["6 template_ops.render"] --> b7["7 k8s_ops.info"] --> b8["8 k8s_ops.apply"] --> b10["10 k8s_ops.rollout_status (rollout automático, sin paso 9)"]
+    b4["4 file_ops.download tar.gz"] --> b5["5 k8s_ops.classify: Deployment"] --> b6["6 template_ops.render"] --> b7["7 k8s_ops.info"] --> b8["8 k8s_ops.apply"] --> b10["10 k8s_ops.rollout_status (rollout automático, sin paso 9)"]
   end
   subgraph res["RESCUE"]
     e11["11 k8s_ops.rollback"]

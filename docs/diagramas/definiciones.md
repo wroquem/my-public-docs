@@ -10,7 +10,7 @@ El rol, sus roles atómicos y dos ejemplos ejecutables están en la carpeta [ans
 
 No hace falta una variable que diga "esto es un Deployment" o "esto es un ConfigMap".
 
-El CI publica por separado la imagen en el registro de contenedores y el `tar.gz` de manifiestos en un repositorio generic de Artifactory. `file_ops.download` baja el paquete, verifica el SHA-256 y lo descomprime. Ansible nunca descarga la imagen: la referencia vive en el `deployment.yml`, con el tag que fijó el CI, y OpenShift la baja del registro.
+El CI publica por separado la imagen en el registro de contenedores y el `tar.gz` de manifiestos en un repositorio de artefactos. `file_ops.download` baja el paquete, verifica el SHA-256 y lo descomprime. Ansible nunca descarga la imagen: la referencia vive en el `deployment.yml`, con el tag que fijó el CI, y OpenShift la baja del registro.
 
 Después, `k8s_ops.classify` lista todos los YAML, lee el campo `kind` de cada documento (también si un archivo trae varios separados por `---`) y los agrupa por namespace y por kind (config, service, workload, route). Los kinds permitidos son Secret, ConfigMap, Service, Deployment, StatefulSet, HorizontalPodAutoscaler y Route. Si el kind falta o no está permitido, el job falla ahí, antes de tocar el clúster. `k8s_manifest_kinds` (obligatoria) declara qué debe traer el paquete: si un tipo declarado falta o está fuera del catálogo, falla; si el paquete trae un tipo permitido no declarado, avisa y lo aplica.
 
@@ -28,9 +28,9 @@ Entre escenarios cambian los tipos declarados en `k8s_manifest_kinds` y, en solo
 
 ## Pasos de la estrategia
 
-**Preparación:** 1. `secrets_ops.read` (adaptador del gestor de secretos (p. ej. CyberArk), NUEVO). 2. `k8s_ops.connect` (clúster y permisos en todos los namespaces). 3. `deploy_record.start`.
+**Preparación:** 1. `secrets_ops.read` (adaptador del gestor de secretos). 2. `k8s_ops.connect` (clúster y permisos en todos los namespaces). 3. `deploy_record.start`.
 
-**block:** 4. `file_ops.download`. 5. `k8s_ops.classify` NUEVO. 6. `template_ops.render`. 7. `k8s_ops.info`. 8. `k8s_ops.apply`. 9. `k8s_ops.rollout_restart` NUEVO (solo ConfigMap sin Deployment y flag true). 10. `k8s_ops.rollout_status` (si hubo Deployment o restart).
+**block:** 4. `file_ops.download`. 5. `k8s_ops.classify`. 6. `template_ops.render`. 7. `k8s_ops.info`. 8. `k8s_ops.apply`. 9. `k8s_ops.rollout_restart` (solo ConfigMap sin Deployment y flag true). 10. `k8s_ops.rollout_status` (si hubo Deployment o restart).
 
 **rescue:** 11. orden inverso (`rollback` del Deployment; `apply` del estado guardado para el resto).
 

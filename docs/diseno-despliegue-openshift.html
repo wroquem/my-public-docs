@@ -48,14 +48,14 @@ oc --loglevel=4 -n mi-namespace replace -f manifiestos/configmap-recursos.yml
 <p>Ese modelo funciona, pero no es el adecuado para una automatización auditable: mezcla construir la imagen con publicarla; usa credenciales personales en lugar de un ServiceAccount; y el login y el apply quedan atados a un operador o a un host concreto, sin preflight ni rollback controlado.</p>
 <h2>Patrón recomendado con Ansible</h2>
 <p>La estrategia <code>strategy_deploy_k8s</code> aplica los manifiestos YAML recibidos de forma idempotente y cubre los tres escenarios: solo ConfigMap, solo Deployment, y ConfigMap más Deployment. El enfoque anterior tenía dos estrategias (<code>strategy_deploy_k8s_deployment</code> y <code>strategy_deploy_k8s_configmap</code>); se conservan documentadas más abajo. Consulta la <a href="estrategia-deploy-k8s.html">página interactiva</a> y los archivos de la <a href="diagramas/">carpeta de diagramas</a>.</p>
-<p>La construcción de la imagen queda fuera de Ansible. La herramienta de CI/CD construye la imagen, la publica en el registro de contenedores con un tag de versión y, por separado, publica el <code>tar.gz</code> de manifiestos en un repositorio generic de Artifactory. La referencia de la imagen vive en el <code>deployment.yml</code>, con el tag que fijó el CI. Ansible no construye imágenes, no las descarga y no hace <code>oc login</code> con usuario y contraseña: OpenShift baja la imagen del registro al aplicar el Deployment.</p>
+<p>La construcción de la imagen queda fuera de Ansible. La herramienta de CI/CD construye la imagen, la publica en el registro de contenedores con un tag de versión y, por separado, publica el <code>tar.gz</code> de manifiestos en un repositorio de artefactos. La referencia de la imagen vive en el <code>deployment.yml</code>, con el tag que fijó el CI. Ansible no construye imágenes, no las descarga y no hace <code>oc login</code> con usuario y contraseña: OpenShift baja la imagen del registro al aplicar el Deployment.</p>
 <p>El job template de AAP recibe el JSON de <code>extra_vars</code> (<code>target</code>, <code>app_name</code>, <code>namespace</code>, <code>artifact_url</code>, <code>artifact_sha256</code>, <code>k8s_manifest_kinds</code> y, si aplica, <code>k8s_restart_after_config</code>). El playbook mínimo <code>deploy_k8s.yml</code> solo declara <code>name</code>, <code>hosts: "{{ target }}"</code> y <code>roles: [strategy_deploy_k8s]</code>, sin <code>vars:</code> ni <code>vars_files:</code>: todo llega por la precedencia de variables, y las extra_vars del Job Template son las de mayor precedencia. Un ejemplo ejecutable de punta a punta está en la carpeta <a href="../ansible-platform/explicacion.html">ansible-platform</a>.</p>
 <p>La herramienta de CI/CD o el orquestador de releases se queda en: compilar, construir la imagen, publicarla en el registro, publicar el <code>tar.gz</code> de manifiestos y lanzar el job de AAP. El despliegue lo ejecuta AAP.</p>
 <h2>Prerrequisitos</h2>
 <p>Antes de correr el primer job:</p>
 <ol>
 <li>El administrador de OpenShift crea, en cada namespace a desplegar, un ServiceAccount con el rol <code>edit</code> (no se usa un usuario personal). Emite el token inicial (<code>oc create token --duration</code>) y lo entrega al equipo de automatización por un canal seguro.</li>
-<li>Esa credencial inicial se carga en el gestor de secretos de la organización y se programa su rotación. AAP la consume por su nombre (credencial del job template o lookup del gestor). La conexión verifica el token vigente; no lo inventa en el momento del despliegue. <code>secrets_ops</code> resuelve secretos por nombre con una cadena de adaptadores: OpenBao (también válido para HashiCorp Vault), Ansible Vault e Infisical. El adaptador del gestor de secretos (p. ej. CyberArk) es nuevo y se incorpora con el mismo patrón, sin cambiar el playbook.</li>
+<li>Esa credencial inicial se carga en el gestor de secretos de la organización y se programa su rotación. AAP la consume por su nombre (credencial del job template o lookup del gestor). La conexión verifica el token vigente; no lo inventa en el momento del despliegue. <code>secrets_ops</code> resuelve los secretos por nombre contra el gestor de secretos, sin que el playbook sepa el backend.</li>
 <li>Del lado de Ansible, en el execution environment de AAP, van el cliente <code>oc</code>, la colección <code>kubernetes.core</code> (y, si aplica, <code>community.okd</code> o <code>redhat.openshift</code>) y la librería Python <code>kubernetes</code>. No se instala nada en el clúster de OpenShift ni en sus nodos. Todo el job corre en el EE y le habla a la API por HTTPS, puerto 6443, validando el certificado.</li>
 </ol>
 <h2>Inventario</h2>
@@ -63,7 +63,7 @@ oc --loglevel=4 -n mi-namespace replace -f manifiestos/configmap-recursos.yml
 <p>Hay dos tipos de destino, en hojas distintas, porque no se conectan igual:</p>
 <ul>
 <li><strong>servidores</strong>: Linux (y más adelante Windows) por SSH, para desplegar o para gestionar el sistema operativo. Los grupos permiten apuntar un playbook solo a <code>apps</code>, <code>database</code>, una <code>aplicacion</code> o un <code>sitio</code>.</li>
-<li><strong>k8s_destinos</strong>: una fila por clúster + namespace + entorno. No van el master ni los workers. Ansible usa <code>ansible_connection: local</code> en el EE y habla con <code>k8s_api_url</code>.</li>
+<li><strong>k8s_destinos</strong>: una fila por clúster + namespace + entorno. No van el master ni los workers. Ansible usa <code>ansible_connection: local</code> en el EE y habla con la API del clúster. En la plantilla la columna es <code>k8s_api_url</code>; el export la escribe como <code>strategy_deploy_k8s_api_url</code>.</li>
 </ul>
 <p>En un predio con 15 servidores Linux de producción (10 de aplicación, datos, balanceador o proxy, y 5 nodos del clúster), el inventario de despliegue lleva los 10 servidores más una fila de API por cada namespace a publicar. Los 5 nodos de OpenShift 4 no se agregan para desplegar: el clúster maneja su propio sistema operativo (RHCOS). Si más adelante hubiera que auditar esos nodos, sería otro alcance y se coordinaría con los administradores de OpenShift.</p>
 <p>Los grupos no se escriben a mano. Se derivan de campos estructurados: <code>linux</code> o <code>windows</code> según <code>so</code>; <code>dev</code>, <code>cert</code> y <code>prod</code> según <code>entorno</code>; <code>apps</code>, <code>database</code>, <code>loadbalancers</code>, <code>proxies</code> y <code>saltos</code> según <code>funcion</code>; <code>app_mi-app</code> según <code>aplicacion</code>; <code>sitio_dc_principal</code> según <code>sitio</code>; y, en destinos de API, <code>k8s_api</code> y <code>cluster_&lt;cluster&gt;</code>.</p>
@@ -178,41 +178,43 @@ despliegue_habilitado: true
 <p><code>inventories/prod/host_vars/ocp-prod-mi-app.yml</code>:</p>
 <pre><code class="language-yaml">---
 ansible_connection: local
-cluster: ocp-prod
-k8s_api_url: https://api.ocp-prod.example.com:6443
-k8s_namespace: mi-namespace
-k8s_credential: aap-ocp-prod-mi-app-sa
-k8s_validate_certs: true
+strategy_deploy_k8s_cluster: ocp-prod
+strategy_deploy_k8s_api_url: https://api.ocp-prod.example.com:6443
+strategy_deploy_k8s_environment: prod
+strategy_deploy_k8s_secrets: [token]
+strategy_deploy_k8s_secrets_map:
+  token:
+    path: apps/ocp-prod-mi-app/serviceaccount#token
 aplicacion: mi-app
 cmdb_ci: CI-OCP-MIAPP-P
 criticidad: alta
 ventana_cambio: sab_22-06
 despliegue_habilitado: true
 </code></pre>
-<p><code>inventories/prod/group_vars/k8s_api.yml</code> fija <code>ansible_connection: local</code>. El token lo inyecta AAP en el EE (<code>K8S_AUTH_HOST</code>, <code>K8S_AUTH_API_KEY</code>) desde la credencial <code>k8s_credential</code>, o lo resuelve <code>secrets_ops</code> al inicio del job. La contraseña o clave SSH, igual, desde <code>credencial_ssh</code>. Nada de eso va en el Excel.</p>
+<p><code>inventories/prod/group_vars/k8s_api.yml</code> fija <code>ansible_connection: local</code>. El token lo resuelve <code>secrets_ops</code> al inicio del job (AAP inyecta en el EE la credencial del gestor, nunca el valor en el inventario). La contraseña o clave SSH, igual, desde <code>credencial_ssh</code>. Nada de eso va en el Excel.</p>
 <p>En certificación el patrón es el mismo (<code>ocp-cert-mi-app</code>, <code>aap-ssh-linux-cert</code>, <code>salto-cert-01</code>). En desarrollo no hay bastion y la ventana es <code>sin_restriccion</code>.</p>
 <h2>Roles atómicos</h2>
 <p>Nombres genéricos, con adaptadores (regla Lego). Cada uno hace una sola cosa. El rol de copia que ya existe se reutiliza en despliegues Linux por SSH; en OpenShift no hace falta copiar archivos a los nodos: los objetos se aplican por API.</p>
-<h3>secrets_ops (adaptador del gestor de secretos) — NUEVO el adaptador</h3>
+<h3>secrets_ops (adaptador del gestor de secretos)</h3>
 <ul>
 <li>Propósito: resolver un secreto por su nombre estándar, sin que el playbook sepa el backend.</li>
-<li>Entrada: nombre de la credencial o del secreto, backend del gestor de secretos (p. ej. CyberArk).</li>
+<li>Entrada: nombre de la credencial o del secreto, y el backend del gestor de secretos (vía <code>secrets_ops</code>).</li>
 <li>Salida: el valor queda disponible para el runtime (o lo inyecta AAP al arrancar el job). Nunca se registra el secreto en log ni en <code>deploy_record</code>.</li>
-<li>En este flujo cubre la credencial de Artifactory y el token del ServiceAccount (si no lo inyecta ya la credencial del job template).</li>
+<li>En este flujo cubre la credencial del repositorio de artefactos, si hace falta, y el token del ServiceAccount.</li>
 </ul>
 <h3>k8s_ops, operación connect</h3>
 <ul>
 <li>Propósito: validar la conexión al clúster y los permisos en todos los namespaces del paquete, antes de aplicar nada. También se comprueba <code>despliegue_habilitado</code> y la <code>ventana_cambio</code>.</li>
-<li>Entrada: <code>k8s_api_url</code>, token (inyectado), <code>k8s_validate_certs</code> y los namespaces del paquete.</li>
+<li>Entrada: <code>strategy_deploy_k8s_api_url</code> (pasa a <code>k8s_ops_api_url</code>), el token resuelto por <code>secrets_ops</code>, y los namespaces del paquete. La conexión valida el certificado (<code>validate_certs: true</code>); la CA opcional va en <code>strategy_deploy_k8s_ca_path</code>.</li>
 <li>Salida: apto o fallo. Un 401 es token inválido; un 403 es token válido sin permiso suficiente. En ambos casos no se despliega.</li>
 </ul>
 <h3>file_ops, operación download</h3>
 <ul>
-<li>Propósito: bajar el <code>tar.gz</code> de manifiestos desde <code>artifact_url</code> (repositorio generic de Artifactory), verificar el SHA-256 y descomprimirlo. No se trae código desde Git. No se usa para bajar ni para construir la imagen: la imagen ya está en el registro, referenciada en el Deployment.</li>
+<li>Propósito: bajar el <code>tar.gz</code> de manifiestos desde <code>artifact_url</code> (repositorio de artefactos), verificar el SHA-256 y descomprimirlo. No se trae código desde Git. No se usa para bajar ni para construir la imagen: la imagen ya está en el registro, referenciada en el Deployment.</li>
 <li>Entrada: <code>file_ops_url</code> (viene de <code>artifact_url</code>), <code>file_ops_checksum</code> (<code>artifact_sha256</code>, obligatorio) y, si hace falta, la credencial resuelta con <code>secrets_ops</code>.</li>
 <li>Salida: directorio local en el EE con los YAML. Si el checksum no coincide, se aborta.</li>
 </ul>
-<h3>k8s_ops, operación classify — NUEVO</h3>
+<h3>k8s_ops, operación classify</h3>
 <ul>
 <li>Propósito: listar todos los YAML del paquete (con <code>file_ops.find</code>), leer el campo <code>kind</code> de cada documento, agruparlos y comprobarlos contra <code>k8s_manifest_kinds</code>, que es obligatoria.</li>
 <li>Soporta un YAML con varios documentos separados por <code>---</code>, con el filtro <code>from_yaml_all</code> de Ansible.</li>
@@ -239,7 +241,7 @@ despliegue_habilitado: true
 <li>Salida: resultado de la API (creado o actualizado). No espera el rollout; eso es <code>rollout_status</code>.</li>
 <li>Implementación: <code>kubernetes.core.k8s</code> con server-side apply (<code>state: present</code>), que crea el objeto si no existe y lo actualiza si existe. Cubre en una sola operación el <code>apply</code> y el <code>replace</code> de hoy.</li>
 </ul>
-<h3>k8s_ops, operación rollout_restart — NUEVO</h3>
+<h3>k8s_ops, operación rollout_restart</h3>
 <ul>
 <li>Propósito: reiniciar el Deployment para que los pods tomen un ConfigMap nuevo.</li>
 <li>Solo corre si vino ConfigMap, no vino Deployment y <code>k8s_restart_after_config</code> es <code>true</code>. Si el flag no se envía, vale <code>false</code>: la config queda aplicada y los pods la toman cuando se reinicien.</li>
@@ -261,7 +263,6 @@ despliegue_habilitado: true
 <li>Propósito: dejar trazabilidad de quién desplegó, qué aplicación, en qué destino y con qué resultado.</li>
 <li>Entrada: aplicación, entorno, destino, versión, resultado, tiempos.</li>
 <li>Salida: <code>start</code> abre el registro al inicio; <code>finish</code> lo cierra en el <code>always</code>, haya ido bien o mal. No incluye secretos.</li>
-<li>Falta: campo <code>change_id</code> en <code>deploy_record</code>.</li>
 </ul>
 <p>El rol escribe <strong>dos archivos</strong>. Solo <code>finish</code> (paso 12) escribe, y solo si cambió la versión, el resultado no fue <code>ok</code> o no había registro anterior: una segunda corrida idéntica no genera cambios. <code>start</code> (paso 3) no escribe: lee el fact local para saber la versión anterior.</p>
 <p><strong>Fact local</strong> (estándar de Ansible): <code>/etc/ansible/facts.d/deploy_&lt;app&gt;.fact</code> (ejemplo: <code>deploy_ms-pagos.fact</code>).</p>
@@ -286,22 +287,22 @@ despliegue_habilitado: true
 <li><code>strategy_deploy_k8s_configmap</code>: solo el ConfigMap. Aplica la configuración y, si se pide, reinicia el Deployment ya existente.</li>
 </ul>
 <p>Ese enfoque no cubría, en un solo rol, el caso de ConfigMap más Deployment ni un paquete con varios kinds. Se conservan documentadas. La estrategia que se implementa es la única que sigue: <code>strategy_deploy_k8s</code>.</p>
-<h2>Rol de estrategia: strategy_deploy_k8s (NUEVO)</h2>
+<h2>Rol de estrategia: strategy_deploy_k8s</h2>
 <p>Un solo rol cubre los tres escenarios. Corre contra un destino del grupo <code>k8s_api</code> (conexión local), elegido con <code>hosts: "{{ target }}"</code>. No hay una variable que declare el tipo: <code>k8s_ops.classify</code> lee el kind y decide.</p>
 <p><strong>Preparación</strong> (antes del <code>block</code>)</p>
 <ol>
-<li><code>secrets_ops.read</code> (adaptador del gestor de secretos (p. ej. CyberArk), <strong>NUEVO</strong>): trae la credencial de Artifactory y el token del clúster.</li>
+<li><code>secrets_ops.read</code> (adaptador del gestor de secretos): trae el token del clúster y, si hace falta, la credencial del repositorio de artefactos.</li>
 <li><code>k8s_ops.connect</code>: valida la conexión al clúster y los permisos en todos los namespaces del paquete.</li>
 <li><code>deploy_record.start</code>: abre el registro del despliegue y lee el fact local de la versión anterior.</li>
 </ol>
 <p><strong>block</strong></p>
 <ol start="4">
 <li><code>file_ops.download</code>: baja el <code>tar.gz</code>, verifica el SHA-256 y lo descomprime.</li>
-<li><code>k8s_ops.classify</code> <strong>NUEVO</strong>: lista, lee el kind, valida y agrupa por namespace y por kind. Si aparece un kind no permitido, falla aquí, sin tocar el clúster.</li>
+<li><code>k8s_ops.classify</code>: lista, lee el kind, valida y agrupa por namespace y por kind. Si aparece un kind no permitido, falla aquí, sin tocar el clúster.</li>
 <li><code>template_ops.render</code>: reemplaza placeholders, si los hay.</li>
 <li><code>k8s_ops.info</code>: guarda el estado actual de cada objeto.</li>
 <li><code>k8s_ops.apply</code>: aplica en orden config, service, workload y route, por namespace.</li>
-<li><code>k8s_ops.rollout_restart</code> <strong>NUEVO</strong>: solo si vino ConfigMap sin Deployment y <code>k8s_restart_after_config</code> es <code>true</code>.</li>
+<li><code>k8s_ops.rollout_restart</code>: solo si vino ConfigMap sin Deployment y <code>k8s_restart_after_config</code> es <code>true</code>.</li>
 <li><code>k8s_ops.rollout_status</code>: espera cada Deployment, si hubo Deployment o restart.</li>
 </ol>
 <p><strong>rescue</strong></p>
@@ -332,7 +333,7 @@ despliegue_habilitado: true
 <tr>
 <td>Solo ConfigMap</td>
 <td><code>configmap.yml</code></td>
-<td><code>k8s_manifest_kinds: ["ConfigMap"]</code> y <code>k8s_restart_after_config: true</code></td>
+<td><code>k8s_manifest_kinds: ["ConfigMap"]</code>, <code>k8s_restart_after_config: true</code> y <code>strategy_deploy_k8s_restart_targets</code></td>
 <td>8, 9 si el flag está en <code>true</code>, 10</td>
 </tr>
 <tr>
@@ -344,14 +345,14 @@ despliegue_habilitado: true
 </tbody>
 </table>
 <h2>JSON del Job Template</h2>
-<p>Obligatorios: <code>target</code> (alias del inventario; elige el clúster), <code>app_name</code>, <code>namespace</code>, <code>artifact_url</code> (<code>tar.gz</code> de manifiestos en un repositorio generic de Artifactory) y <code>artifact_sha256</code>. También es obligatoria <code>k8s_manifest_kinds</code> (lista de tipos que el paquete debe traer; ver <code>classify</code>). Opcionales: <code>k8s_restart_after_config</code> (por defecto <code>false</code>; solo importa en solo ConfigMap) y <code>strategy_deploy_k8s_restart_targets</code> (cargas externas al paquete que se reinician tras el cambio de configuración). Las claves del JSON se llaman exactamente igual que las variables; las extra_vars ganan sobre <code>group_vars</code>, <code>host_vars</code> y los valores del rol.</p>
+<p>Obligatorios: <code>target</code> (alias del inventario; elige el clúster), <code>app_name</code>, <code>namespace</code>, <code>artifact_url</code> (<code>tar.gz</code> de manifiestos en un repositorio de artefactos) y <code>artifact_sha256</code>. También es obligatoria <code>k8s_manifest_kinds</code> (lista de tipos que el paquete debe traer; ver <code>classify</code>). Opcionales: <code>k8s_restart_after_config</code> (por defecto <code>false</code>; solo importa en solo ConfigMap) y <code>strategy_deploy_k8s_restart_targets</code> (cargas externas al paquete que se reinician tras el cambio de configuración). Las claves del JSON se llaman exactamente igual que las variables; las extra_vars ganan sobre <code>group_vars</code>, <code>host_vars</code> y los valores del rol.</p>
 <p>Las credenciales nunca van en el JSON: salen de las Credentials de AAP o del gestor de secretos, vía <code>secrets_ops.read</code>, e inyectadas como variables de entorno o archivos.</p>
 <p><strong>Solo ConfigMap</strong></p>
 <pre><code class="language-json">{
   &quot;target&quot;: &quot;ocp-dev-pagos&quot;,
   &quot;app_name&quot;: &quot;ms-pagos&quot;,
   &quot;namespace&quot;: &quot;pagos-dev&quot;,
-  &quot;artifact_url&quot;: &quot;https://artifactory.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz&quot;,
+  &quot;artifact_url&quot;: &quot;https://artifacts.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz&quot;,
   &quot;artifact_sha256&quot;: &quot;c3d4e5f67890abcdef1234567890abcdef1234567890abcdef1234567890ab12&quot;,
   &quot;k8s_manifest_kinds&quot;: [&quot;ConfigMap&quot;],
   &quot;k8s_restart_after_config&quot;: true,
@@ -365,7 +366,7 @@ despliegue_habilitado: true
   &quot;target&quot;: &quot;ocp-dev-pagos&quot;,
   &quot;app_name&quot;: &quot;ms-pagos&quot;,
   &quot;namespace&quot;: &quot;pagos-dev&quot;,
-  &quot;artifact_url&quot;: &quot;https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz&quot;,
+  &quot;artifact_url&quot;: &quot;https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz&quot;,
   &quot;artifact_sha256&quot;: &quot;ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890&quot;,
   &quot;k8s_manifest_kinds&quot;: [&quot;Deployment&quot;]
 }
@@ -375,15 +376,15 @@ despliegue_habilitado: true
   &quot;target&quot;: &quot;ocp-dev-pagos&quot;,
   &quot;app_name&quot;: &quot;ms-pagos&quot;,
   &quot;namespace&quot;: &quot;pagos-dev&quot;,
-  &quot;artifact_url&quot;: &quot;https://artifactory.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz&quot;,
+  &quot;artifact_url&quot;: &quot;https://artifacts.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz&quot;,
   &quot;artifact_sha256&quot;: &quot;e5f67890abcdef1234567890abcdef1234567890abcdef1234567890abcdef12&quot;,
   &quot;k8s_manifest_kinds&quot;: [&quot;ConfigMap&quot;, &quot;Deployment&quot;]
 }
 </code></pre>
 <h2>De capa en capa: cómo viajan las variables</h2>
 <p>El ejemplo concreto es el escenario de <strong>solo Deployment</strong> de <code>ms-pagos</code> <code>1.4.2</code>, con <code>namespace: pagos-dev</code> y <code>target: ocp-dev-pagos</code>. En cada capa se muestra la <strong>clave y el valor</strong>. La variable solo cambia de nombre al llegar al rol atómico.</p>
-<p>En <strong>solo ConfigMap</strong> el JSON declara <code>k8s_manifest_kinds: ["ConfigMap"]</code>, añade <code>k8s_restart_after_config: true</code> y la carga a reiniciar en <code>strategy_deploy_k8s_restart_targets</code>, y cambian <code>artifact_url</code> (<code>https://artifactory.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz</code>) y <code>artifact_sha256</code>. En <strong>ConfigMap + Deployment</strong> cambian la URL (<code>https://artifactory.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz</code>), el hash y los tipos declarados (<code>["ConfigMap", "Deployment"]</code>). El flag no va.</p>
-<p>Los nombres de las variables atómicas salen de <code>argument_specs.yml</code> del laboratorio v2.13.0. Los marcados como <strong>NUEVO</strong> son propuestos (<code>k8s_ops.classify</code>, <code>k8s_ops.rollout_restart</code>, el adaptador de gestor de secretos (p. ej. CyberArk) en <code>secrets_ops.read</code>, y el propio <code>strategy_deploy_k8s</code>).</p>
+<p>En <strong>solo ConfigMap</strong> el JSON declara <code>k8s_manifest_kinds: ["ConfigMap"]</code>, añade <code>k8s_restart_after_config: true</code> y la carga a reiniciar en <code>strategy_deploy_k8s_restart_targets</code>, y cambian <code>artifact_url</code> (<code>https://artifacts.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz</code>) y <code>artifact_sha256</code>. En <strong>ConfigMap + Deployment</strong> cambian la URL (<code>https://artifacts.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz</code>), el hash y los tipos declarados (<code>["ConfigMap", "Deployment"]</code>). El flag no va.</p>
+<p>Los nombres de las variables atómicas salen de <code>argument_specs.yml</code> del laboratorio v2.13.0.</p>
 <h3>Variables del JSON del Job Template</h3>
 <table>
 <thead>
@@ -432,12 +433,12 @@ despliegue_habilitado: true
 <tr>
 <td><code>artifact_url</code></td>
 <td>JSON (obligatorio)</td>
-<td><code>artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
-<td><code>artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
-<td><code>extra_vars.json&lt;br&gt;artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
+<td><code>artifact_url: https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
+<td><code>artifact_url: https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
+<td><code>extra_vars.json&lt;br&gt;artifact_url: https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
 <td><code>Sin vars: en el playbook.&lt;br&gt;El rol lee artifact_url&lt;br&gt;por su nombre, como llega.</code></td>
-<td><code>artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
-<td><code>file_ops.download&lt;br&gt;file_ops_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz&lt;br&gt;paso 4</code></td>
+<td><code>artifact_url: https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td>
+<td><code>file_ops.download&lt;br&gt;file_ops_url: https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz&lt;br&gt;paso 4</code></td>
 </tr>
 <tr>
 <td><code>artifact_sha256</code></td>
@@ -467,7 +468,17 @@ despliegue_habilitado: true
 <td><code>No está en extra_vars.json.&lt;br&gt;El rol aplica false.</code></td>
 <td><code>Sin vars: en el playbook.&lt;br&gt;El rol lee k8s_restart_after_config&lt;br&gt;por su nombre, como llega.</code></td>
 <td><code>k8s_restart_after_config: false&lt;br&gt;Con Deployment se ignora.&lt;br&gt;Solo manda en solo ConfigMap.</code></td>
-<td><code>La estrategia lo evalúa en el paso 9.&lt;br&gt;Si fuera true y solo ConfigMap:&lt;br&gt;k8s_ops.rollout_restart  NUEVO</code></td>
+<td><code>La estrategia lo evalúa en el paso 9.&lt;br&gt;Si fuera true y solo ConfigMap:&lt;br&gt;k8s_ops.rollout_restart</code></td>
+</tr>
+<tr>
+<td><code>strategy_deploy_k8s_restart_targets</code></td>
+<td>JSON (opcional)</td>
+<td><code>No viene en este ejemplo&lt;br&gt;(solo Deployment).&lt;br&gt;En solo ConfigMap: la carga a reiniciar.</code></td>
+<td><code>No es extra_vars en este job.</code></td>
+<td><code>No está en extra_vars.json.</code></td>
+<td><code>Sin vars: en el playbook.&lt;br&gt;El rol lee strategy_deploy_k8s_restart_targets&lt;br&gt;por su nombre, como llega.</code></td>
+<td><code>No se usa en solo Deployment.</code></td>
+<td><code>En solo ConfigMap, paso 9:&lt;br&gt;lista de cargas (kind, name, namespace).</code></td>
 </tr>
 </tbody>
 </table>
@@ -507,34 +518,34 @@ despliegue_habilitado: true
 <td><code>k8s_ops.connect&lt;br&gt;k8s_ops_cluster: ocp-dev&lt;br&gt;paso 2</code></td>
 </tr>
 <tr>
-<td><code>k8s_api_url</code></td>
+<td><code>strategy_deploy_k8s_api_url</code></td>
 <td>Inventario</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
-<td><code>host_vars/ocp-dev-pagos.yml&lt;br&gt;k8s_api_url: https://api.ocp-dev.example.com:6443</code></td>
+<td><code>host_vars/ocp-dev-pagos.yml&lt;br&gt;strategy_deploy_k8s_api_url: https://api.ocp-dev.example.com:6443</code></td>
 <td><code>Disponible como host_vars&lt;br&gt;del host ocp-dev-pagos.</code></td>
-<td><code>k8s_api_url: https://api.ocp-dev.example.com:6443</code></td>
+<td><code>strategy_deploy_k8s_api_url: https://api.ocp-dev.example.com:6443</code></td>
 <td><code>k8s_ops.connect&lt;br&gt;k8s_ops_api_url: https://api.ocp-dev.example.com:6443&lt;br&gt;paso 2</code></td>
 </tr>
 <tr>
-<td><code>k8s_credential</code></td>
+<td><code>strategy_deploy_k8s_secrets</code> / <code>_map</code></td>
 <td>Inventario</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
-<td><code>host_vars/ocp-dev-pagos.yml&lt;br&gt;k8s_credential: aap-ocp-dev-pagos-sa&lt;br&gt;(solo el NOMBRE)</code></td>
-<td><code>El playbook no recibe el token.&lt;br&gt;Solo el nombre de la credencial.</code></td>
-<td><code>k8s_credential: aap-ocp-dev-pagos-sa</code></td>
-<td><code>AAP o gestor de secretos (p. ej. CyberArk) resuelven el token.&lt;br&gt;secrets_ops.read lo deja en el fact.&lt;br&gt;Nunca viaja en el JSON.</code></td>
+<td><code>host_vars/ocp-dev-pagos.yml&lt;br&gt;strategy_deploy_k8s_secrets: [token]&lt;br&gt;strategy_deploy_k8s_secrets_map:&lt;br&gt;  token: {path: apps/ocp-dev-pagos/serviceaccount#token}</code></td>
+<td><code>El playbook no recibe el token.&lt;br&gt;Solo la ruta en el gestor.</code></td>
+<td><code>strategy_deploy_k8s_secrets: [token]</code></td>
+<td><code>secrets_ops.read resuelve el token&lt;br&gt;y lo deja en el fact del rol.&lt;br&gt;Nunca viaja en el JSON.</code></td>
 </tr>
 <tr>
-<td><code>k8s_validate_certs</code></td>
-<td>Inventario</td>
+<td><code>strategy_deploy_k8s_ca_path</code></td>
+<td>Inventario (opcional)</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
-<td><code>group_vars/k8s_api.yml&lt;br&gt;k8s_validate_certs: true</code></td>
-<td><code>Disponible como group_vars&lt;br&gt;del grupo k8s_api.</code></td>
-<td><code>k8s_validate_certs: true</code></td>
-<td><code>k8s_ops.connect (y el resto de&lt;br&gt;operaciones) usan validate_certs: true&lt;br&gt;en el lab v2.12.0.&lt;br&gt;No hay variable k8s_ops_* equivalente.</code></td>
+<td><code>No está en este ejemplo.&lt;br&gt;Si hace falta, va en host_vars.</code></td>
+<td><code>Opcional; el rol valida el&lt;br&gt;certificado del API.</code></td>
+<td><code>validate_certs: true</code><br>(fijo en <code>k8s_ops.connect</code>)</td>
+<td><code>k8s_ops.connect usa&lt;br&gt;validate_certs: true.&lt;br&gt;La CA opcional es&lt;br&gt;strategy_deploy_k8s_ca_path.</code></td>
 </tr>
 </tbody>
 </table>
@@ -554,73 +565,73 @@ despliegue_habilitado: true
 </thead>
 <tbody>
 <tr>
-<td><code>secrets_ops_backend</code> <strong>NUEVO</strong></td>
-<td>Estrategia / gestor de secretos (p. ej. CyberArk)</td>
+<td><code>strategy_deploy_k8s_secrets_backend</code></td>
+<td>Estrategia / gestor de secretos</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>AAP monta la credencial en el EE&lt;br&gt;(archivo o variable de entorno).&lt;br&gt;No va en extra_vars.json.</code></td>
 <td><code>El playbook no declara el secreto.&lt;br&gt;La estrategia llama a secrets_ops.read.</code></td>
-<td><code>secrets_ops_backend: secrets_manager&lt;br&gt;(adaptador NUEVO; en v2.12.0&lt;br&gt;existen ansible_vault, infisical, openbao)</code></td>
-<td><code>secrets_ops.read  NUEVO (adaptador)&lt;br&gt;secrets_ops_backend: secrets_manager&lt;br&gt;paso 1</code></td>
+<td><code>strategy_deploy_k8s_secrets_backend: openbao</code><br>(adaptador de <code>secrets_ops</code>)</td>
+<td><code>secrets_ops.read &lt;br&gt;secrets_ops_backend: (el del gestor)&lt;br&gt;paso 1</code></td>
 </tr>
 <tr>
-<td><code>secrets_ops_fallback</code> <strong>NUEVO</strong></td>
+<td><code>strategy_deploy_k8s_secrets_fallback</code></td>
 <td>Estrategia</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
-<td><code>secrets_ops_fallback: []</code></td>
+<td><code>strategy_deploy_k8s_secrets_fallback: []</code></td>
 <td><code>secrets_ops.read&lt;br&gt;secrets_ops_fallback: []&lt;br&gt;paso 1</code></td>
 </tr>
 <tr>
-<td><code>secrets_ops_names</code> <strong>NUEVO</strong></td>
+<td><code>strategy_deploy_k8s_secrets</code></td>
 <td>Estrategia</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
-<td><code>secrets_ops_names:&lt;br&gt;  [artifactory_user, artifactory_pass, ocp_token]</code></td>
-<td><code>secrets_ops.read&lt;br&gt;secrets_ops_names:&lt;br&gt;  [artifactory_user, artifactory_pass, ocp_token]&lt;br&gt;paso 1</code></td>
+<td><code>strategy_deploy_k8s_secrets: [token]</code></td>
+<td><code>secrets_ops.read&lt;br&gt;strategy_deploy_k8s_secrets: [token]&lt;br&gt;paso 1</code></td>
 </tr>
 <tr>
-<td><code>secrets_ops_map</code> <strong>NUEVO</strong></td>
+<td><code>strategy_deploy_k8s_secrets_map</code></td>
 <td>Estrategia</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
-<td><code>secrets_ops_map:&lt;br&gt;  artifactory_user: {path: aap/artifactory#username}&lt;br&gt;  artifactory_pass: {path: aap/artifactory#password}&lt;br&gt;  ocp_token: {path: aap/openshift/ocp-dev-pagos#token}</code></td>
+<td><code>secrets_ops_map:&lt;br&gt;  token: {path: apps/ocp-dev-pagos/serviceaccount#token}</code></td>
 <td><code>secrets_ops.read&lt;br&gt;Mismo mapa, paso 1.&lt;br&gt;Los valores nunca se imprimen.</code></td>
 </tr>
 <tr>
-<td><code>secrets_ops_fact</code> <strong>NUEVO</strong></td>
+<td>Fact interno de <code>secrets_ops</code></td>
 <td>Estrategia</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>secrets_ops_fact: deploy_secrets</code></td>
-<td><code>secrets_ops.read&lt;br&gt;secrets_ops_fact: deploy_secrets&lt;br&gt;Salida: deploy_secrets.ocp_token, etc.&lt;br&gt;paso 1</code></td>
+<td><code>secrets_ops.read&lt;br&gt;secrets_ops_fact: deploy_secrets&lt;br&gt;Salida: el token queda en el fact del rol&lt;br&gt;paso 1</code></td>
 </tr>
 <tr>
-<td><code>secrets_ops_backend_options</code> <strong>NUEVO</strong></td>
+<td><code>strategy_deploy_k8s_secrets_backend_options</code></td>
 <td>Estrategia</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
-<td><code>secrets_ops_backend_options:&lt;br&gt;  secrets_manager:&lt;br&gt;    url: https://secrets.example.com&lt;br&gt;    validate_certs: true</code></td>
+<td><code>secrets_ops_backend_options:&lt;br&gt;  openbao:&lt;br&gt;    url: https://secrets.example.com&lt;br&gt;    validate_certs: true</code></td>
 <td><code>secrets_ops.read&lt;br&gt;Mismas opciones, paso 1.&lt;br&gt;El token del gestor no va aquí.</code></td>
 </tr>
 <tr>
-<td><code>ocp_token / k8s_ops_token</code></td>
-<td>Credencial AAP / gestor de secretos (p. ej. CyberArk)</td>
+<td><code>token</code> / <code>k8s_ops_token</code></td>
+<td>Credencial AAP / gestor de secretos</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>Llega al EE como archivo o&lt;br&gt;variable de entorno, no en&lt;br&gt;extra_vars.json.</code></td>
 <td><code>El playbook no la declara.</code></td>
-<td><code>k8s_ops_token: {{ deploy_secrets.ocp_token }}&lt;br&gt;(secreto)</code></td>
+<td><code>k8s_ops_token: (desde el fact del rol)&lt;br&gt;(secreto)</code></td>
 <td><code>k8s_ops.connect&lt;br&gt;k8s_ops_auth: token&lt;br&gt;k8s_ops_token: (secreto)&lt;br&gt;paso 2</code></td>
 </tr>
 </tbody>
@@ -661,24 +672,24 @@ despliegue_habilitado: true
 <td><code>file_ops.find  (lo llama classify)&lt;br&gt;file_ops_paths: [/tmp/strategy-deploy-k8s/ms-pagos]&lt;br&gt;file_ops_patterns: [*.yml, *.yaml]&lt;br&gt;paso 5</code></td>
 </tr>
 <tr>
-<td><code>k8s_ops_src</code> <strong>NUEVO</strong></td>
-<td>Propuesto (classify) NUEVO</td>
+<td><code>k8s_ops_src</code></td>
+<td>Lo arma classify</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos</code></td>
-<td><code>k8s_ops.classify  NUEVO&lt;br&gt;k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos&lt;br&gt;paso 5&lt;br&gt;Después, apply puede usar&lt;br&gt;k8s_ops_src o k8s_ops_definition&lt;br&gt;con cada manifiesto, paso 8.</code></td>
+<td><code>k8s_ops.classify&lt;br&gt;k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos&lt;br&gt;paso 5&lt;br&gt;Después, apply puede usar&lt;br&gt;k8s_ops_src o k8s_ops_definition&lt;br&gt;con cada manifiesto, paso 8.</code></td>
 </tr>
 <tr>
-<td><code>k8s_ops_classified</code> <strong>NUEVO</strong></td>
-<td>Salida de classify NUEVO</td>
+<td><code>k8s_ops_classified</code></td>
+<td>Salida de classify</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>Lo deja classify; la estrategia&lt;br&gt;lo lee para apply, info y rollout.</code></td>
-<td><code>k8s_ops.classify  NUEVO&lt;br&gt;k8s_ops_classified:&lt;br&gt;  pagos-dev:&lt;br&gt;    config: []&lt;br&gt;    service: []&lt;br&gt;    workload: [deployment.yml]&lt;br&gt;    route: []&lt;br&gt;paso 5 (salida)</code></td>
+<td><code>k8s_ops.classify&lt;br&gt;k8s_ops_classified:&lt;br&gt;  pagos-dev:&lt;br&gt;    config: []&lt;br&gt;    service: []&lt;br&gt;    workload: [deployment.yml]&lt;br&gt;    route: []&lt;br&gt;paso 5 (salida)</code></td>
 </tr>
 <tr>
 <td><code>template_ops_src / template_ops_dest</code></td>
@@ -741,14 +752,14 @@ despliegue_habilitado: true
 <td><code>k8s_ops.rollout_status&lt;br&gt;k8s_ops_name: ms-pagos&lt;br&gt;k8s_ops_namespace: pagos-dev&lt;br&gt;k8s_ops_wait_timeout: 600&lt;br&gt;paso 10</code></td>
 </tr>
 <tr>
-<td><code>k8s_ops.rollout_restart (vars)</code> <strong>NUEVO</strong></td>
-<td>Propuesto NUEVO</td>
+<td><code>k8s_ops.rollout_restart (vars)</code></td>
+<td>Lo arma la estrategia</td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>—</code></td>
 <td><code>En este ejemplo (solo Deployment)&lt;br&gt;NO se llama. Solo si hay ConfigMap&lt;br&gt;sin Deployment y el flag es true.</code></td>
-<td><code>k8s_ops.rollout_restart  NUEVO&lt;br&gt;k8s_ops_name: ms-pagos&lt;br&gt;k8s_ops_namespace: pagos-dev&lt;br&gt;k8s_ops_connection: (sesión)&lt;br&gt;paso 9 (omitido aquí)</code></td>
+<td><code>k8s_ops.rollout_restart&lt;br&gt;k8s_ops_name: ms-pagos&lt;br&gt;k8s_ops_namespace: pagos-dev&lt;br&gt;k8s_ops_connection: (sesión)&lt;br&gt;paso 9 (omitido aquí)</code></td>
 </tr>
 <tr>
 <td><code>k8s_ops_container / k8s_ops_previous_image</code></td>
@@ -859,28 +870,24 @@ all:
 
 # inventories/dev/host_vars/ocp-dev-pagos.yml
 ansible_connection: local
-cluster: ocp-dev
-k8s_api_url: https://api.ocp-dev.example.com:6443
-k8s_credential: aap-ocp-dev-pagos-sa      # solo el NOMBRE; el token vive en AAP o en el gestor de secretos
+strategy_deploy_k8s_cluster: ocp-dev
+strategy_deploy_k8s_api_url: https://api.ocp-dev.example.com:6443
+strategy_deploy_k8s_environment: dev
+strategy_deploy_k8s_secrets: [token]
+strategy_deploy_k8s_secrets_map:
+  token:
+    path: apps/ocp-dev-pagos/serviceaccount#token
 
 # inventories/dev/group_vars/k8s_api.yml
 ansible_connection: local
-k8s_validate_certs: true
+strategy_deploy_k8s_flavor: openshift
+strategy_deploy_k8s_auth: token
 </code></pre>
 <p>El execution environment es la imagen donde corre el job: <code>ansible-core</code>, colecciones <code>kubernetes.core</code> y la de OpenShift que corresponda, librería Python <code>kubernetes</code>, el binario <code>oc</code> y la colección del gestor de secretos, si aplica. Ahí no se construyen imágenes de la aplicación.</p>
 <h2>Varios microservicios y varios namespaces</h2>
 <p>La misma estrategia soporta un paquete con manifiestos de varios microservicios, incluso en namespaces distintos. <code>namespace</code> en el JSON es el valor por defecto; el <code>metadata.namespace</code> de un YAML gana. <code>k8s_ops.classify</code> agrupa por namespace y por kind; el apply sigue el mismo orden dentro de cada uno. <code>rollout_status</code> espera cada Deployment por separado.</p>
 <p>Si un Deployment falla, el rescue revierte todos los objetos que se aplicaron en ese job, en orden inverso. La credencial del clúster necesita permisos en todos los namespaces del paquete; <code>k8s_ops.connect</code> lo valida antes de aplicar nada.</p>
 <p>Recomendación: un job por microservicio cuando son independientes (la falla de uno no revierte a los demás y el registro queda limpio por aplicación) y un solo job cuando el release va coordinado.</p>
-<h2>Falta confirmar</h2>
-<ul>
-<li>Falta: campo <code>change_id</code> en <code>deploy_record</code>.</li>
-<li>Producto del registro de imágenes (Quay, Nexus, Artifactory o registro interno) y quién construye y publica la imagen (la herramienta de CI/CD, el orquestador de releases o un BuildConfig de OpenShift).</li>
-<li>Detalle de cómo la herramienta de CI/CD o el orquestador de releases llamará a la API de AAP (cuenta, red, orquestación del launch).</li>
-<li>Detalle del gestor de secretos (p. ej. CyberArk) y de la rotación del token.</li>
-<li>Versión de OpenShift y de AAP.</li>
-<li>Nombres reales de aplicaciones, namespaces, sitios, ventanas de cambio y convención de nombres de las credenciales.</li>
-</ul>
 </main>
 </body>
 </html>
