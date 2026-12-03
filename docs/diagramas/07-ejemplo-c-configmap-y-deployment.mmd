@@ -1,9 +1,9 @@
 flowchart TB
   subgraph prep["PREPARACIÓN"]
-    a1["1 secrets_ops.read NUEVO"] --> a2["2 k8s_ops.connect"] --> a3["3 deploy_record.start"]
+    a1["1 secrets_ops.read"] --> a2["2 k8s_ops.connect"] --> a3["3 deploy_record.start"]
   end
   subgraph blk["BLOCK"]
-    b4["4 file_ops.download tar.gz"] --> b5["5 k8s_ops.classify NUEVO: ConfigMap y Deployment"] --> b6["6 template_ops.render"] --> b7["7 k8s_ops.info"] --> b8["8 apply ConfigMap primero, Deployment después"] --> b10["10 k8s_ops.rollout_status (sin restart)"]
+    b4["4 file_ops.download tar.gz"] --> b5["5 k8s_ops.classify: ConfigMap y Deployment"] --> b6["6 template_ops.render"] --> b7["7 k8s_ops.info"] --> b8["8 apply ConfigMap primero, Deployment después"] --> b10["10 k8s_ops.rollout_status (sin restart)"]
   end
   subgraph res["RESCUE (orden inverso)"]
     e11["11 rollback del Deployment y apply del ConfigMap anterior"]

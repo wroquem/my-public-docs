@@ -17,7 +17,7 @@
 <text x="84.0" y="244.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#78350F" text-anchor="start" letter-spacing="0.12em">ENTRADA DE LA ESTRATEGIA</text>
 <rect x="84.0" y="262.0" width="251.9" height="24.0" rx="6" ry="6" fill="#FEF3C7"/>
 <text x="93.0" y="278.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#78350F" text-anchor="start">artifact_url / artifact_sha256</text>
-<text x="84.0" y="290.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">URL del tar.gz de manifiestos en Artifactory y su SHA-256. file_ops.download los usa.</text>
+<text x="84.0" y="290.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">URL del tar.gz de manifiestos en el repositorio de artefactos y su SHA-256. file_ops.download los usa.</text>
 <rect x="84.0" y="321.0" width="88.2" height="24.0" rx="6" ry="6" fill="#FEF3C7"/>
 <text x="93.0" y="337.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#78350F" text-anchor="start">namespace</text>
 <text x="84.0" y="349.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Valor por defecto. Si un YAML trae metadata.namespace, ese manda.</text>
@@ -54,9 +54,7 @@
 <rect x="148.0" y="762.0" width="105.8" height="24.0" rx="7" ry="7" fill="#F3EDFF"/>
 <text x="158.0" y="778.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
 <text x="265.8" y="780.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">read</text>
-<rect x="321.0" y="764.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="329.0" y="777.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
-<text x="148.0" y="800.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Trae la credencial de Artifactory y el token del clúster desde el gestor de secretos (p. ej. CyberArk), por su nombre. El adaptador es nuevo.</text>
+<text x="148.0" y="800.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Trae la credencial del repositorio de artefactos y el token del clúster desde el gestor de secretos, por su nombre. El valor no se imprime.</text>
 <rect x="86.0" y="840.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="840.0" width="8.0" height="80.0" fill="#2563EB"/>
 <path d="M98.0,840.0 h-4.0 a12,12 0 0 0 -12,12 v56.0 a12,12 0 0 0 12,12 h4 z" fill="#2563EB"/>
@@ -88,7 +86,7 @@
 <rect x="148.0" y="1138.0" width="82.4" height="24.0" rx="7" ry="7" fill="#E8F4FC"/>
 <text x="158.0" y="1154.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
 <text x="242.4" y="1156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">download</text>
-<text x="148.0" y="1176.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja el tar.gz de manifiestos desde artifact_url (repositorio generic de Artifactory), verifica el SHA-256 y lo descomprime. Ansible no descarga la</text>
+<text x="148.0" y="1176.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja el tar.gz de manifiestos desde artifact_url (repositorio de artefactos), verifica el SHA-256 y lo descomprime. Ansible no descarga la</text>
 <text x="148.0" y="1196.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">imagen: OpenShift la baja del registro.</text>
 <rect x="86.0" y="1236.0" width="1228.0" height="100.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="1236.0" width="8.0" height="100.0" fill="#2563EB"/>
@@ -98,8 +96,6 @@
 <rect x="148.0" y="1248.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="1264.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="1266.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">classify</text>
-<rect x="333.0" y="1250.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="341.0" y="1263.8" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <text x="148.0" y="1286.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lista todos los YAML. Lee el kind de cada documento, también si un archivo trae varios separados por ---. Valida la lista</text>
 <text x="148.0" y="1306.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">permitida y agrupa por namespace y por kind (config, service, workload, route). Si un tipo declarado falta o no es permitido, falla aquí, sin tocar el clúster.</text>
 <rect x="86.0" y="1346.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
@@ -139,8 +135,6 @@
 <rect x="148.0" y="1628.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="1644.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="1646.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">rollout_restart</text>
-<rect x="408.5" y="1630.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="416.5" y="1643.8" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="473.9" y="1630.0" width="84.5" height="20.0" rx="999" ry="999" fill="#E7EFFF"/>
 <text x="481.9" y="1643.8" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">solo si aplica</text>
 <text x="148.0" y="1666.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Solo si vino ConfigMap sin Deployment y k8s_restart_after_config es true. Si no, este paso no corre.</text>
@@ -186,8 +180,7 @@
 <rect x="148.0" y="2110.0" width="121.4" height="24.0" rx="7" ry="7" fill="#F1EEE8"/>
 <text x="158.0" y="2126.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
 <text x="281.4" y="2128.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">finish</text>
-<text x="148.0" y="2148.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con OK o FALLÓ. No guarda secretos. Falta: campo change_id en deploy_record.</text>
+<text x="148.0" y="2148.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con OK o FALLÓ. No guarda secretos.</text>
 <line x1="76.0" y1="2228.0" x2="1324.0" y2="2228.0" stroke="#E4DED4" stroke-width="1" stroke-linecap="round"/>
-<text x="76.0" y="2252.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">connect va en la preparación, fuera del block: si no hay sesión, no se aplica nada y no hay que hacer rollback. classify falla antes de tocar el clúster si aparece un kind no permitido. Falta: campo change_id</text>
-<text x="76.0" y="2270.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">en deploy_record.</text>
+<text x="76.0" y="2252.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">connect va en la preparación, fuera del block: si no hay sesión, no se aplica nada y no hay que hacer rollback. classify falla antes de tocar el clúster si aparece un kind no permitido.</text>
 </svg>

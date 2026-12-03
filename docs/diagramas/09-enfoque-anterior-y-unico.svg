@@ -21,8 +21,6 @@
 <text x="96.0" y="504.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Solo el ConfigMap. Aplica la configuración y, si se pide, reinicia el Deployment ya</text>
 <text x="96.0" y="524.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">existente.</text>
 <rect x="905.0" y="210.0" width="719.0" height="430.0" rx="18" ry="18" fill="#FFFBEB" stroke="#FCD9A0" stroke-width="1.8" filter="url(#shadow)"/>
-<rect x="933.0" y="232.0" width="56.0" height="24.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="943.0" y="248.2" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <text x="933.0" y="280.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Estrategia única</text>
 <text x="933.0" y="308.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="20" font-weight="600" fill="#92400E" text-anchor="start">strategy_deploy_k8s</text>
 <text x="933.0" y="340.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">• Un solo rol cubre los tres escenarios: solo ConfigMap, solo Deployment, y ConfigMap más</text>

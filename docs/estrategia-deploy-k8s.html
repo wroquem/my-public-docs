@@ -62,7 +62,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <header class="page"><p class="kicker">Documentación pública de diseño · ejemplos ficticios, sin secretos</p>
 <h1>Cómo se implementa, de punta a punta</h1>
 <p>Del rol atómico al Job Template: cómo se arman las capas, cómo viaja cada variable desde el JSON y cómo <code>strategy_deploy_k8s</code> cubre los tres escenarios con una sola estrategia. Cada diagrama se puede acercar con la rueda del mouse, mover arrastrando y abrir en pantalla completa; se ve nítido a cualquier zoom y funciona sin internet.</p>
-<div class="legend"><span style="background:#F3EDFF;color:#4C1D95">secrets_ops</span><span style="background:#E8F4FC;color:#0C4A6E">file_ops</span><span style="background:#E6F6F1;color:#134E4A">template_ops</span><span style="background:#E7EFFF;color:#1E3A8A">k8s_ops</span><span style="background:#F1EEE8;color:#44403C">deploy_record</span><span style="background:#FEF3C7;color:#78350F">estrategia (orquestación)</span><span style="background:#FDE68A;color:#92400E">NUEVO</span></div></header>
+<div class="legend"><span style="background:#F3EDFF;color:#4C1D95">secrets_ops</span><span style="background:#E8F4FC;color:#0C4A6E">file_ops</span><span style="background:#E6F6F1;color:#134E4A">template_ops</span><span style="background:#E7EFFF;color:#1E3A8A">k8s_ops</span><span style="background:#F1EEE8;color:#44403C">deploy_record</span><span style="background:#FEF3C7;color:#78350F">estrategia (orquestación)</span></div></header>
 <nav><ul>
 <li><a href="#enfoque">1. Enfoque</a></li>
 <li><a href="#json">2. JSON</a></li>
@@ -110,8 +110,6 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="96.0" y="504.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Solo el ConfigMap. Aplica la configuración y, si se pide, reinicia el Deployment ya</text>
 <text x="96.0" y="524.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">existente.</text>
 <rect x="905.0" y="210.0" width="719.0" height="430.0" rx="18" ry="18" fill="#FFFBEB" stroke="#FCD9A0" stroke-width="1.8" filter="url(#shadow)"/>
-<rect x="933.0" y="232.0" width="56.0" height="24.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="943.0" y="248.2" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <text x="933.0" y="280.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Estrategia única</text>
 <text x="933.0" y="308.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="20" font-weight="600" fill="#92400E" text-anchor="start">strategy_deploy_k8s</text>
 <text x="933.0" y="340.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">• Un solo rol cubre los tres escenarios: solo ConfigMap, solo Deployment, y ConfigMap más</text>
@@ -135,28 +133,31 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <tr><td><code>target</code></td><td>Sí</td><td>Alias del host en el inventario. El playbook lo usa en <code>hosts:</code> para elegir el clúster.</td></tr>
 <tr><td><code>app_name</code></td><td>Sí</td><td>Nombre de la aplicación. Lo usa el registro del despliegue y, si hace falta, para identificar el Deployment a reiniciar.</td></tr>
 <tr><td><code>namespace</code></td><td>Sí</td><td>Namespace por defecto. Si un YAML trae su propio <code>metadata.namespace</code>, ese manda.</td></tr>
-<tr><td><code>artifact_url</code></td><td>Sí</td><td>URL del <code>tar.gz</code> de manifiestos en un repositorio generic de Artifactory.</td></tr>
+<tr><td><code>artifact_url</code></td><td>Sí</td><td>URL del <code>tar.gz</code> de manifiestos en un repositorio de artefactos.</td></tr>
 <tr><td><code>artifact_sha256</code></td><td>Sí</td><td>Checksum SHA-256 del paquete. <code>file_ops.download</code> lo exige; si no coincide, el job falla antes de tocar el clúster.</td></tr>
 <tr><td><code>k8s_manifest_kinds</code></td><td>Sí</td><td>Tipos que el paquete debe traer. Si falta uno de los declarados o está fuera del catálogo, el job falla antes de tocar el clúster. Un tipo extra no declarado da una advertencia y se aplica.</td></tr>
 <tr><td><code>k8s_restart_after_config</code></td><td>No</td><td>Por defecto <code>false</code>. Solo importa en el escenario de solo ConfigMap. Cuando viene un Deployment, el rollout se da solo y el flag se ignora.</td></tr>
 </tbody></table></div>
-<p class="lead" style="margin-top:16px">El CI publica por separado la imagen en el registro de contenedores y el <code>tar.gz</code> de manifiestos en Artifactory. La referencia de la imagen vive en el <code>deployment.yml</code>, con el tag que fijó el CI. Ansible nunca descarga la imagen: OpenShift la baja del registro al aplicar el Deployment.</p>
+<p class="lead" style="margin-top:16px">El CI publica por separado la imagen en el registro de contenedores y el <code>tar.gz</code> de manifiestos en el repositorio de artefactos. La referencia de la imagen vive en el <code>deployment.yml</code>, con el tag que fijó el CI. Ansible nunca descarga la imagen: OpenShift la baja del registro al aplicar el Deployment.</p>
 <p>Entre escenarios, la única diferencia real en el JSON es el flag, y solo en el caso de solo ConfigMap. Lo que cambia de un escenario a otro es el contenido del paquete, que lo arma el CI. El resto del JSON (<code>target</code>, <code>app_name</code>, <code>namespace</code>, <code>artifact_url</code>, <code>artifact_sha256</code>) es el mismo patrón; solo cambian la URL y el hash de cada versión.</p>
 <div class="cols">
 <div><h3>Solo ConfigMap</h3><pre class='code'>{
   &quot;target&quot;: &quot;ocp-dev-pagos&quot;,
   &quot;app_name&quot;: &quot;ms-pagos&quot;,
   &quot;namespace&quot;: &quot;pagos-dev&quot;,
-  &quot;artifact_url&quot;: &quot;https://artifactory.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz&quot;,
+  &quot;artifact_url&quot;: &quot;https://artifacts.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz&quot;,
   &quot;artifact_sha256&quot;: &quot;c3d4e5f67890abcdef1234567890abcdef1234567890abcdef1234567890ab12&quot;,
   &quot;k8s_manifest_kinds&quot;: [&quot;ConfigMap&quot;],
-  &quot;k8s_restart_after_config&quot;: true
+  &quot;k8s_restart_after_config&quot;: true,
+  &quot;strategy_deploy_k8s_restart_targets&quot;: [
+    {&quot;kind&quot;: &quot;Deployment&quot;, &quot;name&quot;: &quot;ms-pagos&quot;, &quot;namespace&quot;: &quot;pagos-dev&quot;}
+  ]
 }</pre></div>
 <div><h3>Solo Deployment</h3><pre class='code'>{
   &quot;target&quot;: &quot;ocp-dev-pagos&quot;,
   &quot;app_name&quot;: &quot;ms-pagos&quot;,
   &quot;namespace&quot;: &quot;pagos-dev&quot;,
-  &quot;artifact_url&quot;: &quot;https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz&quot;,
+  &quot;artifact_url&quot;: &quot;https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz&quot;,
   &quot;artifact_sha256&quot;: &quot;ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890&quot;,
   &quot;k8s_manifest_kinds&quot;: [&quot;Deployment&quot;]
 }</pre></div>
@@ -164,12 +165,11 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
   &quot;target&quot;: &quot;ocp-dev-pagos&quot;,
   &quot;app_name&quot;: &quot;ms-pagos&quot;,
   &quot;namespace&quot;: &quot;pagos-dev&quot;,
-  &quot;artifact_url&quot;: &quot;https://artifactory.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz&quot;,
+  &quot;artifact_url&quot;: &quot;https://artifacts.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz&quot;,
   &quot;artifact_sha256&quot;: &quot;e5f67890abcdef1234567890abcdef1234567890abcdef1234567890abcdef12&quot;,
   &quot;k8s_manifest_kinds&quot;: [&quot;ConfigMap&quot;, &quot;Deployment&quot;]
 }</pre></div>
 </div>
-<div class="note"><strong>Falta:</strong> campo <code>change_id</code> en <code>deploy_record</code>. Hoy no forma parte del JSON ni del registro.</div>
 </section>
 <section id="capas"><h2>3. Las capas, de abajo hacia arriba</h2>
 <p class="lead">Seis capas. Los roles atómicos hacen una sola cosa; la estrategia los encadena; el playbook solo llama a la estrategia; el Execution Environment trae las herramientas (no las variables); el Job Template junta todo y recibe el JSON; la herramienta de release lo lanza por la API de AAP.</p>
@@ -238,7 +238,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="450.9" y="611.0" width="93.7" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
 <text x="460.9" y="628.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">oc / kubectl</text>
 <rect x="554.6" y="611.0" width="308.3" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="564.6" y="628.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">colección gestor de secretos (p. ej. CyberArk)</text>
+<text x="564.6" y="628.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">colección del gestor de secretos</text>
 <rect x="872.9" y="611.0" width="186.2" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
 <text x="882.9" y="628.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">librería Python kubernetes</text>
 <line x1="860.0" y1="663.0" x2="860.0" y2="688.0" stroke="#6B645C" stroke-width="2.2" stroke-linecap="round"/>
@@ -261,7 +261,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="120.0" y="884.0" width="1400.0" height="137.0" rx="18" ry="18" fill="#FFFBEB" stroke="#FCD9A0" stroke-width="1.4" filter="url(#shadowSoft)"/>
 <circle cx="164.0" cy="924.0" r="24" fill="#D97706"/>
 <text x="164.0" y="933.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
-<text x="208.0" y="924.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Rol de estrategia  strategy_deploy_k8s  ·  NUEVO</text>
+<text x="208.0" y="924.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Rol de estrategia  strategy_deploy_k8s</text>
 <text x="208.0" y="950.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Una sola estrategia para los tres escenarios. Encadena los roles atómicos: classify lee el kind, aplica en orden, reinicia solo si hace falta y espera el rollout. Si falla, revierte.</text>
 <rect x="208.0" y="973.0" width="68.8" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
 <text x="218.0" y="990.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#D97706" text-anchor="start">classify</text>
@@ -286,12 +286,9 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="164.0" y="1164.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
 <rect x="152.0" y="1193.0" width="304.0" height="68.0" rx="9" ry="9" fill="#F8F5FF" stroke="#F3EDFF" stroke-width="1"/>
 <text x="162.0" y="1214.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#4C1D95" text-anchor="start">read</text>
-<text x="162.0" y="1233.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Resuelve la credencial de Artifactory y el token del</text>
+<text x="162.0" y="1233.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Resuelve la credencial del repositorio de artefactos y el token del</text>
 <text x="162.0" y="1249.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">clúster, por su nombre.</text>
-<rect x="152.0" y="1273.0" width="304.0" height="52.0" rx="9" ry="9" fill="#FDE68A"/>
-<text x="162.0" y="1291.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start" letter-spacing="0.08em">NUEVO</text>
-<text x="162.0" y="1309.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#92400E" text-anchor="start">Adaptador gestor de secretos (p. ej. CyberArk)</text>
-<text x="162.0" y="1324.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#92400E" text-anchor="start">(nuevo)</text>
+<text x="162.0" y="1309.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#92400E" text-anchor="start">Adaptador gestor de secretos</text>
 <rect x="484.0" y="1127.0" width="328.0" height="218.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="484.0" y="1127.0" width="328.0" height="8.0" fill="#0284C7"/>
 <rect x="498.0" y="1147.0" width="87.2" height="26.0" rx="8" ry="8" fill="#E8F4FC"/>
@@ -329,7 +326,6 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="172.0" y="1484.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">namespaces del paquete.</text>
 <rect x="493.0" y="1425.0" width="321.0" height="120.0" rx="10" ry="10" fill="#FDE68A" stroke="#92400E" stroke-width="1"/>
 <text x="505.0" y="1447.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#92400E" text-anchor="start">classify</text>
-<text x="582.2" y="1447.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <text x="505.0" y="1467.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Lee el kind, valida y agrupa por namespace.</text>
 <rect x="826.0" y="1425.0" width="321.0" height="120.0" rx="10" ry="10" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
 <text x="838.0" y="1447.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">info</text>
@@ -340,7 +336,6 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="1171.0" y="1484.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">route.</text>
 <rect x="160.0" y="1557.0" width="321.0" height="120.0" rx="10" ry="10" fill="#FDE68A" stroke="#92400E" stroke-width="1"/>
 <text x="172.0" y="1579.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#92400E" text-anchor="start">rollout_restart</text>
-<text x="308.1" y="1579.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <text x="172.0" y="1599.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Solo ConfigMap sin Deployment y flag true.</text>
 <rect x="493.0" y="1557.0" width="321.0" height="120.0" rx="10" ry="10" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
 <text x="505.0" y="1579.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">rollout_status</text>
@@ -358,11 +353,10 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 </svg>
 </div>
 <div class="vhint">Rueda del mouse: zoom · Arrastrar: mover · Doble clic: acercar · En pantalla táctil: pellizcar y arrastrar</div>
-</figure>
-<div class="note"><strong>NUEVO:</strong> el adaptador de gestor de secretos (p. ej. CyberArk) en <code>secrets_ops.read</code>, las operaciones <code>k8s_ops.classify</code> y <code>k8s_ops.rollout_restart</code>, y el rol <code>strategy_deploy_k8s</code>.</div></section>
+</figure></section>
 <section id="mapeo"><h2>4. Cómo viaja cada variable, capa por capa</h2>
 <p class="lead">El ejemplo concreto es el escenario de <strong>solo Deployment</strong> de <code>ms-pagos</code> <code>1.4.2</code>, con <code>namespace: pagos-dev</code> y <code>target: ocp-dev-pagos</code>. En cada capa se muestra la <strong>clave y el valor</strong>. La variable solo cambia de nombre al llegar al rol atómico (el prefijo <code>file_ops_</code>, <code>k8s_ops_</code>, <code>deploy_record_</code>, <code>secrets_ops_</code> o <code>template_ops_</code>).</p>
-<p>En <strong>solo ConfigMap</strong> el JSON añade <code>k8s_restart_after_config: true</code> y cambian <code>artifact_url</code> (<code>https://artifactory.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz</code>) y <code>artifact_sha256</code>. En <strong>ConfigMap + Deployment</strong> solo cambian la URL (<code>https://artifactory.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz</code>) y el hash. El flag no va.</p>
+<p>En <strong>solo ConfigMap</strong> el JSON añade <code>k8s_restart_after_config: true</code> y <code>strategy_deploy_k8s_restart_targets</code>, y cambian <code>artifact_url</code> (<code>https://artifacts.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz</code>) y <code>artifact_sha256</code>. En <strong>ConfigMap + Deployment</strong> solo cambian la URL (<code>https://artifacts.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz</code>) y el hash. El flag no va.</p>
 <figure class="viewer" id="v-mapeo" data-w="2520" data-h="3864" aria-label="Todas las variables, con clave y valor en cada capa">
 <div class="vbar"><span class="vtitle">Todas las variables, con clave y valor en cada capa</span><span class="vgrow"></span>
 <button type="button" data-a="out" title="Alejar (tecla −)" aria-label="Alejar">−</button>
@@ -392,8 +386,6 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="260.0" y="212.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">Credenciales</text>
 <rect x="380.0" y="200.0" width="14.0" height="14.0" rx="3" ry="3" fill="#FFFBEB" stroke="#FCD9A0" stroke-width="1"/>
 <text x="400.0" y="212.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">Las arma la estrategia</text>
-<rect x="580.0" y="200.0" width="14.0" height="14.0" rx="3" ry="3" fill="#FDE68A" stroke="#92400E" stroke-width="1"/>
-<text x="600.0" y="212.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#92400E" text-anchor="start">NUEVO (propuesto)</text>
 <text x="770.0" y="212.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B645C" text-anchor="start">—  = no viaja por esa capa</text>
 <rect x="40.0" y="236.0" width="300.0" height="58.0" fill="#EDE8DE" stroke="#E4DED4" stroke-width="0.8"/>
 <text x="50.0" y="270.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1A1814" text-anchor="start">Variable</text>
@@ -483,28 +475,28 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="50.0" y="558.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">JSON (obligatorio)</text>
 <rect x="340.0" y="524.0" width="356.7" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="542.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_url:</text>
-<text x="348.0" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifactory.example.com/generic/ms-pagos/</text>
+<text x="348.0" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifacts.example.com/generic/ms-pagos/</text>
 <text x="348.0" y="572.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">1.4.2/manifests.tar.gz</text>
 <rect x="696.7" y="524.0" width="356.7" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="704.7" y="542.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_url:</text>
-<text x="704.7" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifactory.example.com/generic/ms-pagos/</text>
+<text x="704.7" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifacts.example.com/generic/ms-pagos/</text>
 <text x="704.7" y="572.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">1.4.2/manifests.tar.gz</text>
 <rect x="1053.3" y="524.0" width="356.7" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1061.3" y="542.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">extra_vars.json</text>
 <text x="1061.3" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_url:</text>
-<text x="1061.3" y="572.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifactory.example.com/generic/ms-pagos/</text>
+<text x="1061.3" y="572.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifacts.example.com/generic/ms-pagos/</text>
 <text x="1061.3" y="587.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">1.4.2/manifests.tar.gz</text>
 <rect x="1410.0" y="524.0" width="356.7" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1418.0" y="542.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Sin vars: en el playbook.</text>
 <text x="1418.0" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El rol lee artifact_url por su nombre.</text>
 <rect x="1766.7" y="524.0" width="356.7" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1774.7" y="542.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifact_url:</text>
-<text x="1774.7" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifactory.example.com/generic/ms-pagos/</text>
+<text x="1774.7" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifacts.example.com/generic/ms-pagos/</text>
 <text x="1774.7" y="572.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">1.4.2/manifests.tar.gz</text>
 <rect x="2123.3" y="524.0" width="356.7" height="91.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="2131.3" y="542.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops.download</text>
 <text x="2131.3" y="557.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">file_ops_url:</text>
-<text x="2131.3" y="572.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifactory.example.com/generic/ms-pagos/</text>
+<text x="2131.3" y="572.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://artifacts.example.com/generic/ms-pagos/</text>
 <text x="2131.3" y="587.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">1.4.2/manifests.tar.gz</text>
 <text x="2131.3" y="602.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 4</text>
 <rect x="40.0" y="615.0" width="300.0" height="121.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
@@ -556,7 +548,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="1766.7" y="736.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1774.7" y="754.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_manifest_kinds: [&quot;Deployment&quot;]</text>
 <rect x="2123.3" y="736.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="2131.3" y="754.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.classify NUEVO</text>
+<text x="2131.3" y="754.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.classify</text>
 <text x="2131.3" y="769.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_kinds: [&quot;Deployment&quot;]</text>
 <text x="2131.3" y="784.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(el paquete debe traer esos tipos)</text>
 <text x="2131.3" y="799.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 5</text>
@@ -584,7 +576,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="2123.3" y="812.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="2131.3" y="830.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">La estrategia lo evalúa en el paso 9.</text>
 <text x="2131.3" y="845.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Si fuera true y solo ConfigMap:</text>
-<text x="2131.3" y="860.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.rollout_restart NUEVO</text>
+<text x="2131.3" y="860.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.rollout_restart</text>
 <rect x="40.0" y="888.0" width="2440.0" height="32.0" fill="#E8F4FC" stroke="#E4DED4" stroke-width="0.8"/>
 <text x="50.0" y="910.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#0284C7" text-anchor="start" letter-spacing="0.08em">VARIABLES DEL INVENTARIO (NO VAN EN EL JSON)</text>
 <rect x="40.0" y="920.0" width="300.0" height="61.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
@@ -626,7 +618,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="2131.3" y="1014.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_cluster: ocp-dev</text>
 <text x="2131.3" y="1029.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 2</text>
 <rect x="40.0" y="1042.0" width="300.0" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="50.0" y="1061.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_api_url</text>
+<text x="50.0" y="1061.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_api_url</text>
 <text x="50.0" y="1076.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Inventario</text>
 <rect x="340.0" y="1042.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
@@ -634,19 +626,19 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="704.7" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="1053.3" y="1042.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1061.3" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">host_vars/ocp-dev-pagos.yml</text>
-<text x="1061.3" y="1075.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_api_url: https://api.ocp-dev.example.com:6443</text>
+<text x="1061.3" y="1075.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_api_url:</text>
 <rect x="1410.0" y="1042.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1418.0" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Disponible como host_vars</text>
 <text x="1418.0" y="1075.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">del host ocp-dev-pagos.</text>
 <rect x="1766.7" y="1042.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="1774.7" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_api_url: https://api.ocp-dev.example.com:6443</text>
+<text x="1774.7" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_api_url:</text>
 <rect x="2123.3" y="1042.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="2131.3" y="1060.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.connect</text>
 <text x="2131.3" y="1075.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_api_url:</text>
 <text x="2131.3" y="1090.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">https://api.ocp-dev.example.com:6443</text>
 <text x="2131.3" y="1105.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 2</text>
 <rect x="40.0" y="1118.0" width="300.0" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="50.0" y="1137.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_credential</text>
+<text x="50.0" y="1137.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets</text>
 <text x="50.0" y="1152.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Inventario</text>
 <rect x="340.0" y="1118.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
@@ -654,20 +646,20 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="704.7" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="1053.3" y="1118.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1061.3" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">host_vars/ocp-dev-pagos.yml</text>
-<text x="1061.3" y="1151.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_credential: aap-ocp-dev-pagos-sa</text>
+<text x="1061.3" y="1151.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets: [token]</text>
 <text x="1061.3" y="1166.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(solo el NOMBRE)</text>
 <rect x="1410.0" y="1118.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1418.0" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El playbook no recibe el token.</text>
 <text x="1418.0" y="1151.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Solo el nombre de la credencial.</text>
 <rect x="1766.7" y="1118.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="1774.7" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_credential: aap-ocp-dev-pagos-sa</text>
+<text x="1774.7" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets: [token]</text>
 <rect x="2123.3" y="1118.0" width="356.7" height="76.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="2131.3" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">AAP o gestor de secretos (p. ej. CyberArk)</text>
+<text x="2131.3" y="1136.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">AAP o gestor de secretos</text>
 <text x="2131.3" y="1151.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">resuelven el token.</text>
 <text x="2131.3" y="1166.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read lo deja en el fact.</text>
 <text x="2131.3" y="1181.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Nunca viaja en el JSON.</text>
 <rect x="40.0" y="1194.0" width="300.0" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="50.0" y="1213.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_validate_certs</text>
+<text x="50.0" y="1213.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_ca_path</text>
 <text x="50.0" y="1228.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Inventario</text>
 <rect x="340.0" y="1194.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
@@ -675,12 +667,12 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="704.7" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="1053.3" y="1194.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1061.3" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">group_vars/k8s_api.yml</text>
-<text x="1061.3" y="1227.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_validate_certs: true</text>
+<text x="1061.3" y="1227.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">validate_certs: true (en connect)</text>
 <rect x="1410.0" y="1194.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1418.0" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Disponible como group_vars</text>
 <text x="1418.0" y="1227.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">del grupo k8s_api.</text>
 <rect x="1766.7" y="1194.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="1774.7" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_validate_certs: true</text>
+<text x="1774.7" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">validate_certs: true (en connect)</text>
 <rect x="2123.3" y="1194.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="2131.3" y="1212.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.connect (y el resto de</text>
 <text x="2131.3" y="1227.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">operaciones) usan validate_certs: true</text>
@@ -689,10 +681,8 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="40.0" y="1270.0" width="2440.0" height="32.0" fill="#F3EDFF" stroke="#E4DED4" stroke-width="0.8"/>
 <text x="50.0" y="1292.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#6D28D9" text-anchor="start" letter-spacing="0.08em">CREDENCIALES (NUNCA VAN EN EL JSON NI EN EL REPOSITORIO)</text>
 <rect x="40.0" y="1302.0" width="300.0" height="81.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="50.0" y="1321.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">secrets_ops_backend</text>
-<text x="50.0" y="1336.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia / gestor de secretos (p. ej. CyberArk)</text>
-<rect x="50.0" y="1361.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="56.0" y="1372.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<text x="50.0" y="1321.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets_backend</text>
+<text x="50.0" y="1336.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia / gestor de secretos</text>
 <rect x="340.0" y="1302.0" width="356.7" height="81.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="1320.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="696.7" y="1302.0" width="356.7" height="81.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
@@ -705,18 +695,16 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="1418.0" y="1320.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El playbook no declara el secreto.</text>
 <text x="1418.0" y="1335.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">La estrategia llama a secrets_ops.read.</text>
 <rect x="1766.7" y="1302.0" width="356.7" height="81.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="1774.7" y="1320.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_backend: secrets_manager</text>
-<text x="1774.7" y="1335.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(adaptador NUEVO; en v2.12.0</text>
+<text x="1774.7" y="1320.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets_backend: openbao</text>
+<text x="1774.7" y="1335.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(adaptador de secrets_ops;</text>
 <text x="1774.7" y="1350.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">existen ansible_vault, infisical, openbao)</text>
 <rect x="2123.3" y="1302.0" width="356.7" height="81.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="2131.3" y="1320.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read NUEVO (adaptador)</text>
-<text x="2131.3" y="1335.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_backend: secrets_manager</text>
+<text x="2131.3" y="1320.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read</text>
+<text x="2131.3" y="1335.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets_backend: openbao</text>
 <text x="2131.3" y="1350.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 1</text>
 <rect x="40.0" y="1383.0" width="300.0" height="81.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="50.0" y="1402.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">secrets_ops_fallback</text>
+<text x="50.0" y="1402.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets_fallback</text>
 <text x="50.0" y="1417.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia</text>
-<rect x="50.0" y="1442.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="56.0" y="1453.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="340.0" y="1383.0" width="356.7" height="81.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="1401.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="696.7" y="1383.0" width="356.7" height="81.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
@@ -726,16 +714,14 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="1410.0" y="1383.0" width="356.7" height="81.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1418.0" y="1401.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="1766.7" y="1383.0" width="356.7" height="81.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="1774.7" y="1401.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_fallback: []</text>
+<text x="1774.7" y="1401.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets_fallback: []</text>
 <rect x="2123.3" y="1383.0" width="356.7" height="81.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="2131.3" y="1401.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read</text>
-<text x="2131.3" y="1416.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_fallback: []</text>
+<text x="2131.3" y="1416.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets_fallback: []</text>
 <text x="2131.3" y="1431.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 1</text>
 <rect x="40.0" y="1464.0" width="300.0" height="96.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="50.0" y="1483.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">secrets_ops_names</text>
+<text x="50.0" y="1483.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets</text>
 <text x="50.0" y="1498.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia</text>
-<rect x="50.0" y="1538.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="56.0" y="1549.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="340.0" y="1464.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="1482.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="696.7" y="1464.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
@@ -745,18 +731,16 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="1410.0" y="1464.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1418.0" y="1482.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="1766.7" y="1464.0" width="356.7" height="96.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="1774.7" y="1482.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_names:</text>
-<text x="1774.7" y="1497.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">[artifactory_user, artifactory_pass, ocp_token]</text>
+<text x="1774.7" y="1482.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets:</text>
+<text x="1774.7" y="1497.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">[token]</text>
 <rect x="2123.3" y="1464.0" width="356.7" height="96.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="2131.3" y="1482.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read</text>
-<text x="2131.3" y="1497.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_names:</text>
-<text x="2131.3" y="1512.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">[artifactory_user, artifactory_pass, ocp_token]</text>
+<text x="2131.3" y="1497.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets:</text>
+<text x="2131.3" y="1512.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">[token]</text>
 <text x="2131.3" y="1527.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 1</text>
 <rect x="40.0" y="1560.0" width="300.0" height="111.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="50.0" y="1579.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">secrets_ops_map</text>
+<text x="50.0" y="1579.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets_map</text>
 <text x="50.0" y="1594.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia</text>
-<rect x="50.0" y="1649.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="56.0" y="1660.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="340.0" y="1560.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="1578.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="696.7" y="1560.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
@@ -766,20 +750,18 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="1410.0" y="1560.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1418.0" y="1578.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="1766.7" y="1560.0" width="356.7" height="111.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="1774.7" y="1578.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_map:</text>
-<text x="1774.7" y="1593.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifactory_user: {path: aap/artifactory#username}</text>
-<text x="1774.7" y="1608.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">artifactory_pass: {path: aap/artifactory#password}</text>
-<text x="1774.7" y="1623.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">ocp_token: {path:</text>
+<text x="1774.7" y="1578.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets_map:</text>
+<text x="1774.7" y="1593.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">token: {path: apps/ocp-dev-pagos/</text>
+<text x="1774.7" y="1608.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">serviceaccount#token}</text>
+<text x="1774.7" y="1623.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">token: {path:</text>
 <text x="1774.7" y="1638.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">aap/openshift/ocp-dev-pagos#token}</text>
 <rect x="2123.3" y="1560.0" width="356.7" height="111.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="2131.3" y="1578.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read</text>
 <text x="2131.3" y="1593.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Mismo mapa, paso 1.</text>
 <text x="2131.3" y="1608.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Los valores nunca se imprimen.</text>
 <rect x="40.0" y="1671.0" width="300.0" height="96.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="50.0" y="1690.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">secrets_ops_fact</text>
+<text x="50.0" y="1690.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">Fact interno de secrets_ops</text>
 <text x="50.0" y="1705.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia</text>
-<rect x="50.0" y="1745.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="56.0" y="1756.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="340.0" y="1671.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="1689.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="696.7" y="1671.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
@@ -793,13 +775,11 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="2123.3" y="1671.0" width="356.7" height="96.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="2131.3" y="1689.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops.read</text>
 <text x="2131.3" y="1704.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_fact: deploy_secrets</text>
-<text x="2131.3" y="1719.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Salida: deploy_secrets.ocp_token, etc.</text>
+<text x="2131.3" y="1719.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Salida: token en el fact del rol</text>
 <text x="2131.3" y="1734.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 1</text>
 <rect x="40.0" y="1767.0" width="300.0" height="96.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="50.0" y="1786.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">secrets_ops_backend_options</text>
+<text x="50.0" y="1786.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets_backend_options</text>
 <text x="50.0" y="1801.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Estrategia</text>
-<rect x="50.0" y="1841.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="56.0" y="1852.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="340.0" y="1767.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="1785.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="696.7" y="1767.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
@@ -809,8 +789,8 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="1410.0" y="1767.0" width="356.7" height="96.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1418.0" y="1785.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="1766.7" y="1767.0" width="356.7" height="96.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="1774.7" y="1785.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_ops_backend_options:</text>
-<text x="1774.7" y="1800.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">secrets_manager:</text>
+<text x="1774.7" y="1785.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets_backend_options:</text>
+<text x="1774.7" y="1800.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">openbao:</text>
 <text x="1774.7" y="1815.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">url: https://secrets.example.com</text>
 <text x="1774.7" y="1830.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">validate_certs: true</text>
 <rect x="2123.3" y="1767.0" width="356.7" height="96.0" fill="#EEF0FB" stroke="#E4DED4" stroke-width="0.6"/>
@@ -818,8 +798,8 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="2131.3" y="1800.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Mismas opciones, paso 1.</text>
 <text x="2131.3" y="1815.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El token del gestor no va aquí.</text>
 <rect x="40.0" y="1863.0" width="300.0" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="50.0" y="1882.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">ocp_token / k8s_ops_token</text>
-<text x="50.0" y="1897.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Credencial AAP / gestor de secretos (p. ej. CyberArk)</text>
+<text x="50.0" y="1882.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">token / k8s_ops_token</text>
+<text x="50.0" y="1897.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Credencial AAP / gestor de secretos</text>
 <rect x="340.0" y="1863.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="1881.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="696.7" y="1863.0" width="356.7" height="76.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
@@ -831,7 +811,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="1410.0" y="1863.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1418.0" y="1881.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">El playbook no la declara.</text>
 <rect x="1766.7" y="1863.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="1774.7" y="1881.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_token: {{ deploy_secrets.ocp_token }}</text>
+<text x="1774.7" y="1881.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_token: (fact del rol)</text>
 <text x="1774.7" y="1896.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">(secreto)</text>
 <rect x="2123.3" y="1863.0" width="356.7" height="76.0" fill="#FBFBFE" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="2131.3" y="1881.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.connect</text>
@@ -881,9 +861,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="2131.3" y="2125.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 5</text>
 <rect x="40.0" y="2138.0" width="300.0" height="126.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="50.0" y="2157.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops_src</text>
-<text x="50.0" y="2172.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Propuesto (classify) NUEVO</text>
-<rect x="50.0" y="2242.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="56.0" y="2253.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<text x="50.0" y="2172.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Lo arma classify</text>
 <rect x="340.0" y="2138.0" width="356.7" height="126.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="2156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="696.7" y="2138.0" width="356.7" height="126.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
@@ -895,7 +873,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="1766.7" y="2138.0" width="356.7" height="126.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="1774.7" y="2156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos</text>
 <rect x="2123.3" y="2138.0" width="356.7" height="126.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="2131.3" y="2156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.classify NUEVO</text>
+<text x="2131.3" y="2156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.classify</text>
 <text x="2131.3" y="2171.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos</text>
 <text x="2131.3" y="2186.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 5</text>
 <text x="2131.3" y="2201.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Después, apply puede usar</text>
@@ -903,9 +881,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="2131.3" y="2231.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">con cada manifiesto, paso 8.</text>
 <rect x="40.0" y="2264.0" width="300.0" height="156.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="50.0" y="2283.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops_classified</text>
-<text x="50.0" y="2298.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Salida de classify NUEVO</text>
-<rect x="50.0" y="2398.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="56.0" y="2409.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<text x="50.0" y="2298.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Salida de classify</text>
 <rect x="340.0" y="2264.0" width="356.7" height="156.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="2282.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="696.7" y="2264.0" width="356.7" height="156.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
@@ -918,7 +894,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="1774.7" y="2282.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">Lo deja classify; la estrategia</text>
 <text x="1774.7" y="2297.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">lo lee para apply, info y rollout.</text>
 <rect x="2123.3" y="2264.0" width="356.7" height="156.0" fill="#FFF8E8" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="2131.3" y="2282.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.classify NUEVO</text>
+<text x="2131.3" y="2282.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.classify</text>
 <text x="2131.3" y="2297.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_classified:</text>
 <text x="2131.3" y="2312.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">pagos-dev:</text>
 <text x="2131.3" y="2327.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">config: []</text>
@@ -1054,9 +1030,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="2131.3" y="2998.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">paso 10</text>
 <rect x="40.0" y="3011.0" width="300.0" height="111.0" fill="#FDE68A" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="50.0" y="3030.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1A1814" text-anchor="start">k8s_ops.rollout_restart (vars)</text>
-<text x="50.0" y="3045.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Propuesto NUEVO</text>
-<rect x="50.0" y="3100.0" width="47.8" height="16.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="56.0" y="3111.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<text x="50.0" y="3045.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#3F3A34" text-anchor="start">Lo arma la estrategia</text>
 <rect x="340.0" y="3011.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
 <text x="348.0" y="3029.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#6B645C" text-anchor="start">—</text>
 <rect x="696.7" y="3011.0" width="356.7" height="111.0" fill="#F3F0E8" stroke="#E4DED4" stroke-width="0.6"/>
@@ -1070,7 +1044,7 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <text x="1774.7" y="3044.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">NO se llama. Solo si hay ConfigMap</text>
 <text x="1774.7" y="3059.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">sin Deployment y el flag es true.</text>
 <rect x="2123.3" y="3011.0" width="356.7" height="111.0" fill="#FFFEF8" stroke="#E4DED4" stroke-width="0.6"/>
-<text x="2131.3" y="3029.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.rollout_restart NUEVO</text>
+<text x="2131.3" y="3029.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops.rollout_restart</text>
 <text x="2131.3" y="3044.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_name: ms-pagos</text>
 <text x="2131.3" y="3059.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_namespace: pagos-dev</text>
 <text x="2131.3" y="3074.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" fill="#1A1814" text-anchor="start">k8s_ops_connection: (sesión)</text>
@@ -1230,14 +1204,14 @@ pre.code{background:#1F1B16;color:#F4EEE2;border-radius:14px;padding:14px 16px;m
 <rect x="40.0" y="3730.0" width="2440.0" height="96.0" rx="14" ry="14" fill="#FFFBEB" stroke="#FCD9A0" stroke-width="1.2"/>
 <text x="60.0" y="3752.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#92400E" text-anchor="start">Cómo leer esta tabla y qué cambia entre escenarios</text>
 <text x="60.0" y="3774.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Ejemplo concreto: solo Deployment de ms-pagos 1.4.2, namespace pagos-dev, destino ocp-dev-pagos. En solo ConfigMap el JSON añade k8s_restart_after_config: true y cambian artifact_url (…/ms-pagos/1.4.3/manifests.tar.gz) y artifact_sha256. En ConfigMap + Deployment solo cambian la URL (…/ms-pagos/1.5.0/manifests.tar.gz) y el hash. Las celdas con —</text>
-<text x="60.0" y="3794.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">significan que la variable no viaja por esa capa. NUEVO = pieza o nombre propuesto (aún no está en el lab v2.12.0). Los nombres atómicos del lab (file_ops_*, k8s_ops_* de connect/apply/info/rollout_status/rollback, secrets_ops_*, template_ops_*, deploy_record_*) salen de argument_specs.yml. El token nunca viaja en el JSON: lo inyectan las Credentials de AAP o</text>
-<text x="60.0" y="3814.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">gestor de secretos (p. ej. CyberArk) vía secrets_ops.read.</text>
+<text x="60.0" y="3794.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">significan que la variable no viaja por esa capa. Los nombres atómicos del lab (file_ops_*, k8s_ops_*, secrets_ops_*, template_ops_*, deploy_record_*) salen de argument_specs.yml del laboratorio v2.13.0. El token nunca viaja en el JSON: lo inyectan las Credentials de AAP o</text>
+<text x="60.0" y="3814.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">gestor de secretos vía secrets_ops.read.</text>
 </svg>
 </div>
 <div class="vhint">Rueda del mouse: zoom · Arrastrar: mover · Doble clic: acercar · En pantalla táctil: pellizcar y arrastrar</div>
 </figure>
 <h3>La misma tabla, capa por capa</h3>
-<p class="lead">Los nombres atómicos salen de <code>argument_specs.yml</code> del laboratorio v2.12.0. Los marcados como <strong>NUEVO</strong> son propuestos: <code>k8s_ops.classify</code>, <code>k8s_ops.rollout_restart</code>, el adaptador de gestor de secretos (p. ej. CyberArk) en <code>secrets_ops.read</code>, y el propio <code>strategy_deploy_k8s</code>. Una raya (—) significa que la variable no viaja por esa capa. El token nunca va en el JSON.</p>
+<p class="lead">Los nombres atómicos salen de <code>argument_specs.yml</code> del laboratorio v2.13.0. Los marcados como son propuestos: <code>k8s_ops.classify</code>, <code>k8s_ops.rollout_restart</code>, el adaptador de gestor de secretos en <code>secrets_ops.read</code>, y el propio <code>strategy_deploy_k8s</code>. Una raya (—) significa que la variable no viaja por esa capa. El token nunca va en el JSON.</p>
 <div class='tw map'><table class='map'><thead><tr><th>Variable</th><th>1. JSON del Job Template</th><th>2. AAP extra_vars</th><th>3. Execution Environment</th><th>4. Playbook deploy_k8s.yml</th><th>5. strategy_deploy_k8s</th><th>6. Rol atómico · paso</th></tr></thead><tbody><tr class='grp'><td colspan='8'>Variables del JSON del Job Template</td></tr><tr><td class='var'><code>target</code><div class='orig'>JSON (obligatorio)</div></td><td class=''><code>target: ocp-dev-pagos</code></td><td class=''><code>target: ocp-dev-pagos</code></td><td class=''><code>extra_vars.json
 target: ocp-dev-pagos</code></td><td class=''><code>hosts: &quot;{{ target }}&quot;
 → host del inventario
@@ -1254,10 +1228,10 @@ Default; gana metadata.namespace
 del YAML, si viene.</code></td><td class=''><code>k8s_ops.classify / info / apply /
 rollout_* / rollback
 k8s_ops_namespace: pagos-dev
-pasos 5, 7, 8, 9, 10 y 11</code></td></tr><tr><td class='var'><code>artifact_url</code><div class='orig'>JSON (obligatorio)</div></td><td class=''><code>artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td><td class=''><code>artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td><td class=''><code>extra_vars.json
-artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td><td class=''><code>Sin vars: en el playbook.
-El rol lee artifact_url por su nombre.</code></td><td class=''><code>artifact_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td><td class=''><code>file_ops.download
-file_ops_url: https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz
+pasos 5, 7, 8, 9, 10 y 11</code></td></tr><tr><td class='var'><code>artifact_url</code><div class='orig'>JSON (obligatorio)</div></td><td class=''><code>artifact_url: https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td><td class=''><code>artifact_url: https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td><td class=''><code>extra_vars.json
+artifact_url: https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td><td class=''><code>Sin vars: en el playbook.
+El rol lee artifact_url por su nombre.</code></td><td class=''><code>artifact_url: https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td><td class=''><code>file_ops.download
+file_ops_url: https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz
 paso 4</code></td></tr><tr><td class='var'><code>artifact_sha256</code><div class='orig'>JSON (obligatorio)</div></td><td class=''><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td><td class=''><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td><td class=''><code>extra_vars.json
 artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td><td class=''><code>Sin vars: en el playbook.
 El rol lee artifact_sha256 por su nombre.</code></td><td class=''><code>artifact_sha256: ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890</code></td><td class=''><code>file_ops.download
@@ -1281,7 +1255,7 @@ El rol lee k8s_restart_after_config por su nombre.</code></td><td class=''><code
 Con Deployment se ignora.
 Solo manda en solo ConfigMap.</code></td><td class=''><code>La estrategia lo evalúa en el paso 9.
 Si fuera true y solo ConfigMap:
-k8s_ops.rollout_restart  NUEVO</code></td></tr><tr class='grp'><td colspan='8'>Variables del inventario (no van en el JSON)</td></tr><tr><td class='var'><code>ansible_connection</code><div class='orig'>Inventario</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>host_vars/ocp-dev-pagos.yml
+k8s_ops.rollout_restart</code></td></tr><tr class='grp'><td colspan='8'>Variables del inventario (no van en el JSON)</td></tr><tr><td class='var'><code>ansible_connection</code><div class='orig'>Inventario</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>host_vars/ocp-dev-pagos.yml
 ansible_connection: local</code></td><td class=''><code>El playbook corre en ocp-dev-pagos
 con conexión local
 (API del clúster, no SSH).</code></td><td class=''><code>La estrategia no la pisa.</code></td><td class=''><code>No es variable de un atómico.
@@ -1289,47 +1263,46 @@ AAP/Ansible la usa al conectar.</code></td></tr><tr><td class='var'><code>cluste
 cluster: ocp-dev</code></td><td class=''><code>Disponible como host_vars
 del host ocp-dev-pagos.</code></td><td class=''><code>cluster: ocp-dev</code></td><td class=''><code>k8s_ops.connect
 k8s_ops_cluster: ocp-dev
-paso 2</code></td></tr><tr><td class='var'><code>k8s_api_url</code><div class='orig'>Inventario</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>host_vars/ocp-dev-pagos.yml
-k8s_api_url: https://api.ocp-dev.example.com:6443</code></td><td class=''><code>Disponible como host_vars
-del host ocp-dev-pagos.</code></td><td class=''><code>k8s_api_url: https://api.ocp-dev.example.com:6443</code></td><td class=''><code>k8s_ops.connect
+paso 2</code></td></tr><tr><td class='var'><code>strategy_deploy_k8s_api_url</code><div class='orig'>Inventario</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>host_vars/ocp-dev-pagos.yml
+strategy_deploy_k8s_api_url: https://api.ocp-dev.example.com:6443</code></td><td class=''><code>Disponible como host_vars
+del host ocp-dev-pagos.</code></td><td class=''><code>strategy_deploy_k8s_api_url: https://api.ocp-dev.example.com:6443</code></td><td class=''><code>k8s_ops.connect
 k8s_ops_api_url: https://api.ocp-dev.example.com:6443
-paso 2</code></td></tr><tr><td class='var'><code>k8s_credential</code><div class='orig'>Inventario</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>host_vars/ocp-dev-pagos.yml
-k8s_credential: aap-ocp-dev-pagos-sa
+paso 2</code></td></tr><tr><td class='var'><code>strategy_deploy_k8s_secrets</code><div class='orig'>Inventario</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>host_vars/ocp-dev-pagos.yml
+strategy_deploy_k8s_secrets: [token]
 (solo el NOMBRE)</code></td><td class=''><code>El playbook no recibe el token.
-Solo el nombre de la credencial.</code></td><td class=''><code>k8s_credential: aap-ocp-dev-pagos-sa</code></td><td class=''><code>AAP o gestor de secretos (p. ej. CyberArk) resuelven el token.
+Solo el nombre de la credencial.</code></td><td class=''><code>strategy_deploy_k8s_secrets: [token]</code></td><td class=''><code>AAP o gestor de secretos resuelven el token.
 secrets_ops.read lo deja en el fact.
-Nunca viaja en el JSON.</code></td></tr><tr><td class='var'><code>k8s_validate_certs</code><div class='orig'>Inventario</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>group_vars/k8s_api.yml
-k8s_validate_certs: true</code></td><td class=''><code>Disponible como group_vars
-del grupo k8s_api.</code></td><td class=''><code>k8s_validate_certs: true</code></td><td class=''><code>k8s_ops.connect (y el resto de
+Nunca viaja en el JSON.</code></td></tr><tr><td class='var'><code>strategy_deploy_k8s_ca_path</code><div class='orig'>Inventario</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>group_vars/k8s_api.yml
+validate_certs: true (en connect)</code></td><td class=''><code>Disponible como group_vars
+del grupo k8s_api.</code></td><td class=''><code>validate_certs: true (en connect)</code></td><td class=''><code>k8s_ops.connect (y el resto de
 operaciones) usan validate_certs: true
-en el lab v2.12.0.
-No hay variable k8s_ops_* equivalente.</code></td></tr><tr class='grp'><td colspan='8'>Credenciales (nunca van en el JSON ni en el repositorio)</td></tr><tr><td class='var'><code>secrets_ops_backend</code> <span class='tag'>NUEVO</span><div class='orig'>Estrategia / gestor de secretos (p. ej. CyberArk)</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>AAP monta la credencial en el EE
+en el lab v2.13.0.
+No hay variable k8s_ops_* equivalente.</code></td></tr><tr class='grp'><td colspan='8'>Credenciales (nunca van en el JSON ni en el repositorio)</td></tr><tr><td class='var'><code>strategy_deploy_k8s_secrets_backend</code><div class='orig'>Estrategia / gestor de secretos</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>AAP monta la credencial en el EE
 (archivo o variable de entorno).
 No va en extra_vars.json.</code></td><td class=''><code>El playbook no declara el secreto.
-La estrategia llama a secrets_ops.read.</code></td><td class=''><code>secrets_ops_backend: secrets_manager
-(adaptador NUEVO; en v2.12.0
-existen ansible_vault, infisical, openbao)</code></td><td class=''><code>secrets_ops.read  NUEVO (adaptador)
-secrets_ops_backend: secrets_manager
-paso 1</code></td></tr><tr><td class='var'><code>secrets_ops_fallback</code> <span class='tag'>NUEVO</span><div class='orig'>Estrategia</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>secrets_ops_fallback: []</code></td><td class=''><code>secrets_ops.read
+La estrategia llama a secrets_ops.read.</code></td><td class=''><code>strategy_deploy_k8s_secrets_backend: openbao
+</code></td><td class=''><code>secrets_ops.read
+strategy_deploy_k8s_secrets_backend: openbao
+paso 1</code></td></tr><tr><td class='var'><code>strategy_deploy_k8s_secrets_fallback</code><div class='orig'>Estrategia</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>secrets_ops_fallback: []</code></td><td class=''><code>secrets_ops.read
 secrets_ops_fallback: []
-paso 1</code></td></tr><tr><td class='var'><code>secrets_ops_names</code> <span class='tag'>NUEVO</span><div class='orig'>Estrategia</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>secrets_ops_names:
-  [artifactory_user, artifactory_pass, ocp_token]</code></td><td class=''><code>secrets_ops.read
+paso 1</code></td></tr><tr><td class='var'><code>strategy_deploy_k8s_secrets</code><div class='orig'>Estrategia</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>secrets_ops_names:
+  [token]</code></td><td class=''><code>secrets_ops.read
 secrets_ops_names:
-  [artifactory_user, artifactory_pass, ocp_token]
-paso 1</code></td></tr><tr><td class='var'><code>secrets_ops_map</code> <span class='tag'>NUEVO</span><div class='orig'>Estrategia</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>secrets_ops_map:
-  artifactory_user: {path: aap/artifactory#username}
-  artifactory_pass: {path: aap/artifactory#password}
-  ocp_token: {path: aap/openshift/ocp-dev-pagos#token}</code></td><td class=''><code>secrets_ops.read
+  [token]
+paso 1</code></td></tr><tr><td class='var'><code>strategy_deploy_k8s_secrets_map</code><div class='orig'>Estrategia</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>secrets_ops_map:
+  token: {path: apps/ocp-dev-pagos/serviceaccount#token}
+  
+  </code></td><td class=''><code>secrets_ops.read
 Mismo mapa, paso 1.
-Los valores nunca se imprimen.</code></td></tr><tr><td class='var'><code>secrets_ops_fact</code> <span class='tag'>NUEVO</span><div class='orig'>Estrategia</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>secrets_ops_fact: deploy_secrets</code></td><td class=''><code>secrets_ops.read
+Los valores nunca se imprimen.</code></td></tr><tr><td class='var'><code>secrets_ops_fact</code><div class='orig'>Estrategia</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>secrets_ops_fact: deploy_secrets</code></td><td class=''><code>secrets_ops.read
 secrets_ops_fact: deploy_secrets
 Salida: deploy_secrets.ocp_token, etc.
-paso 1</code></td></tr><tr><td class='var'><code>secrets_ops_backend_options</code> <span class='tag'>NUEVO</span><div class='orig'>Estrategia</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>secrets_ops_backend_options:
+paso 1</code></td></tr><tr><td class='var'><code>strategy_deploy_k8s_secrets_backend_options</code><div class='orig'>Estrategia</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>secrets_ops_backend_options:
   secrets_manager:
     url: https://secrets.example.com
     validate_certs: true</code></td><td class=''><code>secrets_ops.read
 Mismas opciones, paso 1.
-El token del gestor no va aquí.</code></td></tr><tr><td class='var'><code>ocp_token / k8s_ops_token</code><div class='orig'>Credencial AAP / gestor de secretos (p. ej. CyberArk)</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>Llega al EE como archivo o
+El token del gestor no va aquí.</code></td></tr><tr><td class='var'><code>ocp_token / k8s_ops_token</code><div class='orig'>Credencial AAP / gestor de secretos</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>Llega al EE como archivo o
 variable de entorno, no en
 extra_vars.json.</code></td><td class=''><code>El playbook no la declara.</code></td><td class=''><code>k8s_ops_token: {{ deploy_secrets.ocp_token }}
 (secreto)</code></td><td class=''><code>k8s_ops.connect
@@ -1342,13 +1315,13 @@ paso 4</code></td></tr><tr><td class='var'><code>file_ops_paths / file_ops_patte
 file_ops_patterns: [*.yml, *.yaml]</code></td><td class=''><code>file_ops.find  (lo llama classify)
 file_ops_paths: [/tmp/strategy-deploy-k8s/ms-pagos]
 file_ops_patterns: [*.yml, *.yaml]
-paso 5</code></td></tr><tr><td class='var'><code>k8s_ops_src</code> <span class='tag'>NUEVO</span><div class='orig'>Propuesto (classify) NUEVO</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos</code></td><td class=''><code>k8s_ops.classify  NUEVO
+paso 5</code></td></tr><tr><td class='var'><code>k8s_ops_src</code><div class='orig'>Lo arma classify</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos</code></td><td class=''><code>k8s_ops.classify
 k8s_ops_src: /tmp/strategy-deploy-k8s/ms-pagos
 paso 5
 Después, apply puede usar
 k8s_ops_src o k8s_ops_definition
-con cada manifiesto, paso 8.</code></td></tr><tr><td class='var'><code>k8s_ops_classified</code> <span class='tag'>NUEVO</span><div class='orig'>Salida de classify NUEVO</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>Lo deja classify; la estrategia
-lo lee para apply, info y rollout.</code></td><td class=''><code>k8s_ops.classify  NUEVO
+con cada manifiesto, paso 8.</code></td></tr><tr><td class='var'><code>k8s_ops_classified</code><div class='orig'>Salida de classify</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>Lo deja classify; la estrategia
+lo lee para apply, info y rollout.</code></td><td class=''><code>k8s_ops.classify
 k8s_ops_classified:
   pagos-dev:
     config: []
@@ -1387,9 +1360,9 @@ paso 8</code></td></tr><tr><td class='var'><code>k8s_ops_wait_timeout</code><div
 k8s_ops_name: ms-pagos
 k8s_ops_namespace: pagos-dev
 k8s_ops_wait_timeout: 600
-paso 10</code></td></tr><tr><td class='var'><code>k8s_ops.rollout_restart (vars)</code> <span class='tag'>NUEVO</span><div class='orig'>Propuesto NUEVO</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>En este ejemplo (solo Deployment)
+paso 10</code></td></tr><tr><td class='var'><code>k8s_ops.rollout_restart (vars)</code><div class='orig'>Lo arma la estrategia</div></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class='na'><code>—</code></td><td class=''><code>En este ejemplo (solo Deployment)
 NO se llama. Solo si hay ConfigMap
-sin Deployment y el flag es true.</code></td><td class=''><code>k8s_ops.rollout_restart  NUEVO
+sin Deployment y el flag es true.</code></td><td class=''><code>k8s_ops.rollout_restart
 k8s_ops_name: ms-pagos
 k8s_ops_namespace: pagos-dev
 k8s_ops_connection: (sesión)
@@ -1455,13 +1428,18 @@ all:
 
 # inventories/dev/host_vars/ocp-dev-pagos.yml
 ansible_connection: local
-cluster: ocp-dev
-k8s_api_url: https://api.ocp-dev.example.com:6443
-k8s_credential: aap-ocp-dev-pagos-sa      # solo el NOMBRE; el token vive en AAP / gestor de secretos (p. ej. CyberArk)
+strategy_deploy_k8s_cluster: ocp-dev
+strategy_deploy_k8s_api_url: https://api.ocp-dev.example.com:6443
+strategy_deploy_k8s_environment: dev
+strategy_deploy_k8s_secrets: [token]
+strategy_deploy_k8s_secrets_map:
+  token:
+    path: apps/ocp-dev-pagos/serviceaccount#token
 
 # inventories/dev/group_vars/k8s_api.yml
 ansible_connection: local
-k8s_validate_certs: true</pre>
+strategy_deploy_k8s_flavor: openshift
+strategy_deploy_k8s_auth: token</pre>
 </section>
 <section id="variables"><h2>5. De dónde viene cada variable</h2>
 <p class="lead">El Job Template recibe el JSON como <code>extra_vars</code> (por la API o por el survey). Se mezclan con el inventario y con lo que defina el playbook, y <strong>las extra_vars siempre ganan</strong>. El token nunca viaja en el JSON.</p>
@@ -1503,14 +1481,14 @@ k8s_validate_certs: true</pre>
 <rect x="44.0" y="474.0" width="8.0" height="146.0" fill="#0284C7"/>
 <text x="68.0" y="502.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1A1814" text-anchor="start">Inventario de AAP</text>
 <text x="68.0" y="526.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">host ocp-dev-pagos (ansible_connection: local)</text>
-<text x="68.0" y="545.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_api_url: https://api.ocp-dev.example.com:6443</text>
-<text x="68.0" y="564.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_credential: aap-ocp-dev-pagos-sa (solo el nombre)</text>
-<text x="68.0" y="583.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_validate_certs: true</text>
+<text x="68.0" y="545.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_api_url: https://api.ocp-dev.example.com:6443</text>
+<text x="68.0" y="564.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_secrets: [token]  (ruta en el gestor)</text>
+<text x="68.0" y="583.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">strategy_deploy_k8s_cluster: ocp-dev</text>
 <rect x="44.0" y="642.0" width="470.0" height="127.0" rx="14" ry="14" fill="#F3EDFF" stroke="#D4C2F7" stroke-width="1.3" filter="url(#shadowSoft)"/>
 <rect x="44.0" y="642.0" width="8.0" height="127.0" fill="#6D28D9"/>
-<text x="68.0" y="670.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1A1814" text-anchor="start">Credencial de AAP (enlazada a gestor de secretos (p. ej. CyberArk))</text>
+<text x="68.0" y="670.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1A1814" text-anchor="start">Credencial de AAP (enlazada al gestor de secretos)</text>
 <text x="68.0" y="694.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Token del ServiceAccount de OpenShift</text>
-<text x="68.0" y="713.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Credencial de Artifactory, si hace falta</text>
+<text x="68.0" y="713.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Credencial del repositorio de artefactos, si hace falta</text>
 <text x="68.0" y="732.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Nunca van en el JSON ni en el repositorio</text>
 <rect x="44.0" y="791.0" width="470.0" height="127.0" rx="14" ry="14" fill="#E6F6F1" stroke="#99E0CF" stroke-width="1.3" filter="url(#shadowSoft)"/>
 <rect x="44.0" y="791.0" width="8.0" height="127.0" fill="#0F766E"/>
@@ -1622,11 +1600,11 @@ k8s_validate_certs: true</pre>
 <p class="lead" style="margin-top:16px">Orden de prioridad, de más débil a más fuerte: valores del rol &lt; <code>group_vars</code> &lt; <code>host_vars</code> &lt; extra_vars del Job Template &lt; extra_vars del lanzamiento.</p>
 <h3>Tabla de variables</h3>
 <div class="tw"><table><thead><tr><th>Variable</th><th>Origen</th><th>Cómo entra al run</th><th>Quién la usa</th><th>Ejemplo</th></tr></thead><tbody>
-<tr><td><code>target</code></td><td>JSON del cambio</td><td>extra_vars del Job Template</td><td>Playbook (<code>hosts:</code>)</td><td><code>ocp-dev-pagos</code></td></tr><tr><td><code>app_name</code></td><td>JSON del cambio</td><td>extra_vars</td><td>Estrategia; <code>deploy_record</code> (<code>deploy_record_app</code>)</td><td><code>ms-pagos</code></td></tr><tr><td><code>namespace</code></td><td>JSON del cambio</td><td>extra_vars</td><td><code>k8s_ops</code> (valor por defecto; gana <code>metadata.namespace</code> del YAML)</td><td><code>pagos-dev</code></td></tr><tr><td><code>artifact_url</code></td><td>JSON del cambio</td><td>extra_vars</td><td><code>file_ops.download</code> (<code>file_ops_url</code>)</td><td><code>https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td></tr><tr><td><code>artifact_sha256</code></td><td>JSON del cambio</td><td>extra_vars</td><td><code>file_ops.download</code> (<code>file_ops_checksum</code>, obligatorio)</td><td><code>ab12cdef…7890</code></td></tr><tr><td><code>k8s_manifest_kinds</code></td><td>JSON (obligatorio)</td><td>extra_vars</td><td><code>k8s_ops.classify</code> (qué tipos debe traer el paquete)</td><td><code>[&quot;Deployment&quot;]</code></td></tr><tr><td><code>k8s_restart_after_config</code></td><td>JSON; si no viene, default del rol</td><td>extra_vars (ganan) o defaults del rol</td><td>Estrategia (paso 9, solo ConfigMap sin Deployment)</td><td><code>true</code></td></tr><tr><td><code>k8s_api_url</code></td><td>Inventario</td><td>host_vars del alias <code>ocp-dev-pagos</code></td><td><code>k8s_ops.connect</code> (<code>k8s_ops_api_url</code>)</td><td><code>https://api.ocp-dev.example.com:6443</code></td></tr><tr><td><code>k8s_credential</code></td><td>Inventario</td><td>host_vars (solo el nombre)</td><td>AAP / gestor de secretos (p. ej. CyberArk) inyectan el token en el EE</td><td><code>aap-ocp-dev-pagos-sa</code></td></tr><tr><td><code>k8s_validate_certs</code></td><td>Inventario</td><td>group_vars <code>k8s_api</code></td><td><code>k8s_ops.connect</code></td><td><code>true</code></td></tr><tr><td><code>Token del ServiceAccount</code></td><td>Credencial de AAP / gestor de secretos (p. ej. CyberArk)</td><td>Nunca en el JSON ni en el repositorio</td><td><code>secrets_ops.read</code> o inyección de AAP; <code>k8s_ops.connect</code></td><td><code>(secreto)</code></td></tr><tr><td><code>k8s_ops_wait_timeout</code></td><td>Default de la estrategia</td><td>defaults de la estrategia</td><td><code>k8s_ops.rollout_status</code> (<code>k8s_ops_wait_timeout</code>)</td><td><code>600</code></td></tr><tr><td><code>file_ops_url</code></td><td>Desde <code>artifact_url</code></td><td>La estrategia la traduce al prefijo</td><td><code>file_ops.download</code>, paso 4</td><td><code>https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td></tr><tr><td><code>file_ops_checksum</code></td><td>Desde <code>artifact_sha256</code></td><td>La estrategia la traduce al prefijo</td><td><code>file_ops.download</code>, paso 4</td><td><code>ab12cdef…7890</code></td></tr><tr><td><code>file_ops_dest</code></td><td>La elige la estrategia</td><td>No viene del JSON</td><td><code>file_ops.download</code>, paso 4</td><td><code>/tmp/strategy-deploy-k8s/ms-pagos/manifests.tar.gz</code></td></tr><tr><td><code>k8s_ops_cluster</code></td><td>Desde inventario <code>cluster</code></td><td>host_vars</td><td><code>k8s_ops.connect</code>, paso 2</td><td><code>ocp-dev</code></td></tr><tr><td><code>k8s_ops_flavor / k8s_ops_auth</code></td><td>Default de la estrategia</td><td>defaults</td><td><code>k8s_ops.connect</code>, paso 2</td><td><code>openshift / token</code></td></tr><tr><td><code>k8s_ops_api_url</code></td><td>Desde inventario <code>k8s_api_url</code></td><td>host_vars</td><td><code>k8s_ops.connect</code>, paso 2</td><td><code>https://api.ocp-dev.example.com:6443</code></td></tr><tr><td><code>k8s_ops_token</code></td><td>Credencial / gestor de secretos (p. ej. CyberArk) vía <code>secrets_ops.read</code></td><td>Fact de secretos, nunca en el JSON</td><td><code>k8s_ops.connect</code>, paso 2</td><td><code>(secreto)</code></td></tr><tr><td><code>k8s_ops_connection</code></td><td>Salida de <code>k8s_ops.connect</code></td><td>Fact de sesión</td><td>info, apply, rollout_*, rollback</td><td><code>(dict de sesión)</code></td></tr><tr><td><code>k8s_ops_namespace</code></td><td>Desde <code>namespace</code></td><td>La estrategia la traduce al prefijo</td><td>classify, info, apply, rollout_*, rollback</td><td><code>pagos-dev</code></td></tr><tr><td><code>k8s_ops_kinds</code></td><td>Desde <code>k8s_manifest_kinds</code></td><td>La estrategia la traduce al prefijo del rol</td><td><code>k8s_ops.classify</code>, paso 5</td><td><code>[&quot;Deployment&quot;]</code></td></tr><tr><td><code>k8s_ops_src</code></td><td>Directorio descomprimido</td><td>Propuesto <strong>NUEVO</strong> en classify; también lo usa apply</td><td>classify (paso 5) y apply (paso 8)</td><td><code>/tmp/strategy-deploy-k8s/ms-pagos</code></td></tr><tr><td><code>k8s_ops_classified</code></td><td>Salida de <code>k8s_ops.classify</code></td><td>Propuesto <strong>NUEVO</strong></td><td>La estrategia lo usa en info, apply y rollout</td><td><code>{pagos-dev: {workload: [deployment.yml], …}}</code></td></tr><tr><td><code>k8s_ops_kind / k8s_ops_name / k8s_ops_save_as</code></td><td>Salen de <code>k8s_ops_classified</code></td><td>La estrategia los arma</td><td><code>k8s_ops.info</code>, paso 7</td><td><code>Deployment / ms-pagos / k8s_app_anterior</code></td></tr><tr><td><code>k8s_ops_container / k8s_ops_previous_image</code></td><td>Salida de <code>k8s_ops.info</code></td><td>Fact <code>k8s_app_anterior</code></td><td><code>k8s_ops.rollback</code>, paso 11</td><td><code>ms-pagos / (imagen anterior)</code></td></tr><tr><td><code>template_ops_src / template_ops_dest</code></td><td>Si el paquete trae placeholders <code>.j2</code></td><td>La estrategia las arma; si no hay, se omite el paso 6</td><td><code>template_ops.render</code>, paso 6</td><td><code>/tmp/strategy-deploy-k8s/ms-pagos/deployment.yml.j2</code></td></tr><tr><td><code>secrets_ops_backend / names / map / fact / options</code></td><td>Defaults de la estrategia</td><td>Adaptador de gestor de secretos (p. ej. CyberArk) <strong>NUEVO</strong></td><td><code>secrets_ops.read</code>, paso 1</td><td><code>ver la tabla del mapeo</code></td></tr><tr><td><code>deploy_record_app</code></td><td>Desde <code>app_name</code></td><td>La estrategia la traduce al prefijo</td><td><code>deploy_record.start</code> y <code>.finish</code>, pasos 3 y 12</td><td><code>ms-pagos</code></td></tr><tr><td><code>deploy_record_version</code></td><td>Versión del paquete (en la URL)</td><td>La estrategia la deduce</td><td>pasos 3 y 12</td><td><code>1.4.2</code></td></tr><tr><td><code>deploy_record_artifact_checksum</code></td><td>Desde <code>artifact_sha256</code></td><td>La estrategia la traduce</td><td>pasos 3 y 12</td><td><code>ab12cdef…7890</code></td></tr><tr><td><code>deploy_record_strategy / stack / environment</code></td><td>Defaults de la estrategia</td><td>No vienen del JSON</td><td>pasos 3 y 12</td><td><code>strategy_deploy_k8s / openshift / dev</code></td></tr><tr><td><code>deploy_record_facts_dir / log_dir</code></td><td>Defaults de la estrategia</td><td>No vienen del JSON</td><td>pasos 3 y 12</td><td><code>/etc/ansible/facts.d · /var/log/despliegues</code></td></tr><tr><td><code>deploy_record_result</code></td><td>Lo define el block o el rescue</td><td>ok o failed</td><td><code>deploy_record.finish</code>, paso 12</td><td><code>ok</code></td></tr>
+<tr><td><code>target</code></td><td>JSON del cambio</td><td>extra_vars del Job Template</td><td>Playbook (<code>hosts:</code>)</td><td><code>ocp-dev-pagos</code></td></tr><tr><td><code>app_name</code></td><td>JSON del cambio</td><td>extra_vars</td><td>Estrategia; <code>deploy_record</code> (<code>deploy_record_app</code>)</td><td><code>ms-pagos</code></td></tr><tr><td><code>namespace</code></td><td>JSON del cambio</td><td>extra_vars</td><td><code>k8s_ops</code> (valor por defecto; gana <code>metadata.namespace</code> del YAML)</td><td><code>pagos-dev</code></td></tr><tr><td><code>artifact_url</code></td><td>JSON del cambio</td><td>extra_vars</td><td><code>file_ops.download</code> (<code>file_ops_url</code>)</td><td><code>https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td></tr><tr><td><code>artifact_sha256</code></td><td>JSON del cambio</td><td>extra_vars</td><td><code>file_ops.download</code> (<code>file_ops_checksum</code>, obligatorio)</td><td><code>ab12cdef…7890</code></td></tr><tr><td><code>k8s_manifest_kinds</code></td><td>JSON (obligatorio)</td><td>extra_vars</td><td><code>k8s_ops.classify</code> (qué tipos debe traer el paquete)</td><td><code>[&quot;Deployment&quot;]</code></td></tr><tr><td><code>k8s_restart_after_config</code></td><td>JSON; si no viene, default del rol</td><td>extra_vars (ganan) o defaults del rol</td><td>Estrategia (paso 9, solo ConfigMap sin Deployment)</td><td><code>true</code></td></tr><tr><td><code>strategy_deploy_k8s_api_url</code></td><td>Inventario</td><td>host_vars del alias <code>ocp-dev-pagos</code></td><td><code>k8s_ops.connect</code> (<code>k8s_ops_api_url</code>)</td><td><code>https://api.ocp-dev.example.com:6443</code></td></tr><tr><td><code>strategy_deploy_k8s_secrets</code></td><td>Inventario</td><td>host_vars (solo el nombre)</td><td>AAP / gestor de secretos inyectan el token en el EE</td><td><code>aap-ocp-dev-pagos-sa</code></td></tr><tr><td><code>strategy_deploy_k8s_ca_path</code></td><td>Inventario</td><td>group_vars <code>k8s_api</code></td><td><code>k8s_ops.connect</code></td><td><code>true</code></td></tr><tr><td><code>Token del ServiceAccount</code></td><td>Credencial de AAP / gestor de secretos</td><td>Nunca en el JSON ni en el repositorio</td><td><code>secrets_ops.read</code> o inyección de AAP; <code>k8s_ops.connect</code></td><td><code>(secreto)</code></td></tr><tr><td><code>k8s_ops_wait_timeout</code></td><td>Default de la estrategia</td><td>defaults de la estrategia</td><td><code>k8s_ops.rollout_status</code> (<code>k8s_ops_wait_timeout</code>)</td><td><code>600</code></td></tr><tr><td><code>file_ops_url</code></td><td>Desde <code>artifact_url</code></td><td>La estrategia la traduce al prefijo</td><td><code>file_ops.download</code>, paso 4</td><td><code>https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz</code></td></tr><tr><td><code>file_ops_checksum</code></td><td>Desde <code>artifact_sha256</code></td><td>La estrategia la traduce al prefijo</td><td><code>file_ops.download</code>, paso 4</td><td><code>ab12cdef…7890</code></td></tr><tr><td><code>file_ops_dest</code></td><td>La elige la estrategia</td><td>No viene del JSON</td><td><code>file_ops.download</code>, paso 4</td><td><code>/tmp/strategy-deploy-k8s/ms-pagos/manifests.tar.gz</code></td></tr><tr><td><code>k8s_ops_cluster</code></td><td>Desde inventario <code>cluster</code></td><td>host_vars</td><td><code>k8s_ops.connect</code>, paso 2</td><td><code>ocp-dev</code></td></tr><tr><td><code>k8s_ops_flavor / k8s_ops_auth</code></td><td>Default de la estrategia</td><td>defaults</td><td><code>k8s_ops.connect</code>, paso 2</td><td><code>openshift / token</code></td></tr><tr><td><code>k8s_ops_api_url</code></td><td>Desde inventario <code>strategy_deploy_k8s_api_url</code></td><td>host_vars</td><td><code>k8s_ops.connect</code>, paso 2</td><td><code>https://api.ocp-dev.example.com:6443</code></td></tr><tr><td><code>k8s_ops_token</code></td><td>Credencial / gestor de secretos vía <code>secrets_ops.read</code></td><td>Fact de secretos, nunca en el JSON</td><td><code>k8s_ops.connect</code>, paso 2</td><td><code>(secreto)</code></td></tr><tr><td><code>k8s_ops_connection</code></td><td>Salida de <code>k8s_ops.connect</code></td><td>Fact de sesión</td><td>info, apply, rollout_*, rollback</td><td><code>(dict de sesión)</code></td></tr><tr><td><code>k8s_ops_namespace</code></td><td>Desde <code>namespace</code></td><td>La estrategia la traduce al prefijo</td><td>classify, info, apply, rollout_*, rollback</td><td><code>pagos-dev</code></td></tr><tr><td><code>k8s_ops_kinds</code></td><td>Desde <code>k8s_manifest_kinds</code></td><td>La estrategia la traduce al prefijo del rol</td><td><code>k8s_ops.classify</code>, paso 5</td><td><code>[&quot;Deployment&quot;]</code></td></tr><tr><td><code>k8s_ops_src</code></td><td>Directorio descomprimido</td><td>Propuesto en classify; también lo usa apply</td><td>classify (paso 5) y apply (paso 8)</td><td><code>/tmp/strategy-deploy-k8s/ms-pagos</code></td></tr><tr><td><code>k8s_ops_classified</code></td><td>Salida de <code>k8s_ops.classify</code></td><td>Propuesto </td><td>La estrategia lo usa en info, apply y rollout</td><td><code>{pagos-dev: {workload: [deployment.yml], …}}</code></td></tr><tr><td><code>k8s_ops_kind / k8s_ops_name / k8s_ops_save_as</code></td><td>Salen de <code>k8s_ops_classified</code></td><td>La estrategia los arma</td><td><code>k8s_ops.info</code>, paso 7</td><td><code>Deployment / ms-pagos / k8s_app_anterior</code></td></tr><tr><td><code>k8s_ops_container / k8s_ops_previous_image</code></td><td>Salida de <code>k8s_ops.info</code></td><td>Fact <code>k8s_app_anterior</code></td><td><code>k8s_ops.rollback</code>, paso 11</td><td><code>ms-pagos / (imagen anterior)</code></td></tr><tr><td><code>template_ops_src / template_ops_dest</code></td><td>Si el paquete trae placeholders <code>.j2</code></td><td>La estrategia las arma; si no hay, se omite el paso 6</td><td><code>template_ops.render</code>, paso 6</td><td><code>/tmp/strategy-deploy-k8s/ms-pagos/deployment.yml.j2</code></td></tr><tr><td><code>secrets_ops_backend / names / map / fact / options</code></td><td>Defaults de la estrategia</td><td>Adaptador de gestor de secretos </td><td><code>secrets_ops.read</code>, paso 1</td><td><code>ver la tabla del mapeo</code></td></tr><tr><td><code>deploy_record_app</code></td><td>Desde <code>app_name</code></td><td>La estrategia la traduce al prefijo</td><td><code>deploy_record.start</code> y <code>.finish</code>, pasos 3 y 12</td><td><code>ms-pagos</code></td></tr><tr><td><code>deploy_record_version</code></td><td>Versión del paquete (en la URL)</td><td>La estrategia la deduce</td><td>pasos 3 y 12</td><td><code>1.4.2</code></td></tr><tr><td><code>deploy_record_artifact_checksum</code></td><td>Desde <code>artifact_sha256</code></td><td>La estrategia la traduce</td><td>pasos 3 y 12</td><td><code>ab12cdef…7890</code></td></tr><tr><td><code>deploy_record_strategy / stack / environment</code></td><td>Defaults de la estrategia</td><td>No vienen del JSON</td><td>pasos 3 y 12</td><td><code>strategy_deploy_k8s / openshift / dev</code></td></tr><tr><td><code>deploy_record_facts_dir / log_dir</code></td><td>Defaults de la estrategia</td><td>No vienen del JSON</td><td>pasos 3 y 12</td><td><code>/etc/ansible/facts.d · /var/log/despliegues</code></td></tr><tr><td><code>deploy_record_result</code></td><td>Lo define el block o el rescue</td><td>ok o failed</td><td><code>deploy_record.finish</code>, paso 12</td><td><code>ok</code></td></tr>
 </tbody></table></div>
 </section>
 <section id="estrategia"><h2>6. La estrategia, paso a paso</h2>
-<p class="lead"><code>strategy_deploy_k8s</code> es la única estrategia para los tres escenarios. Las piezas marcadas como <strong>NUEVO</strong> son <code>secrets_ops.read</code> (adaptador de gestor de secretos (p. ej. CyberArk)), <code>k8s_ops.classify</code>, <code>k8s_ops.rollout_restart</code> y el propio rol de estrategia.</p>
+<p class="lead"><code>strategy_deploy_k8s</code> es la única estrategia para los tres escenarios. Las piezas marcadas como son <code>secrets_ops.read</code> (adaptador de gestor de secretos), <code>k8s_ops.classify</code>, <code>k8s_ops.rollout_restart</code> y el propio rol de estrategia.</p>
 <figure class="viewer" id="v-estrategia" data-w="1400" data-h="2358" aria-label="strategy_deploy_k8s: flujo con block, rescue y always">
 <div class="vbar"><span class="vtitle">strategy_deploy_k8s: flujo con block, rescue y always</span><span class="vgrow"></span>
 <button type="button" data-a="out" title="Alejar (tecla −)" aria-label="Alejar">−</button>
@@ -1655,7 +1633,7 @@ k8s_validate_certs: true</pre>
 <text x="84.0" y="244.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#78350F" text-anchor="start" letter-spacing="0.12em">ENTRADA DE LA ESTRATEGIA</text>
 <rect x="84.0" y="262.0" width="251.9" height="24.0" rx="6" ry="6" fill="#FEF3C7"/>
 <text x="93.0" y="278.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#78350F" text-anchor="start">artifact_url / artifact_sha256</text>
-<text x="84.0" y="290.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">URL del tar.gz de manifiestos en Artifactory y su SHA-256. file_ops.download los usa.</text>
+<text x="84.0" y="290.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">URL del tar.gz de manifiestos en el repositorio de artefactos y su SHA-256. file_ops.download los usa.</text>
 <rect x="84.0" y="321.0" width="88.2" height="24.0" rx="6" ry="6" fill="#FEF3C7"/>
 <text x="93.0" y="337.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#78350F" text-anchor="start">namespace</text>
 <text x="84.0" y="349.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Valor por defecto. Si un YAML trae metadata.namespace, ese manda.</text>
@@ -1692,9 +1670,7 @@ k8s_validate_certs: true</pre>
 <rect x="148.0" y="762.0" width="105.8" height="24.0" rx="7" ry="7" fill="#F3EDFF"/>
 <text x="158.0" y="778.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
 <text x="265.8" y="780.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">read</text>
-<rect x="321.0" y="764.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="329.0" y="777.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
-<text x="148.0" y="800.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Trae la credencial de Artifactory y el token del clúster desde CyberArk, por su nombre. El adaptador es nuevo.</text>
+<text x="148.0" y="800.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Trae la credencial del repositorio de artefactos y el token del clúster desde el gestor de secretos, por su nombre. El valor no se imprime.</text>
 <rect x="86.0" y="840.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="840.0" width="8.0" height="80.0" fill="#2563EB"/>
 <path d="M98.0,840.0 h-4.0 a12,12 0 0 0 -12,12 v56.0 a12,12 0 0 0 12,12 h4 z" fill="#2563EB"/>
@@ -1726,7 +1702,7 @@ k8s_validate_certs: true</pre>
 <rect x="148.0" y="1138.0" width="82.4" height="24.0" rx="7" ry="7" fill="#E8F4FC"/>
 <text x="158.0" y="1154.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
 <text x="242.4" y="1156.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">download</text>
-<text x="148.0" y="1176.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja el tar.gz de manifiestos desde artifact_url (repositorio generic de Artifactory), verifica el SHA-256 y lo descomprime. Ansible no descarga la</text>
+<text x="148.0" y="1176.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja el tar.gz de manifiestos desde artifact_url (repositorio de artefactos), verifica el SHA-256 y lo descomprime. Ansible no descarga la</text>
 <text x="148.0" y="1196.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">imagen: OpenShift la baja del registro.</text>
 <rect x="86.0" y="1236.0" width="1228.0" height="100.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="1236.0" width="8.0" height="100.0" fill="#2563EB"/>
@@ -1736,8 +1712,6 @@ k8s_validate_certs: true</pre>
 <rect x="148.0" y="1248.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="1264.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="1266.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">classify</text>
-<rect x="333.0" y="1250.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="341.0" y="1263.8" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <text x="148.0" y="1286.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lista todos los YAML. Lee el kind de cada documento, también si un archivo trae varios separados por ---. Valida la lista</text>
 <text x="148.0" y="1306.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">permitida y agrupa por namespace y por kind (config, service, workload, route). Si un tipo declarado falta o no es permitido, falla aquí, sin tocar el clúster.</text>
 <rect x="86.0" y="1346.0" width="1228.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
@@ -1777,8 +1751,6 @@ k8s_validate_certs: true</pre>
 <rect x="148.0" y="1628.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="1644.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="1646.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">rollout_restart</text>
-<rect x="408.5" y="1630.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="416.5" y="1643.8" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="473.9" y="1630.0" width="84.5" height="20.0" rx="999" ry="999" fill="#E7EFFF"/>
 <text x="481.9" y="1643.8" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">solo si aplica</text>
 <text x="148.0" y="1666.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Solo si vino ConfigMap sin Deployment y k8s_restart_after_config es true. Si no, este paso no corre.</text>
@@ -1824,24 +1796,23 @@ k8s_validate_certs: true</pre>
 <rect x="148.0" y="2110.0" width="121.4" height="24.0" rx="7" ry="7" fill="#F1EEE8"/>
 <text x="158.0" y="2126.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
 <text x="281.4" y="2128.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">finish</text>
-<text x="148.0" y="2148.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con OK o FALLÓ. No guarda secretos. Falta: campo change_id en deploy_record.</text>
+<text x="148.0" y="2148.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con OK o FALLÓ. No guarda secretos.</text>
 <line x1="76.0" y1="2228.0" x2="1324.0" y2="2228.0" stroke="#E4DED4" stroke-width="1" stroke-linecap="round"/>
-<text x="76.0" y="2252.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">connect va en la preparación, fuera del block: si no hay sesión, no se aplica nada y no hay que hacer rollback. classify falla antes de tocar el clúster si aparece un kind no permitido. Falta: campo change_id</text>
-<text x="76.0" y="2270.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">en deploy_record.</text>
+<text x="76.0" y="2252.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">connect va en la preparación, fuera del block: si no hay sesión, no se aplica nada y no hay que hacer rollback. classify falla antes de tocar el clúster si aparece un kind no permitido.</text>
 </svg>
 </div>
 <div class="vhint">Rueda del mouse: zoom · Arrastrar: mover · Doble clic: acercar · En pantalla táctil: pellizcar y arrastrar</div>
 </figure>
 <ol class="steps">
-<li><code>secrets_ops.read</code> <strong>NUEVO</strong> (adaptador): trae la credencial de Artifactory y el token del clúster.</li>
+<li><code>secrets_ops.read</code> (adaptador): trae el token del clúster y, si hace falta, la credencial del repositorio de artefactos.</li>
 <li><code>k8s_ops.connect</code>: valida la conexión al clúster y los permisos en todos los namespaces del paquete.</li>
 <li><code>deploy_record.start</code>: abre el registro del despliegue y lee el fact local de la versión anterior.</li>
 <li><code>file_ops.download</code>: baja el <code>tar.gz</code>, verifica el SHA-256 y lo descomprime.</li>
-<li><code>k8s_ops.classify</code> <strong>NUEVO</strong>: lista los YAML con <code>file_ops.find</code>, lee el <code>kind</code> de cada documento (también si un archivo trae varios separados por <code>---</code>), valida que sea permitido (Secret, ConfigMap, Service, Deployment, StatefulSet, Route) y los agrupa por namespace y por kind (config, service, workload, route). Si un tipo declarado falta o no es permitido, falla aquí, sin tocar el clúster.</li>
+<li><code>k8s_ops.classify</code> : lista los YAML con <code>file_ops.find</code>, lee el <code>kind</code> de cada documento (también si un archivo trae varios separados por <code>---</code>), valida que sea permitido (Secret, ConfigMap, Service, Deployment, StatefulSet, Route) y los agrupa por namespace y por kind (config, service, workload, route). Si un tipo declarado falta o no es permitido, falla aquí, sin tocar el clúster.</li>
 <li><code>template_ops.render</code>: reemplaza placeholders, si los hay (namespace, tag).</li>
 <li><code>k8s_ops.info</code>: guarda el estado actual de cada objeto, para poder revertir.</li>
 <li><code>k8s_ops.apply</code>: aplica en orden config, service, workload y route, dentro de cada namespace.</li>
-<li><code>k8s_ops.rollout_restart</code> <strong>NUEVO</strong>: solo si vino ConfigMap sin Deployment y el flag está en <code>true</code>.</li>
+<li><code>k8s_ops.rollout_restart</code> : solo si vino ConfigMap sin Deployment y el flag está en <code>true</code>.</li>
 <li><code>k8s_ops.rollout_status</code>: espera cada Deployment, si hubo Deployment o restart.</li>
 <li><strong>Rescue.</strong> Revierte en orden inverso: <code>k8s_ops.rollback</code> del Deployment y <code>k8s_ops.apply</code> del estado guardado en el paso 7 para el resto.</li>
 <li><strong>Always.</strong> <code>deploy_record.finish</code> cierra el registro con OK o FALLÓ. Escribe el fact local y una línea en el log, si corresponde.</li>
@@ -1873,8 +1844,6 @@ k8s_validate_certs: true</pre>
 </ul>
 </div>
 </div>
-
-<div class="note"><strong>Falta:</strong> campo <code>change_id</code> en <code>deploy_record</code>.</div>
 </section>
 <section id="escenarios"><h2>7. Los tres escenarios, lado a lado</h2>
 <p class="lead">Lo que cambia es el contenido del paquete (lo arma el CI). La única diferencia en el JSON es <code>k8s_restart_after_config</code>, y solo importa cuando viene solo ConfigMap.</p>
@@ -2053,19 +2022,22 @@ k8s_validate_certs: true</pre>
 </figure>
 <div class="tw"><table><thead><tr><th>Escenario</th><th>Contenido del paquete</th><th>JSON</th><th>Pasos del block que corren</th></tr></thead><tbody>
 <tr><td>Solo Deployment</td><td><code>deployment.yml</code></td><td>Sin flag</td><td>8 y 10. El cambio de imagen dispara el rollout solo.</td></tr>
-<tr><td>Solo ConfigMap</td><td><code>configmap.yml</code></td><td><code>k8s_restart_after_config: true</code></td><td>8, luego 9 si el flag está en <code>true</code>, luego 10.</td></tr>
+<tr><td>Solo ConfigMap</td><td><code>configmap.yml</code></td><td><code>k8s_manifest_kinds: ["ConfigMap"]</code>, <code>k8s_restart_after_config: true</code> y <code>strategy_deploy_k8s_restart_targets</code></td><td>8, luego 9 si el flag está en <code>true</code>, luego 10.</td></tr>
 <tr><td>ConfigMap y Deployment</td><td>Los dos</td><td>Sin flag</td><td>8 (config primero) y 10, sin restart.</td></tr>
 </tbody></table></div>
 </section>
-<section id="ejemplo-cm"><h2>8. Ejemplo · ms-pagos, solo ConfigMap</h2><p class="lead">Solo cambia la configuración. El paquete trae un ConfigMap y el JSON lleva el flag en true: la estrategia aplica, reinicia el Deployment ya existente y espera los pods.</p>
+<section id="ejemplo-cm"><h2>8. Ejemplo · ms-pagos, solo ConfigMap</h2><p class="lead">Solo cambia la configuración. El paquete trae un ConfigMap y el JSON lleva el flag en true y la carga a reiniciar en <code>strategy_deploy_k8s_restart_targets</code>: la estrategia aplica, reinicia el Deployment ya existente y espera los pods.</p>
 <div class="cols"><div><h3>1) JSON que envía la herramienta de release</h3><pre class='code'>{
   &quot;target&quot;: &quot;ocp-dev-pagos&quot;,
   &quot;app_name&quot;: &quot;ms-pagos&quot;,
   &quot;namespace&quot;: &quot;pagos-dev&quot;,
-  &quot;artifact_url&quot;: &quot;https://artifactory.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz&quot;,
+  &quot;artifact_url&quot;: &quot;https://artifacts.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz&quot;,
   &quot;artifact_sha256&quot;: &quot;c3d4e5f67890abcdef1234567890abcdef1234567890abcdef1234567890ab12&quot;,
   &quot;k8s_manifest_kinds&quot;: [&quot;ConfigMap&quot;],
-  &quot;k8s_restart_after_config&quot;: true
+  &quot;k8s_restart_after_config&quot;: true,
+  &quot;strategy_deploy_k8s_restart_targets&quot;: [
+    {&quot;kind&quot;: &quot;Deployment&quot;, &quot;name&quot;: &quot;ms-pagos&quot;, &quot;namespace&quot;: &quot;pagos-dev&quot;}
+  ]
 }</pre></div>
 <div><h3>2) Inventario del destino (host_vars y group_vars)</h3><pre class='code'># inventories/dev/hosts.yml  (extracto)
 all:
@@ -2076,14 +2048,19 @@ all:
 
 # inventories/dev/host_vars/ocp-dev-pagos.yml
 ansible_connection: local
-cluster: ocp-dev
-k8s_api_url: https://api.ocp-dev.example.com:6443
-k8s_credential: aap-ocp-dev-pagos-sa      # solo el NOMBRE; el token vive en AAP / gestor de secretos (p. ej. CyberArk)
+strategy_deploy_k8s_cluster: ocp-dev
+strategy_deploy_k8s_api_url: https://api.ocp-dev.example.com:6443
+strategy_deploy_k8s_environment: dev
+strategy_deploy_k8s_secrets: [token]
+strategy_deploy_k8s_secrets_map:
+  token:
+    path: apps/ocp-dev-pagos/serviceaccount#token
 
 # inventories/dev/group_vars/k8s_api.yml
 ansible_connection: local
-k8s_validate_certs: true</pre></div></div>
-<h3>3) Variables ya resueltas</h3><div class='tw'><table><thead><tr><th>Variable</th><th>Valor resuelto</th><th>De dónde sale</th></tr></thead><tbody><tr><td><code>target</code></td><td><code>ocp-dev-pagos</code></td><td>JSON → extra_vars. Se usa en <code>hosts:</code> del playbook para elegir el clúster del inventario.</td></tr><tr><td><code>app_name</code></td><td><code>ms-pagos</code></td><td>JSON → extra_vars. Termina en <code>deploy_record</code>.</td></tr><tr><td><code>namespace</code></td><td><code>pagos-dev</code></td><td>JSON → extra_vars. Valor por defecto; un YAML con <code>metadata.namespace</code> gana.</td></tr><tr><td><code>artifact_url</code></td><td><code>https://artifactory.example.com/generic/ms-pagos/…/manifests.tar.gz</code></td><td>JSON → extra_vars. La estrategia la pasa como <code>file_ops_url</code>.</td></tr><tr><td><code>artifact_sha256</code></td><td><code>(hash del paquete)</code></td><td>JSON → extra_vars. <code>file_ops.download</code> lo exige como <code>file_ops_checksum</code>.</td></tr><tr><td><code>k8s_api_url</code></td><td><code>https://api.ocp-dev.example.com:6443</code></td><td>Inventario → host_vars de <code>ocp-dev-pagos</code>.</td></tr><tr><td><code>k8s_credential</code></td><td><code>aap-ocp-dev-pagos-sa</code></td><td>Inventario → host_vars (solo el nombre). El token lo inyecta AAP desde gestor de secretos (p. ej. CyberArk).</td></tr><tr><td><code>k8s_validate_certs</code></td><td><code>true</code></td><td>Inventario → group_vars <code>k8s_api</code>.</td></tr><tr><td><code>k8s_manifest_kinds</code></td><td><code>[&quot;ConfigMap&quot;]</code></td><td>JSON → extra_vars. Obligatorio. El paquete de este escenario trae solo un ConfigMap.</td></tr><tr><td><code>k8s_restart_after_config</code></td><td><code>true</code></td><td>JSON → extra_vars. Reemplaza el default (<code>false</code>).</td></tr></tbody></table></div>
+strategy_deploy_k8s_flavor: openshift
+strategy_deploy_k8s_auth: token</pre></div></div>
+<h3>3) Variables ya resueltas</h3><div class='tw'><table><thead><tr><th>Variable</th><th>Valor resuelto</th><th>De dónde sale</th></tr></thead><tbody><tr><td><code>target</code></td><td><code>ocp-dev-pagos</code></td><td>JSON → extra_vars. Se usa en <code>hosts:</code> del playbook para elegir el clúster del inventario.</td></tr><tr><td><code>app_name</code></td><td><code>ms-pagos</code></td><td>JSON → extra_vars. Termina en <code>deploy_record</code>.</td></tr><tr><td><code>namespace</code></td><td><code>pagos-dev</code></td><td>JSON → extra_vars. Valor por defecto; un YAML con <code>metadata.namespace</code> gana.</td></tr><tr><td><code>artifact_url</code></td><td><code>https://artifacts.example.com/generic/ms-pagos/…/manifests.tar.gz</code></td><td>JSON → extra_vars. La estrategia la pasa como <code>file_ops_url</code>.</td></tr><tr><td><code>artifact_sha256</code></td><td><code>(hash del paquete)</code></td><td>JSON → extra_vars. <code>file_ops.download</code> lo exige como <code>file_ops_checksum</code>.</td></tr><tr><td><code>strategy_deploy_k8s_api_url</code></td><td><code>https://api.ocp-dev.example.com:6443</code></td><td>Inventario → host_vars de <code>ocp-dev-pagos</code>.</td></tr><tr><td><code>strategy_deploy_k8s_secrets</code></td><td><code>[token]</code></td><td>Inventario → host_vars (solo la ruta en el gestor). El valor lo resuelve <code>secrets_ops</code>.</td></tr><tr><td><code>strategy_deploy_k8s_cluster</code></td><td><code>ocp-dev</code></td><td>Inventario → host_vars de <code>ocp-dev-pagos</code>.</td></tr><tr><td><code>k8s_manifest_kinds</code></td><td><code>[&quot;ConfigMap&quot;]</code></td><td>JSON → extra_vars. Obligatorio. El paquete de este escenario trae solo un ConfigMap.</td></tr><tr><td><code>k8s_restart_after_config</code></td><td><code>true</code></td><td>JSON → extra_vars. Reemplaza el default (<code>false</code>).</td></tr><tr><td><code>strategy_deploy_k8s_restart_targets</code></td><td><code>[{kind: Deployment, name: ms-pagos, namespace: pagos-dev}]</code></td><td>JSON → extra_vars. La carga a reiniciar, porque el paquete no trae el Deployment.</td></tr></tbody></table></div>
 <h3 style="margin-bottom:12px">4) Ejecución paso a paso</h3><figure class="viewer" id="v-ejemplo-cm" data-w="1360" data-h="1978" aria-label="Ejemplo · ms-pagos, solo ConfigMap">
 <div class="vbar"><span class="vtitle">Ejemplo · ms-pagos, solo ConfigMap</span><span class="vgrow"></span>
 <button type="button" data-a="out" title="Alejar (tecla −)" aria-label="Alejar">−</button>
@@ -2106,7 +2083,7 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="86.1" y="70.1" width="24.0" height="24.0" rx="5" ry="5" fill="none" stroke="#F3F0E8" stroke-width="1.5"/>
 <text x="112.0" y="78.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#0F766E" text-anchor="start" letter-spacing="0.12em">EJEMPLO PASO A PASO</text>
 <text x="76.0" y="124.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700" fill="#1A1814" text-anchor="start">Ejemplo · ms-pagos, solo ConfigMap</text>
-<text x="76.0" y="156.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#3F3A34" text-anchor="start">El microservicio ms-pagos ya está desplegado. Solo cambia su configuración: el paquete trae un ConfigMap y en el JSON va el flag en true.</text>
+<text x="76.0" y="156.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#3F3A34" text-anchor="start">El microservicio ms-pagos ya está desplegado. Solo cambia su configuración: el paquete trae un ConfigMap y el JSON lleva el flag y la carga a reiniciar.</text>
 <rect x="76.0" y="184.0" width="183.7" height="26.0" rx="8" ry="8" fill="#EEF0FB"/>
 <text x="86.0" y="201.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#3730A3" text-anchor="start">target: ocp-dev-pagos</text>
 <rect x="269.7" y="184.0" width="175.9" height="26.0" rx="8" ry="8" fill="#EEF0FB"/>
@@ -2126,10 +2103,8 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="290.0" width="105.8" height="24.0" rx="7" ry="7" fill="#F3EDFF"/>
 <text x="158.0" y="306.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
 <text x="265.8" y="308.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">read</text>
-<rect x="321.0" y="292.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="329.0" y="305.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
-<text x="148.0" y="328.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lee el token de la credencial aap-ocp-dev-pagos-sa (k8s_credential, del inventario) y, si hace falta, la de Artifactory, desde gestor de</text>
-<text x="148.0" y="348.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">secretos (p. ej. CyberArk). No vienen en el JSON.</text>
+<text x="148.0" y="328.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lee el token del ServiceAccount con secrets_ops (strategy_deploy_k8s_secrets, del inventario) y, si hace falta,</text>
+<text x="148.0" y="348.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">la credencial del repositorio de artefactos. Los valores no vienen en el JSON.</text>
 <rect x="86.0" y="388.0" width="1188.0" height="100.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="388.0" width="8.0" height="100.0" fill="#2563EB"/>
 <path d="M98.0,388.0 h-4.0 a12,12 0 0 0 -12,12 v76.0 a12,12 0 0 0 12,12 h4 z" fill="#2563EB"/>
@@ -2138,7 +2113,7 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="400.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="416.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="418.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">connect</text>
-<text x="148.0" y="438.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Se conecta a https://api.ocp-dev.example.com:6443 (k8s_api_url, del inventario) con ese token y valida permisos en todos los namespaces</text>
+<text x="148.0" y="438.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Se conecta a https://api.ocp-dev.example.com:6443 (strategy_deploy_k8s_api_url, del inventario) con ese token y valida permisos en todos los namespaces</text>
 <text x="148.0" y="458.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">del paquete.</text>
 <rect x="86.0" y="498.0" width="1188.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="498.0" width="8.0" height="80.0" fill="#57534E"/>
@@ -2162,7 +2137,7 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="710.0" width="82.4" height="24.0" rx="7" ry="7" fill="#E8F4FC"/>
 <text x="158.0" y="726.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
 <text x="242.4" y="728.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">download</text>
-<text x="148.0" y="748.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja manifests.tar.gz desde https://artifactory.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz (artifact_url), verifica artifact_sha256 y</text>
+<text x="148.0" y="748.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja manifests.tar.gz desde https://artifacts.example.com/generic/ms-pagos/1.4.3/manifests.tar.gz (artifact_url), verifica artifact_sha256 y</text>
 <text x="148.0" y="768.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">lo descomprime.</text>
 <rect x="86.0" y="808.0" width="1188.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="808.0" width="8.0" height="80.0" fill="#2563EB"/>
@@ -2172,8 +2147,6 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="820.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="836.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="838.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">classify</text>
-<rect x="333.0" y="822.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="341.0" y="835.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="398.3" y="822.0" width="75.0" height="20.0" rx="999" ry="999" fill="#E7EFFF"/>
 <text x="406.3" y="835.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">ConfigMap</text>
 <text x="148.0" y="858.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lista los YAML, lee el kind (también si hay varios documentos) y agrupa. Solo hay ConfigMap, permitido. No toca el clúster todavía.</text>
@@ -2214,8 +2187,6 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="1180.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="1196.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="1198.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">rollout_restart</text>
-<rect x="408.5" y="1182.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="416.5" y="1195.8" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="473.9" y="1182.0" width="70.8" height="20.0" rx="999" ry="999" fill="#E7EFFF"/>
 <text x="481.9" y="1195.8" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">flag = true</text>
 <text x="148.0" y="1218.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Vino ConfigMap sin Deployment y el flag está en true: reinicia el Deployment ms-pagos para que los pods lean la config nueva.</text>
@@ -2259,7 +2230,7 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="1670.0" width="121.4" height="24.0" rx="7" ry="7" fill="#F1EEE8"/>
 <text x="158.0" y="1686.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
 <text x="281.4" y="1688.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">finish</text>
-<text x="148.0" y="1708.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con OK o FALLÓ. No guarda secretos. Falta: campo change_id en deploy_record.</text>
+<text x="148.0" y="1708.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con OK o FALLÓ. No guarda secretos.</text>
 <line x1="76.0" y1="1786.0" x2="1284.0" y2="1786.0" stroke="#E4DED4" stroke-width="1" stroke-linecap="round"/>
 <text x="76.0" y="1810.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">El flag solo importa en este escenario. Sin él, la config queda aplicada y los pods la toman cuando se reinicien.</text>
 </svg>
@@ -2271,7 +2242,7 @@ k8s_validate_certs: true</pre></div></div>
   &quot;target&quot;: &quot;ocp-dev-pagos&quot;,
   &quot;app_name&quot;: &quot;ms-pagos&quot;,
   &quot;namespace&quot;: &quot;pagos-dev&quot;,
-  &quot;artifact_url&quot;: &quot;https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz&quot;,
+  &quot;artifact_url&quot;: &quot;https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz&quot;,
   &quot;artifact_sha256&quot;: &quot;ab12cdef34567890abcdef1234567890abcdef1234567890abcdef1234567890&quot;,
   &quot;k8s_manifest_kinds&quot;: [&quot;Deployment&quot;]
 }</pre></div>
@@ -2284,14 +2255,19 @@ all:
 
 # inventories/dev/host_vars/ocp-dev-pagos.yml
 ansible_connection: local
-cluster: ocp-dev
-k8s_api_url: https://api.ocp-dev.example.com:6443
-k8s_credential: aap-ocp-dev-pagos-sa      # solo el NOMBRE; el token vive en AAP / gestor de secretos (p. ej. CyberArk)
+strategy_deploy_k8s_cluster: ocp-dev
+strategy_deploy_k8s_api_url: https://api.ocp-dev.example.com:6443
+strategy_deploy_k8s_environment: dev
+strategy_deploy_k8s_secrets: [token]
+strategy_deploy_k8s_secrets_map:
+  token:
+    path: apps/ocp-dev-pagos/serviceaccount#token
 
 # inventories/dev/group_vars/k8s_api.yml
 ansible_connection: local
-k8s_validate_certs: true</pre></div></div>
-<h3>3) Variables ya resueltas</h3><div class='tw'><table><thead><tr><th>Variable</th><th>Valor resuelto</th><th>De dónde sale</th></tr></thead><tbody><tr><td><code>target</code></td><td><code>ocp-dev-pagos</code></td><td>JSON → extra_vars. Se usa en <code>hosts:</code> del playbook para elegir el clúster del inventario.</td></tr><tr><td><code>app_name</code></td><td><code>ms-pagos</code></td><td>JSON → extra_vars. Termina en <code>deploy_record</code>.</td></tr><tr><td><code>namespace</code></td><td><code>pagos-dev</code></td><td>JSON → extra_vars. Valor por defecto; un YAML con <code>metadata.namespace</code> gana.</td></tr><tr><td><code>artifact_url</code></td><td><code>https://artifactory.example.com/generic/ms-pagos/…/manifests.tar.gz</code></td><td>JSON → extra_vars. La estrategia la pasa como <code>file_ops_url</code>.</td></tr><tr><td><code>artifact_sha256</code></td><td><code>(hash del paquete)</code></td><td>JSON → extra_vars. <code>file_ops.download</code> lo exige como <code>file_ops_checksum</code>.</td></tr><tr><td><code>k8s_api_url</code></td><td><code>https://api.ocp-dev.example.com:6443</code></td><td>Inventario → host_vars de <code>ocp-dev-pagos</code>.</td></tr><tr><td><code>k8s_credential</code></td><td><code>aap-ocp-dev-pagos-sa</code></td><td>Inventario → host_vars (solo el nombre). El token lo inyecta AAP desde gestor de secretos (p. ej. CyberArk).</td></tr><tr><td><code>k8s_validate_certs</code></td><td><code>true</code></td><td>Inventario → group_vars <code>k8s_api</code>.</td></tr><tr><td><code>k8s_manifest_kinds</code></td><td><code>[&quot;Deployment&quot;]</code></td><td>JSON → extra_vars. Obligatorio. El paquete de este escenario trae solo un Deployment.</td></tr><tr><td><code>k8s_restart_after_config</code></td><td><code>false  (default)</code></td><td>No viene en el JSON. Con Deployment el flag se ignora.</td></tr></tbody></table></div>
+strategy_deploy_k8s_flavor: openshift
+strategy_deploy_k8s_auth: token</pre></div></div>
+<h3>3) Variables ya resueltas</h3><div class='tw'><table><thead><tr><th>Variable</th><th>Valor resuelto</th><th>De dónde sale</th></tr></thead><tbody><tr><td><code>target</code></td><td><code>ocp-dev-pagos</code></td><td>JSON → extra_vars. Se usa en <code>hosts:</code> del playbook para elegir el clúster del inventario.</td></tr><tr><td><code>app_name</code></td><td><code>ms-pagos</code></td><td>JSON → extra_vars. Termina en <code>deploy_record</code>.</td></tr><tr><td><code>namespace</code></td><td><code>pagos-dev</code></td><td>JSON → extra_vars. Valor por defecto; un YAML con <code>metadata.namespace</code> gana.</td></tr><tr><td><code>artifact_url</code></td><td><code>https://artifacts.example.com/generic/ms-pagos/…/manifests.tar.gz</code></td><td>JSON → extra_vars. La estrategia la pasa como <code>file_ops_url</code>.</td></tr><tr><td><code>artifact_sha256</code></td><td><code>(hash del paquete)</code></td><td>JSON → extra_vars. <code>file_ops.download</code> lo exige como <code>file_ops_checksum</code>.</td></tr><tr><td><code>strategy_deploy_k8s_api_url</code></td><td><code>https://api.ocp-dev.example.com:6443</code></td><td>Inventario → host_vars de <code>ocp-dev-pagos</code>.</td></tr><tr><td><code>strategy_deploy_k8s_secrets</code></td><td><code>[token]</code></td><td>Inventario → host_vars (solo la ruta en el gestor). El valor lo resuelve <code>secrets_ops</code>.</td></tr><tr><td><code>strategy_deploy_k8s_cluster</code></td><td><code>ocp-dev</code></td><td>Inventario → host_vars de <code>ocp-dev-pagos</code>.</td></tr><tr><td><code>k8s_manifest_kinds</code></td><td><code>[&quot;Deployment&quot;]</code></td><td>JSON → extra_vars. Obligatorio. El paquete de este escenario trae solo un Deployment.</td></tr><tr><td><code>k8s_restart_after_config</code></td><td><code>false  (default)</code></td><td>No viene en el JSON. Con Deployment el flag se ignora.</td></tr></tbody></table></div>
 <h3 style="margin-bottom:12px">4) Ejecución paso a paso</h3><figure class="viewer" id="v-ejemplo-dep" data-w="1360" data-h="1888" aria-label="Ejemplo · ms-pagos, solo Deployment">
 <div class="vbar"><span class="vtitle">Ejemplo · ms-pagos, solo Deployment</span><span class="vgrow"></span>
 <button type="button" data-a="out" title="Alejar (tecla −)" aria-label="Alejar">−</button>
@@ -2332,10 +2308,8 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="290.0" width="105.8" height="24.0" rx="7" ry="7" fill="#F3EDFF"/>
 <text x="158.0" y="306.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
 <text x="265.8" y="308.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">read</text>
-<rect x="321.0" y="292.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="329.0" y="305.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
-<text x="148.0" y="328.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lee el token de la credencial aap-ocp-dev-pagos-sa (k8s_credential, del inventario) y, si hace falta, la de Artifactory, desde gestor de</text>
-<text x="148.0" y="348.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">secretos (p. ej. CyberArk). No vienen en el JSON.</text>
+<text x="148.0" y="328.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lee el token del ServiceAccount con secrets_ops (strategy_deploy_k8s_secrets, del inventario) y, si hace falta,</text>
+<text x="148.0" y="348.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">la credencial del repositorio de artefactos. Los valores no vienen en el JSON.</text>
 <rect x="86.0" y="388.0" width="1188.0" height="100.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="388.0" width="8.0" height="100.0" fill="#2563EB"/>
 <path d="M98.0,388.0 h-4.0 a12,12 0 0 0 -12,12 v76.0 a12,12 0 0 0 12,12 h4 z" fill="#2563EB"/>
@@ -2344,7 +2318,7 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="400.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="416.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="418.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">connect</text>
-<text x="148.0" y="438.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Se conecta a https://api.ocp-dev.example.com:6443 (k8s_api_url, del inventario) con ese token y valida permisos en todos los namespaces</text>
+<text x="148.0" y="438.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Se conecta a https://api.ocp-dev.example.com:6443 (strategy_deploy_k8s_api_url, del inventario) con ese token y valida permisos en todos los namespaces</text>
 <text x="148.0" y="458.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">del paquete.</text>
 <rect x="86.0" y="498.0" width="1188.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="498.0" width="8.0" height="80.0" fill="#57534E"/>
@@ -2368,7 +2342,7 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="710.0" width="82.4" height="24.0" rx="7" ry="7" fill="#E8F4FC"/>
 <text x="158.0" y="726.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
 <text x="242.4" y="728.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">download</text>
-<text x="148.0" y="748.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja manifests.tar.gz desde https://artifactory.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz, verifica artifact_sha256 y lo</text>
+<text x="148.0" y="748.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja manifests.tar.gz desde https://artifacts.example.com/generic/ms-pagos/1.4.2/manifests.tar.gz, verifica artifact_sha256 y lo</text>
 <text x="148.0" y="768.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">descomprime.</text>
 <rect x="86.0" y="808.0" width="1188.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="808.0" width="8.0" height="80.0" fill="#2563EB"/>
@@ -2378,8 +2352,6 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="820.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="836.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="838.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">classify</text>
-<rect x="333.0" y="822.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="341.0" y="835.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="398.3" y="822.0" width="80.2" height="20.0" rx="999" ry="999" fill="#E7EFFF"/>
 <text x="406.3" y="835.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">Deployment</text>
 <text x="148.0" y="858.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lee el kind. Solo hay Deployment, permitido. Ansible no descarga la imagen: el tag ya viene en el YAML, fijado por el CI.</text>
@@ -2450,7 +2422,7 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="1580.0" width="121.4" height="24.0" rx="7" ry="7" fill="#F1EEE8"/>
 <text x="158.0" y="1596.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
 <text x="281.4" y="1598.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">finish</text>
-<text x="148.0" y="1618.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con OK o FALLÓ. Falta: campo change_id en deploy_record.</text>
+<text x="148.0" y="1618.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con OK o FALLÓ. No guarda secretos.</text>
 <line x1="76.0" y1="1696.0" x2="1284.0" y2="1696.0" stroke="#E4DED4" stroke-width="1" stroke-linecap="round"/>
 <text x="76.0" y="1720.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">OpenShift baja la imagen del registro. Ansible solo aplica el manifiesto y espera el rollout.</text>
 </svg>
@@ -2462,7 +2434,7 @@ k8s_validate_certs: true</pre></div></div>
   &quot;target&quot;: &quot;ocp-dev-pagos&quot;,
   &quot;app_name&quot;: &quot;ms-pagos&quot;,
   &quot;namespace&quot;: &quot;pagos-dev&quot;,
-  &quot;artifact_url&quot;: &quot;https://artifactory.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz&quot;,
+  &quot;artifact_url&quot;: &quot;https://artifacts.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz&quot;,
   &quot;artifact_sha256&quot;: &quot;e5f67890abcdef1234567890abcdef1234567890abcdef1234567890abcdef12&quot;,
   &quot;k8s_manifest_kinds&quot;: [&quot;ConfigMap&quot;, &quot;Deployment&quot;]
 }</pre></div>
@@ -2475,14 +2447,19 @@ all:
 
 # inventories/dev/host_vars/ocp-dev-pagos.yml
 ansible_connection: local
-cluster: ocp-dev
-k8s_api_url: https://api.ocp-dev.example.com:6443
-k8s_credential: aap-ocp-dev-pagos-sa      # solo el NOMBRE; el token vive en AAP / gestor de secretos (p. ej. CyberArk)
+strategy_deploy_k8s_cluster: ocp-dev
+strategy_deploy_k8s_api_url: https://api.ocp-dev.example.com:6443
+strategy_deploy_k8s_environment: dev
+strategy_deploy_k8s_secrets: [token]
+strategy_deploy_k8s_secrets_map:
+  token:
+    path: apps/ocp-dev-pagos/serviceaccount#token
 
 # inventories/dev/group_vars/k8s_api.yml
 ansible_connection: local
-k8s_validate_certs: true</pre></div></div>
-<h3>3) Variables ya resueltas</h3><div class='tw'><table><thead><tr><th>Variable</th><th>Valor resuelto</th><th>De dónde sale</th></tr></thead><tbody><tr><td><code>target</code></td><td><code>ocp-dev-pagos</code></td><td>JSON → extra_vars. Se usa en <code>hosts:</code> del playbook para elegir el clúster del inventario.</td></tr><tr><td><code>app_name</code></td><td><code>ms-pagos</code></td><td>JSON → extra_vars. Termina en <code>deploy_record</code>.</td></tr><tr><td><code>namespace</code></td><td><code>pagos-dev</code></td><td>JSON → extra_vars. Valor por defecto; un YAML con <code>metadata.namespace</code> gana.</td></tr><tr><td><code>artifact_url</code></td><td><code>https://artifactory.example.com/generic/ms-pagos/…/manifests.tar.gz</code></td><td>JSON → extra_vars. La estrategia la pasa como <code>file_ops_url</code>.</td></tr><tr><td><code>artifact_sha256</code></td><td><code>(hash del paquete)</code></td><td>JSON → extra_vars. <code>file_ops.download</code> lo exige como <code>file_ops_checksum</code>.</td></tr><tr><td><code>k8s_api_url</code></td><td><code>https://api.ocp-dev.example.com:6443</code></td><td>Inventario → host_vars de <code>ocp-dev-pagos</code>.</td></tr><tr><td><code>k8s_credential</code></td><td><code>aap-ocp-dev-pagos-sa</code></td><td>Inventario → host_vars (solo el nombre). El token lo inyecta AAP desde gestor de secretos (p. ej. CyberArk).</td></tr><tr><td><code>k8s_validate_certs</code></td><td><code>true</code></td><td>Inventario → group_vars <code>k8s_api</code>.</td></tr><tr><td><code>k8s_manifest_kinds</code></td><td><code>[&quot;ConfigMap&quot;, &quot;Deployment&quot;]</code></td><td>JSON → extra_vars. Obligatorio. El paquete trae un ConfigMap y un Deployment.</td></tr><tr><td><code>k8s_restart_after_config</code></td><td><code>false  (default)</code></td><td>No viene en el JSON. Con Deployment el flag se ignora.</td></tr></tbody></table></div>
+strategy_deploy_k8s_flavor: openshift
+strategy_deploy_k8s_auth: token</pre></div></div>
+<h3>3) Variables ya resueltas</h3><div class='tw'><table><thead><tr><th>Variable</th><th>Valor resuelto</th><th>De dónde sale</th></tr></thead><tbody><tr><td><code>target</code></td><td><code>ocp-dev-pagos</code></td><td>JSON → extra_vars. Se usa en <code>hosts:</code> del playbook para elegir el clúster del inventario.</td></tr><tr><td><code>app_name</code></td><td><code>ms-pagos</code></td><td>JSON → extra_vars. Termina en <code>deploy_record</code>.</td></tr><tr><td><code>namespace</code></td><td><code>pagos-dev</code></td><td>JSON → extra_vars. Valor por defecto; un YAML con <code>metadata.namespace</code> gana.</td></tr><tr><td><code>artifact_url</code></td><td><code>https://artifacts.example.com/generic/ms-pagos/…/manifests.tar.gz</code></td><td>JSON → extra_vars. La estrategia la pasa como <code>file_ops_url</code>.</td></tr><tr><td><code>artifact_sha256</code></td><td><code>(hash del paquete)</code></td><td>JSON → extra_vars. <code>file_ops.download</code> lo exige como <code>file_ops_checksum</code>.</td></tr><tr><td><code>strategy_deploy_k8s_api_url</code></td><td><code>https://api.ocp-dev.example.com:6443</code></td><td>Inventario → host_vars de <code>ocp-dev-pagos</code>.</td></tr><tr><td><code>strategy_deploy_k8s_secrets</code></td><td><code>[token]</code></td><td>Inventario → host_vars (solo la ruta en el gestor). El valor lo resuelve <code>secrets_ops</code>.</td></tr><tr><td><code>strategy_deploy_k8s_cluster</code></td><td><code>ocp-dev</code></td><td>Inventario → host_vars de <code>ocp-dev-pagos</code>.</td></tr><tr><td><code>k8s_manifest_kinds</code></td><td><code>[&quot;ConfigMap&quot;, &quot;Deployment&quot;]</code></td><td>JSON → extra_vars. Obligatorio. El paquete trae un ConfigMap y un Deployment.</td></tr><tr><td><code>k8s_restart_after_config</code></td><td><code>false  (default)</code></td><td>No viene en el JSON. Con Deployment el flag se ignora.</td></tr></tbody></table></div>
 <h3 style="margin-bottom:12px">4) Ejecución paso a paso</h3><figure class="viewer" id="v-ejemplo-both" data-w="1360" data-h="1908" aria-label="Ejemplo · ms-pagos, ConfigMap y Deployment">
 <div class="vbar"><span class="vtitle">Ejemplo · ms-pagos, ConfigMap y Deployment</span><span class="vgrow"></span>
 <button type="button" data-a="out" title="Alejar (tecla −)" aria-label="Alejar">−</button>
@@ -2523,10 +2500,8 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="290.0" width="105.8" height="24.0" rx="7" ry="7" fill="#F3EDFF"/>
 <text x="158.0" y="306.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
 <text x="265.8" y="308.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">read</text>
-<rect x="321.0" y="292.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="329.0" y="305.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
-<text x="148.0" y="328.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lee el token de la credencial aap-ocp-dev-pagos-sa (k8s_credential, del inventario) y, si hace falta, la de Artifactory, desde gestor de</text>
-<text x="148.0" y="348.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">secretos (p. ej. CyberArk). No vienen en el JSON.</text>
+<text x="148.0" y="328.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lee el token del ServiceAccount con secrets_ops (strategy_deploy_k8s_secrets, del inventario) y, si hace falta,</text>
+<text x="148.0" y="348.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">la credencial del repositorio de artefactos. Los valores no vienen en el JSON.</text>
 <rect x="86.0" y="388.0" width="1188.0" height="100.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="388.0" width="8.0" height="100.0" fill="#2563EB"/>
 <path d="M98.0,388.0 h-4.0 a12,12 0 0 0 -12,12 v76.0 a12,12 0 0 0 12,12 h4 z" fill="#2563EB"/>
@@ -2535,7 +2510,7 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="400.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="416.6" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="418.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">connect</text>
-<text x="148.0" y="438.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Se conecta a https://api.ocp-dev.example.com:6443 (k8s_api_url, del inventario) con ese token y valida permisos en todos los namespaces</text>
+<text x="148.0" y="438.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Se conecta a https://api.ocp-dev.example.com:6443 (strategy_deploy_k8s_api_url, del inventario) con ese token y valida permisos en todos los namespaces</text>
 <text x="148.0" y="458.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">del paquete.</text>
 <rect x="86.0" y="498.0" width="1188.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="498.0" width="8.0" height="80.0" fill="#57534E"/>
@@ -2559,7 +2534,7 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="710.0" width="82.4" height="24.0" rx="7" ry="7" fill="#E8F4FC"/>
 <text x="158.0" y="726.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
 <text x="242.4" y="728.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">download</text>
-<text x="148.0" y="748.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja manifests.tar.gz desde https://artifactory.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz, verifica artifact_sha256 y lo</text>
+<text x="148.0" y="748.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Baja manifests.tar.gz desde https://artifacts.example.com/generic/ms-pagos/1.5.0/manifests.tar.gz, verifica artifact_sha256 y lo</text>
 <text x="148.0" y="768.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">descomprime.</text>
 <rect x="86.0" y="808.0" width="1188.0" height="80.0" rx="12" ry="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
 <rect x="86.0" y="808.0" width="8.0" height="80.0" fill="#2563EB"/>
@@ -2569,8 +2544,6 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="820.0" width="74.6" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
 <text x="158.0" y="836.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
 <text x="234.6" y="838.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">classify</text>
-<rect x="333.0" y="822.0" width="55.4" height="20.0" rx="999" ry="999" fill="#FDE68A"/>
-<text x="341.0" y="835.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
 <rect x="398.3" y="822.0" width="148.2" height="20.0" rx="999" ry="999" fill="#E7EFFF"/>
 <text x="406.3" y="835.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">ConfigMap · Deployment</text>
 <text x="148.0" y="858.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Lee el kind de cada archivo y los agrupa: config primero, workload después.</text>
@@ -2646,7 +2619,7 @@ k8s_validate_certs: true</pre></div></div>
 <rect x="148.0" y="1600.0" width="121.4" height="24.0" rx="7" ry="7" fill="#F1EEE8"/>
 <text x="158.0" y="1616.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
 <text x="281.4" y="1618.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#1A1814" text-anchor="start">finish</text>
-<text x="148.0" y="1638.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con OK o FALLÓ. Falta: campo change_id en deploy_record.</text>
+<text x="148.0" y="1638.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro con OK o FALLÓ. No guarda secretos.</text>
 <line x1="76.0" y1="1716.0" x2="1284.0" y2="1716.0" stroke="#E4DED4" stroke-width="1" stroke-linecap="round"/>
 <text x="76.0" y="1740.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">No hace falta restart porque el Deployment ya genera el rollout. Si falla, se revierte en orden inverso.</text>
 </svg>
