@@ -651,7 +651,84 @@ Lectura del ciclo:
 6. El job de deriva repite la comparación con Git de forma recurrente.
 7. Para volver atrás: `git revert` por PR y el ciclo se repite.
 
-## 6. Verificación: ¿cumple con GitOps?
+## 6. Visibilidad del despliegue con `deploy_record`
+
+`deploy_record` corre en el `always` de cada strategy. Escribe una línea JSON (fact local y registro) y emite ese evento por OTLP al OpenTelemetry Collector. El Collector lo exporta por OTLP a la plataforma de observabilidad que elija el cliente, donde se arma el reporte y el dashboard. Los secretos nunca van en el registro: solo, si aplica, `secretos_origen` (qué gestor resolvió cada secreto, no el valor).
+
+Campos de la línea JSON: `run_id`, `app`, `stack`, `version`, `artifact_checksum`, `estrategia`, `entorno`, `usuario`, `control_node`, `inicio`, `fin`, `resultado` (`ok`, `fallido`, `rollback`, `rollback_fallido`), `version_anterior` y `estado_nodo` (`consistente` o `incierto`). La duración se calcula con `inicio` y `fin` (el registro los guarda en UTC). En el dashboard también se ven, como señales complementarias por OTLP, el resultado de `health_check` y el estado del job de deriva.
+
+Las visualizaciones usan **datos de ejemplo**, marcados como tales, para que se vea a simple vista el seguimiento de un despliegue. No son de un ambiente real.
+
+<!-- diagrama: visibilidad-flujo -->
+```mermaid
+flowchart LR
+  DR[deploy_record] -->|OTLP| COL[OpenTelemetry Collector]
+  COL -->|OTLP| PL[Plataforma de observabilidad elegida]
+  PL --> DB[Dashboard del despliegue]
+```
+
+### 6.1 Servidores
+
+Maqueta del frente de servidores (`catalogo-web`, `strategy_deploy_server`), con el mismo artefacto recorriendo dev, aprobación, cert, aprobación y prod, y el desglose por adaptador (Tomcat, Nginx, WildFly/JBoss, Node.js/npm, WebLogic, WAS).
+
+<!-- diagrama: dashboard-servidores -->
+```mermaid
+flowchart LR
+  D[dev: catalogo-web 1.4.2 ok] --> A1[aprobación]
+  A1 --> C[cert: 1.4.2 ok]
+  C --> A2[aprobación]
+  A2 --> P[prod: 1.4.2 ok]
+```
+
+![Dashboard de servidores, datos de ejemplo](img/dashboard-servidores.png)
+
+### 6.2 Kubernetes
+
+Maqueta del frente Kubernetes (`inventario-api`, `strategy_deploy_k8s`), con adaptadores OpenShift, EKS, AKS, GKE, K8s OSS y OKE.
+
+<!-- diagrama: dashboard-kubernetes -->
+```mermaid
+flowchart LR
+  D[dev: inventario-api 2.3.1 ok] --> A1[aprobación]
+  A1 --> C[cert: 2.3.1 ok]
+  C --> A2[aprobación]
+  A2 --> P[prod: 2.3.1 ok]
+```
+
+![Dashboard de Kubernetes, datos de ejemplo](img/dashboard-kubernetes.png)
+
+### 6.3 Mobile
+
+Maqueta del frente mobile (`tienda-movil`, `strategy_deploy_mobile`), con adaptadores Android e iOS.
+
+<!-- diagrama: dashboard-mobile -->
+```mermaid
+flowchart LR
+  D[dev: tienda-movil 3.1.0 ok] --> A1[aprobación]
+  A1 --> C[cert: 3.1.0 ok]
+  C --> A2[aprobación]
+  A2 --> P[prod: 3.1.0 ok]
+```
+
+![Dashboard de mobile, datos de ejemplo](img/dashboard-mobile.png)
+
+### 6.4 Bases de datos
+
+Maqueta del frente de bases de datos (`catalogo-db`, `strategy_deploy_database`), con adaptadores relacional, en memoria, no relacional, vectorial y de grafos.
+
+<!-- diagrama: dashboard-bases -->
+```mermaid
+flowchart LR
+  D[dev: catalogo-db 1.8.0 ok] --> A1[aprobación]
+  A1 --> C[cert: 1.8.0 ok]
+  C --> A2[aprobación]
+  A2 --> P[prod: 1.8.0 ok]
+```
+
+![Dashboard de bases de datos, datos de ejemplo](img/dashboard-bases-de-datos.png)
+
+## 7. Verificación: ¿cumple con GitOps?
+
 
 GitOps no depende de un producto de reconciliación en particular. Depende de cumplir los principios. Con lo definido en este documento, cada principio y cada criterio de alcance tiene un mecanismo concreto en Ansible sobre AAP.
 
