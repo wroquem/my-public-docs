@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseño del flujo de despliegue en OpenShift con Ansible</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #222; background: #fff; font: 16px/1.6 system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif; }
+header { background: #f1f3f5; border-bottom: 1px solid #d2d6da; }
+header nav, main { max-width: 1100px; margin: auto; padding: 1rem 1.5rem; }
+nav a { margin-right: 1.5rem; }
+a { color: #064f9b; }
+h1, h2, h3 { line-height: 1.25; margin-top: 1.7em; }
+h1 { margin-top: .5em; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; }
+th, td { border: 1px solid #aab1b8; padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: #f1f3f5; }
+pre, code { background: #f1f3f5; border-radius: 3px; }
+code { padding: .1em .25em; }
+pre { padding: 1rem; overflow-x: auto; }
+pre code { padding: 0; }
+.diagram svg { width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<header><nav><a href="../index.html">Índice</a><a href="inventario-plantilla.xlsx">Plantilla de inventario</a></nav></header>
+<main>
+<h1>Diseño del flujo de despliegue en OpenShift con Ansible</h1>
+<p>Documento de diseño genérico. Ámbito: despliegue de aplicaciones en OpenShift (o Kubernetes) con Ansible Automation Platform (AAP) y los roles atómicos del Ansible Automation Toolkit. Los ejemplos son ficticios. Los secretos no van en este documento, en la plantilla de inventario ni en el inventario generado: solo nombres de credenciales.</p>
+<p>Cadena de punta a punta (de izquierda a derecha): prerrequisitos (ServiceAccount, gestor de secretos, execution environment) → inventario (Excel) → roles atómicos → rol de estrategia → playbook → execution environment → job template en AAP → la herramienta de CI/CD o el orquestador de releases lanza el job por la API de AAP.</p>
+<div class="diagram"><svg id="my-svg" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="flowchart" style="max-width: 1791.83px; background-color: white;" viewBox="0 0 1791.828125 705" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#my-svg{font-family:system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif;font-size:16px;fill:#000000;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#my-svg .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#my-svg .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#my-svg .error-icon{fill:#552222;}#my-svg .error-text{fill:#552222;stroke:#552222;}#my-svg .edge-thickness-normal{stroke-width:1px;}#my-svg .edge-thickness-thick{stroke-width:3.5px;}#my-svg .edge-pattern-solid{stroke-dasharray:0;}#my-svg .edge-thickness-invisible{stroke-width:0;fill:none;}#my-svg .edge-pattern-dashed{stroke-dasharray:3;}#my-svg .edge-pattern-dotted{stroke-dasharray:2;}#my-svg .marker{fill:#666;stroke:#666;}#my-svg .marker.cross{stroke:#666;}#my-svg svg{font-family:system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif;font-size:16px;}#my-svg p{margin:0;}#my-svg .label{font-family:system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif;color:#000000;}#my-svg .cluster-label text{fill:#333;}#my-svg .cluster-label span{color:#333;}#my-svg .cluster-label span p{background-color:transparent;}#my-svg .label text,#my-svg span{fill:#000000;color:#000000;}#my-svg .node rect,#my-svg .node circle,#my-svg .node ellipse,#my-svg .node polygon,#my-svg .node path{fill:#eee;stroke:#999;stroke-width:1px;}#my-svg .rough-node .label text,#my-svg .node .label text,#my-svg .image-shape .label,#my-svg .icon-shape .label{text-anchor:middle;}#my-svg .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#my-svg .rough-node .label,#my-svg .node .label,#my-svg .image-shape .label,#my-svg .icon-shape .label{text-align:center;}#my-svg .node.clickable{cursor:pointer;}#my-svg .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}#my-svg .arrowheadPath{fill:#333333;}#my-svg .edgePaths .path{stroke:#666;stroke-width:1px;}#my-svg .flowchart-link{stroke:#666;fill:none;}#my-svg .edgeLabel{background-color:white;text-align:center;}#my-svg .edgeLabel p{background-color:white;}#my-svg .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#my-svg .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#my-svg .cluster rect{fill:hsl(0, 0%, 98.9215686275%);stroke:#707070;stroke-width:1px;}#my-svg .cluster text{fill:#333;}#my-svg .cluster span{color:#333;}#my-svg .node .collapsed-indicator{fill:#707070;stroke:none;opacity:0.6;}#my-svg .node .collapsed-separator{stroke:#707070;stroke-width:0.75px;}#my-svg div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3333333333%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#my-svg .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#my-svg rect.text{fill:none;stroke-width:0;}#my-svg .icon-shape,#my-svg .image-shape{background-color:white;text-align:center;}#my-svg .icon-shape p,#my-svg .image-shape p{background-color:white;padding:2px;}#my-svg .icon-shape .label rect,#my-svg .image-shape .label rect{opacity:0.5;background-color:white;fill:white;}#my-svg .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#my-svg .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#my-svg .node .neo-node{stroke:#999;}#my-svg [data-look="neo"].node rect,#my-svg [data-look="neo"].cluster rect,#my-svg [data-look="neo"].node polygon{stroke:url(#my-svg-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#my-svg [data-look="neo"].swimlane.cluster rect{filter:none;}#my-svg [data-look="neo"].node path{stroke:url(#my-svg-gradient);stroke-width:1px;}#my-svg [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#my-svg [data-look="neo"].node .neo-line path{stroke:#999;filter:none;}#my-svg [data-look="neo"].node circle{stroke:url(#my-svg-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#my-svg [data-look="neo"].node circle .state-start{fill:#000000;}#my-svg [data-look="neo"].icon-shape .icon{fill:url(#my-svg-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#my-svg [data-look="neo"].icon-shape .icon-neo path{stroke:url(#my-svg-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#my-svg :root{--mermaid-font-family:system-ui, "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif;}</style><g><marker id="my-svg_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"/></marker><marker id="my-svg_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"/></marker><g class="root"><g class="clusters"><g class="cluster" id="my-svg-aap" data-look="classic"><rect style="" x="678" y="37" width="795.828125" height="648"/><g class="cluster-label" transform="translate(1059.90625, 37)"><foreignObject width="32.015625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>AAP</p></span></div></foreignObject></g></g><g class="cluster" id="my-svg-inventario" data-look="classic"><rect style="" x="8" y="316" width="620" height="148"/><g class="cluster-label" transform="translate(282.8671875, 316)"><foreignObject width="70.265625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>Inventario</p></span></div></foreignObject></g></g><g class="cluster" id="my-svg-build" data-look="classic"><rect style="" x="8" y="484" width="620" height="213"/><g class="cluster-label" transform="translate(238.390625, 484)"><foreignObject width="159.21875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>Build, fuera de Ansible</p></span></div></foreignObject></g></g><g class="cluster" id="my-svg-prerreq" data-look="classic"><rect style="" x="8" y="8" width="620" height="288"/><g class="cluster-label" transform="translate(268.6484375, 8)"><foreignObject width="98.703125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>Prerrequisitos</p></span></div></foreignObject></g></g></g><g class="edgePaths"><path d="M293,94L297.167,94C301.333,94,309.667,94,317.333,94C325,94,332,94,335.5,94L339,94" id="my-svg-L_ADM_SEC_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_ADM_SEC_0" data-points="W3sieCI6MjkzLCJ5Ijo5NH0seyJ4IjozMTgsInkiOjk0fSx7IngiOjM0MywieSI6OTR9XQ==" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M603,94L607.167,94C611.333,94,619.667,94,628,94C636.333,94,644.667,94,653,94C661.333,94,669.667,94,695.954,136.243C722.241,178.485,766.481,262.971,788.602,305.214L810.722,347.456" id="my-svg-L_SEC_JT_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_SEC_JT_0" data-points="W3sieCI6NjAzLCJ5Ijo5NH0seyJ4Ijo2MjgsInkiOjk0fSx7IngiOjY1MywieSI6OTR9LHsieCI6Njc4LCJ5Ijo5NH0seyJ4Ijo4MTIuNTc3NzAyNzAyNzAyNywieSI6MzUxfV0=" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M603,222L607.167,222C611.333,222,619.667,222,628,222C636.333,222,644.667,222,653,222C661.333,222,669.667,222,693.218,243.01C716.768,264.02,755.537,306.04,774.921,327.05L794.305,348.06" id="my-svg-L_EE_JT_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_EE_JT_0" data-points="W3sieCI6NjAzLCJ5IjoyMjJ9LHsieCI6NjI4LCJ5IjoyMjJ9LHsieCI6NjUzLCJ5IjoyMjJ9LHsieCI6Njc4LCJ5IjoyMjJ9LHsieCI6Nzk3LjAxNzg1NzE0Mjg1NzEsInkiOjM1MX1d" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M293,564.935L297.167,563.78C301.333,562.624,309.667,560.312,317.333,559.156C325,558,332,558,335.5,558L339,558" id="my-svg-L_CI_REG_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_CI_REG_0" data-points="W3sieCI6MjkzLCJ5Ijo1NjQuOTM1NDgzODcwOTY3OH0seyJ4IjozMTgsInkiOjU1OH0seyJ4IjozNDMsInkiOjU1OH1d" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M603,558L607.167,558C611.333,558,619.667,558,628,558C636.333,558,644.667,558,653,558C661.333,558,669.667,558,693.218,536.99C716.768,515.98,755.537,473.96,774.921,452.95L794.305,431.94" id="my-svg-L_REG_JT_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_REG_JT_0" data-points="W3sieCI6NjAzLCJ5Ijo1NTh9LHsieCI6NjI4LCJ5Ijo1NTh9LHsieCI6NjUzLCJ5Ijo1NTh9LHsieCI6Njc4LCJ5Ijo1NTh9LHsieCI6Nzk3LjAxNzg1NzE0Mjg1NzEsInkiOjQyOX1d" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M260.594,390L270.161,390C279.729,390,298.865,390,311.932,390C325,390,332,390,335.5,390L339,390" id="my-svg-L_XLS_INV_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_XLS_INV_0" data-points="W3sieCI6MjYwLjU5Mzc1LCJ5IjozOTB9LHsieCI6MzE4LCJ5IjozOTB9LHsieCI6MzQzLCJ5IjozOTB9XQ==" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M603,390L607.167,390C611.333,390,619.667,390,628,390C636.333,390,644.667,390,653,390C661.333,390,669.667,390,677.333,390C685,390,692,390,695.5,390L699,390" id="my-svg-L_INV_JT_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_INV_JT_0" data-points="W3sieCI6NjAzLCJ5IjozOTB9LHsieCI6NjI4LCJ5IjozOTB9LHsieCI6NjUzLCJ5IjozOTB9LHsieCI6Njc4LCJ5IjozOTB9LHsieCI6NzAzLCJ5IjozOTB9XQ==" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M293,637.065L297.167,638.22C301.333,639.376,309.667,641.688,339.667,642.844C369.667,644,421.333,644,473,644C524.667,644,576.333,644,606.333,644C636.333,644,644.667,644,653,644C661.333,644,669.667,644,695.353,608.736C721.039,573.471,764.078,502.943,785.598,467.679L807.117,432.414" id="my-svg-L_CI_JT_0" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_CI_JT_0" data-points="W3sieCI6MjkzLCJ5Ijo2MzcuMDY0NTE2MTI5MDMyMn0seyJ4IjozMTgsInkiOjY0NH0seyJ4Ijo0NzMsInkiOjY0NH0seyJ4Ijo2MjgsInkiOjY0NH0seyJ4Ijo2NTMsInkiOjY0NH0seyJ4Ijo2NzgsInkiOjY0NH0seyJ4Ijo4MDkuMjAwNzg3NDAxNTc0OCwieSI6NDI5fV0=" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M963,390L967.167,390C971.333,390,979.667,390,987.333,390C995,390,1002,390,1005.5,390L1009,390" id="my-svg-L_JT_PB_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_JT_PB_0" data-points="W3sieCI6OTYzLCJ5IjozOTB9LHsieCI6OTg4LCJ5IjozOTB9LHsieCI6MTAxMywieSI6MzkwfV0=" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M1138.828,390L1142.995,390C1147.161,390,1155.495,390,1163.161,390C1170.828,390,1177.828,390,1181.328,390L1184.828,390" id="my-svg-L_PB_ST_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_PB_ST_0" data-points="W3sieCI6MTEzOC44MjgxMjUsInkiOjM5MH0seyJ4IjoxMTYzLjgyODEyNSwieSI6MzkwfSx7IngiOjExODguODI4MTI1LCJ5IjozOTB9XQ==" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M1448.828,390L1452.995,390C1457.161,390,1465.495,390,1473.828,390C1482.161,390,1490.495,390,1498.161,390C1505.828,390,1512.828,390,1516.328,390L1519.828,390" id="my-svg-L_ST_API_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_ST_API_0" data-points="W3sieCI6MTQ0OC44MjgxMjUsInkiOjM5MH0seyJ4IjoxNDczLjgyODEyNSwieSI6MzkwfSx7IngiOjE0OTguODI4MTI1LCJ5IjozOTB9LHsieCI6MTUyMy44MjgxMjUsInkiOjM5MH1d" data-look="classic" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_ADM_SEC_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_SEC_JT_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_EE_JT_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_CI_REG_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_REG_JT_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_XLS_INV_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_INV_JT_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(473, 644)"><g class="label" data-id="L_CI_JT_0" transform="translate(-58.9296875, -12)"><foreignObject width="117.859375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>API launch + tag</p></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_JT_PB_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_PB_ST_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="L_ST_API_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="my-svg-flowchart-ADM-0" data-look="classic" transform="translate(163, 94)"><rect class="basic label-container" style="" x="-130" y="-51" width="260" height="102"/><g class="label" style="" transform="translate(-100, -36)"><rect/><foreignObject width="200" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p>Admin OpenShift: ServiceAccount y rol edit por namespace</p></span></div></foreignObject></g></g><g class="node default" id="my-svg-flowchart-SEC-1" data-look="classic" transform="translate(473, 94)"><rect class="basic label-container" style="" x="-130" y="-39" width="260" height="78"/><g class="label" style="" transform="translate(-100, -24)"><rect/><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p>Token inicial en el gestor de secretos y rotación</p></span></div></foreignObject></g></g><g class="node default" id="my-svg-flowchart-EE-2" data-look="classic" transform="translate(473, 222)"><rect class="basic label-container" style="" x="-130" y="-39" width="260" height="78"/><g class="label" style="" transform="translate(-100, -24)"><rect/><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p>EE de AAP: oc y kubernetes.core</p></span></div></foreignObject></g></g><g class="node default" id="my-svg-flowchart-CI-3" data-look="classic" transform="translate(163, 601)"><rect class="basic label-container" style="" x="-130" y="-39" width="260" height="78"/><g class="label" style="" transform="translate(-100, -24)"><rect/><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p>Herramienta de CI/CD: artefacto e imagen</p></span></div></foreignObject></g></g><g class="node default" id="my-svg-flowchart-REG-4" data-look="classic" transform="translate(473, 558)"><rect class="basic label-container" style="" x="-130" y="-39" width="260" height="78"/><g class="label" style="" transform="translate(-100, -24)"><rect/><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p>Registro de imágenes con tag de versión</p></span></div></foreignObject></g></g><g class="node default" id="my-svg-flowchart-XLS-5" data-look="classic" transform="translate(163, 390)"><rect class="basic label-container" style="" x="-97.59375" y="-27" width="195.1875" height="54"/><g class="label" style="" transform="translate(-67.59375, -12)"><rect/><foreignObject width="135.1875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Excel de inventario</p></span></div></foreignObject></g></g><g class="node default" id="my-svg-flowchart-INV-6" data-look="classic" transform="translate(473, 390)"><rect class="basic label-container" style="" x="-130" y="-39" width="260" height="78"/><g class="label" style="" transform="translate(-100, -24)"><rect/><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p>hosts.yml, host_vars y group_vars</p></span></div></foreignObject></g></g><g class="node default" id="my-svg-flowchart-JT-7" data-look="classic" transform="translate(833, 390)"><rect class="basic label-container" style="" x="-130" y="-39" width="260" height="78"/><g class="label" style="" transform="translate(-100, -24)"><rect/><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p>Job template: tag de imagen como parámetro</p></span></div></foreignObject></g></g><g class="node default" id="my-svg-flowchart-PB-8" data-look="classic" transform="translate(1075.9140625, 390)"><rect class="basic label-container" style="" x="-62.9140625" y="-27" width="125.828125" height="54"/><g class="label" style="" transform="translate(-32.9140625, -12)"><rect/><foreignObject width="65.828125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Playbook</p></span></div></foreignObject></g></g><g class="node default" id="my-svg-flowchart-ST-9" data-look="classic" transform="translate(1318.828125, 390)"><rect class="basic label-container" style="" x="-130" y="-39" width="260" height="78"/><g class="label" style="" transform="translate(-100, -24)"><rect/><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p>Estrategia block / rescue / always</p></span></div></foreignObject></g></g><g class="node default" id="my-svg-flowchart-API-30" data-look="classic" transform="translate(1653.828125, 390)"><rect class="basic label-container" style="" x="-130" y="-39" width="260" height="78"/><g class="label" style="" transform="translate(-100, -24)"><rect/><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p>API de OpenShift: ConfigMap y Deployment</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="my-svg-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs><defs><filter id="my-svg-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs><linearGradient id="my-svg-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="hsl(0, 0%, 83.3333333333%)" stop-opacity="1"/><stop offset="100%" stop-color="hsl(0, 0%, 88.9215686275%)" stop-opacity="1"/></linearGradient></svg></div>
+<h2>Patrón típico con oc manual</h2>
+<p>Un patrón frecuente junta el build y el despliegue en el mismo recorrido, con usuario y contraseña personales de OpenShift pasados por parámetros:</p>
+<ol>
+<li>Se genera el código y se hace el build (por ejemplo, el artefacto de la aplicación).</li>
+<li>Se arma un paquete que incluye el Dockerfile y ese artefacto.</li>
+<li>Se construye la imagen de contenedor en la máquina donde corre la herramienta de CI/CD o el orquestador de releases.</li>
+<li>Se hace <code>oc login</code> al clúster con usuario y contraseña recibidos como parámetros.</li>
+<li>Se publica el ConfigMap y el Deployment con <code>oc</code>, sobre manifiestos YAML.</li>
+</ol>
+<p>El comando típico encadena dos ejecuciones con <code>&amp;&amp;</code> sobre el mismo namespace. Los manifiestos suelen vivir en una carpeta por ambiente o por aplicación:</p>
+<pre><code class="language-bash">oc --loglevel=4 -n mi-namespace apply -f manifiestos/configmap-aplicacion.yml &amp;&amp; \
+oc --loglevel=4 -n mi-namespace replace -f manifiestos/configmap-recursos.yml
+</code></pre>
+<p>El primer archivo es el ConfigMap de la aplicación y el segundo el de recursos. Un paso equivalente aplica el Deployment.</p>
+<p>Ese modelo funciona, pero no es el adecuado para una automatización auditable: mezcla construir la imagen con publicarla; usa credenciales personales en lugar de un ServiceAccount; y el login y el apply quedan atados a un operador o a un host concreto, sin preflight ni rollback controlado.</p>
+<h2>Patrón recomendado con Ansible</h2>
+<p>Se publica el mismo resultado (ConfigMap y Deployment en un namespace), de forma idempotente, con Ansible, de punta a punta hasta el job template. Los manifiestos son YAML.</p>
+<p>La construcción de la imagen queda fuera de Ansible. La imagen la construye la herramienta de CI/CD, el orquestador de releases o un BuildConfig de OpenShift, y se publica en un registro (Quay, Nexus, Artifactory o el registro interno del clúster) con un tag de versión. Ansible no construye imágenes ni hace <code>oc login</code> con usuario y contraseña.</p>
+<p>El job template de AAP recibe el tag de la imagen como parámetro (<code>extra_vars</code>). El playbook, sobre el execution environment, ejecuta la estrategia, con los roles atómicos que ya existen en el toolkit:</p>
+<ol>
+<li><code>deploy_record</code> operación <code>start</code> abre el registro del cambio.</li>
+<li><code>preflight</code> operación <code>window</code> comprueba <code>despliegue_habilitado</code> y la <code>ventana_cambio</code>.</li>
+<li><code>secrets_ops</code> operación <code>read</code> resuelve, si hace falta, las credenciales por su nombre con el adaptador configurado (OpenBao, HashiCorp Vault, Ansible Vault, Infisical u otro gestor; por ejemplo, un adaptador CyberArk).</li>
+<li><code>k8s_ops</code> operación <code>connect</code> arma la sesión con el clúster (sabor <code>openshift</code>), comprueba que la API responde y que el token tiene acceso.</li>
+<li>Si los manifiestos o la configuración no viven en el repositorio del playbook, <code>file_ops</code> operación <code>download</code> los baja por HTTPS y exige el checksum SHA-256. La imagen no se descarga como archivo: el Deployment referencia el tag en el registro.</li>
+<li><code>template_ops</code> operación <code>render</code> arma el ConfigMap y el Deployment del ambiente, con la imagen y el tag recibidos.</li>
+<li><code>k8s_ops</code> operación <code>apply</code> aplica ambos objetos en el namespace (primero el ConfigMap, después el Deployment).</li>
+<li><code>k8s_ops</code> operación <code>rollout_status</code> espera a que el rollout quede listo.</li>
+<li>Si falla, <code>k8s_ops</code> operación <code>rollback</code> vuelve a la revisión anterior.</li>
+<li><code>deploy_record</code> operación <code>finish</code> cierra el registro del cambio, en el <code>always</code>.</li>
+</ol>
+<p>La herramienta de CI/CD o el orquestador de releases se queda en: compilar, construir la imagen, publicarla en el registro y lanzar el job de AAP con el tag. El despliegue lo ejecuta AAP.</p>
+<h2>Prerrequisitos</h2>
+<p>Antes de correr el primer job:</p>
+<ol>
+<li>El administrador de OpenShift crea, en cada namespace a desplegar, un ServiceAccount con el rol <code>edit</code> (no se usa un usuario personal). Emite el token inicial (<code>oc create token --duration</code>) y lo entrega al equipo de automatización por un canal seguro.</li>
+<li>Esa credencial inicial se carga en el gestor de secretos de la organización y se programa su rotación. AAP la consume por su nombre (credencial del job template o lookup del gestor). El preflight verifica el token vigente; no lo inventa en el momento del despliegue. <code>secrets_ops</code> resuelve secretos por nombre con una cadena de adaptadores: OpenBao (también válido para HashiCorp Vault), Ansible Vault e Infisical. Un gestor adicional, por ejemplo CyberArk, se incorpora con el mismo patrón de adaptador, sin cambiar el playbook.</li>
+<li>Del lado de Ansible, en el execution environment de AAP, van el cliente <code>oc</code>, la colección <code>kubernetes.core</code> (y, si aplica, <code>community.okd</code> o <code>redhat.openshift</code>) y la librería Python <code>kubernetes</code>. No se instala nada en el clúster de OpenShift ni en sus nodos. Todo el job corre en el EE y le habla a la API por HTTPS, puerto 6443, validando el certificado.</li>
+</ol>
+<h2>Inventario</h2>
+<p>El inventario se genera desde la plantilla Excel <code>inventario-plantilla.xlsx</code>. No se edita el YAML a mano. Solo se exportan las filas con <code>estado = activo</code>. En AAP se carga como objeto Inventory.</p>
+<p>Hay dos tipos de destino, en hojas distintas, porque no se conectan igual:</p>
+<ul>
+<li><strong>servidores</strong>: Linux (y más adelante Windows) por SSH, para desplegar o para gestionar el sistema operativo. Los grupos permiten apuntar un playbook solo a <code>apps</code>, <code>database</code>, una <code>aplicacion</code> o un <code>sitio</code>.</li>
+<li><strong>k8s_destinos</strong>: una fila por clúster + namespace + entorno. No van el master ni los workers. Ansible usa <code>ansible_connection: local</code> en el EE y habla con <code>k8s_api_url</code>.</li>
+</ul>
+<p>En un predio con 15 servidores Linux de producción (10 de aplicación, datos, balanceador o proxy, y 5 nodos del clúster), el inventario de despliegue lleva los 10 servidores más una fila de API por cada namespace a publicar. Los 5 nodos de OpenShift 4 no se agregan para desplegar: el clúster maneja su propio sistema operativo (RHCOS). Si más adelante hubiera que auditar esos nodos, sería otro alcance y se coordinaría con los administradores de OpenShift.</p>
+<p>Los grupos no se escriben a mano. Se derivan de campos estructurados: <code>linux</code> o <code>windows</code> según <code>so</code>; <code>dev</code>, <code>cert</code> y <code>prod</code> según <code>entorno</code>; <code>apps</code>, <code>database</code>, <code>loadbalancers</code>, <code>proxies</code> y <code>saltos</code> según <code>funcion</code>; <code>app_mi-app</code> según <code>aplicacion</code>; <code>sitio_dc_principal</code> según <code>sitio</code>; y, en destinos de API, <code>k8s_api</code> y <code>cluster_&lt;cluster&gt;</code>.</p>
+<h3>Hoja servidores</h3>
+<p>Obligatorios: <code>hostname</code>, <code>ip_gestion</code> (pasa a <code>ansible_host</code>), <code>entorno</code> (dev, cert, prod), <code>estado</code> (en_alta, activo, baja), <code>so</code>, <code>funcion</code> (app, db, lb, proxy, salto), <code>aplicacion</code>, <code>sitio</code>, <code>cmdb_ci</code>, <code>owner</code>, <code>criticidad</code>, <code>ansible_user</code>, <code>puerto_ssh</code>, <code>credencial_ssh</code> (nombre de la credencial en AAP o en el gestor de secretos), <code>ventana_cambio</code>, <code>despliegue_habilitado</code>.</p>
+<p>Opcionales: <code>salto</code> (bastion; debe existir como fila con <code>funcion = salto</code>), <code>descripcion</code>.</p>
+<p>Ayuda, no se exporta: <code>chequeo</code>.</p>
+<h3>Hoja k8s_destinos (fila de la API de OpenShift)</h3>
+<p>Obligatorios: <code>destino</code> (nombre en el inventario, por ejemplo <code>ocp-prod-mi-app</code>), <code>entorno</code>, <code>estado</code>, <code>cluster</code>, <code>k8s_api_url</code> (HTTPS, puerto 6443), <code>k8s_namespace</code>, <code>k8s_credential</code> (nombre de la credencial Bearer Token en AAP o en el gestor de secretos; nunca el token), <code>k8s_validate_certs</code> (en producción, <code>si</code>), <code>aplicacion</code>, <code>sitio</code>, <code>cmdb_ci</code>, <code>owner</code>, <code>criticidad</code>, <code>ventana_cambio</code>, <code>despliegue_habilitado</code>.</p>
+<p>Opcionales: <code>descripcion</code>.</p>
+<p>Ayuda, no se exporta: <code>chequeo</code>.</p>
+<h3>Criterio de los campos</h3>
+<p>El inventario se recorre por aplicación, ambiente, función y sitio. Por eso esos valores van en columnas estructuradas y alimentan los grupos, en lugar de una columna libre de grupos que introduce errores de tipeo.</p>
+<p>Campos pensados para la práctica de AAP, CMDB y despliegue en OpenShift:</p>
+<ul>
+<li><code>aplicacion</code>: permite apuntar un playbook al servicio de negocio (grupo <code>app_mi-app</code>).</li>
+<li><code>ansible_user</code> y <code>credencial_ssh</code>: cuenta de servicio y nombre de la credencial de máquina; sin secretos en el Excel.</li>
+<li><code>salto</code>: bastion, habitual cuando no hay SSH directo a producción.</li>
+<li><code>ventana_cambio</code> y <code>despliegue_habilitado</code>: control de CAB y congelamiento, sin borrar el destino.</li>
+<li><code>estado</code> (<code>en_alta</code>, <code>activo</code>, <code>baja</code>): onboarding y retiro ordenado; solo <code>activo</code> se exporta.</li>
+<li>En destinos de API: <code>destino</code>, <code>cluster</code>, <code>k8s_api_url</code>, <code>k8s_namespace</code>, <code>k8s_credential</code>, <code>k8s_validate_certs</code>.</li>
+<li><code>cmdb_ci</code> y <code>owner</code>: el cambio se asocia al CI y al equipo responsable.</li>
+<li><code>descripcion</code>, opcional.</li>
+</ul>
+<p>La hoja <code>listas</code> concentra los valores de las listas desplegables (ambientes, funciones, sitios, ventanas, aplicaciones, clústeres). Los valores nuevos se agregan ahí, no a mano en la celda.</p>
+<h3>Inventario generado (ejemplo)</h3>
+<p><code>inventories/prod/hosts.yml</code> (extracto; no se exporta <code>app-prod-03</code> porque está <code>en_alta</code>):</p>
+<pre><code class="language-yaml">---
+all:
+  children:
+    linux:
+      children:
+        prod:
+          children:
+            saltos:
+              hosts:
+                salto-prod-01:
+                  ansible_host: 192.0.2.10
+                  ansible_port: 22
+                  ansible_user: svc-ansible
+            apps:
+              hosts:
+                app-prod-01:
+                  ansible_host: 192.0.2.11
+                  ansible_port: 22
+                  ansible_user: svc-ansible
+                app-prod-02:
+                  ansible_host: 192.0.2.12
+                  ansible_port: 22
+                  ansible_user: svc-ansible
+                app-prod-portal-01:
+                  ansible_host: 192.0.2.41
+                  ansible_port: 22
+                  ansible_user: svc-ansible
+            database:
+              hosts:
+                db-prod-01:
+                  ansible_host: 192.0.2.21
+                  ansible_port: 22
+                  ansible_user: svc-ansible
+                db-prod-02:
+                  ansible_host: 192.0.2.22
+                  ansible_port: 22
+                  ansible_user: svc-ansible
+            loadbalancers:
+              hosts:
+                lb-prod-01:
+                  ansible_host: 192.0.2.31
+                  ansible_port: 22
+                  ansible_user: svc-ansible
+            proxies:
+              hosts:
+                proxy-prod-01:
+                  ansible_host: 192.0.2.32
+                  ansible_port: 22
+                  ansible_user: svc-ansible
+        k8s_api:
+          hosts:
+            ocp-prod-mi-app:
+            ocp-prod-portal:
+        app_mi-app:
+          hosts:
+            app-prod-01:
+            app-prod-02:
+            db-prod-01:
+            db-prod-02:
+            lb-prod-01:
+            proxy-prod-01:
+            ocp-prod-mi-app:
+        app_portal:
+          hosts:
+            app-prod-portal-01:
+            ocp-prod-portal:
+        cluster_ocp_prod:
+          hosts:
+            ocp-prod-mi-app:
+            ocp-prod-portal:
+</code></pre>
+<p><code>inventories/prod/host_vars/app-prod-01.yml</code>:</p>
+<pre><code class="language-yaml">---
+ansible_host: 192.0.2.11
+ansible_port: 22
+ansible_user: svc-ansible
+credencial_ssh: aap-ssh-linux-prod
+ansible_ssh_common_args: &quot;-o ProxyJump=svc-ansible@salto-prod-01&quot;
+cmdb_ci: CI-APP-P01
+aplicacion: mi-app
+criticidad: alta
+ventana_cambio: sab_22-06
+despliegue_habilitado: true
+</code></pre>
+<p><code>inventories/prod/host_vars/ocp-prod-mi-app.yml</code>:</p>
+<pre><code class="language-yaml">---
+ansible_connection: local
+cluster: ocp-prod
+k8s_api_url: https://api.ocp-prod.example.com:6443
+k8s_namespace: mi-namespace
+k8s_credential: aap-ocp-prod-mi-app-sa
+k8s_validate_certs: true
+aplicacion: mi-app
+cmdb_ci: CI-OCP-MIAPP-P
+criticidad: alta
+ventana_cambio: sab_22-06
+despliegue_habilitado: true
+</code></pre>
+<p><code>inventories/prod/group_vars/k8s_api.yml</code> fija <code>ansible_connection: local</code>. El token lo inyecta AAP en el EE (<code>K8S_AUTH_HOST</code>, <code>K8S_AUTH_API_KEY</code>) desde la credencial <code>k8s_credential</code>, o lo resuelve <code>secrets_ops</code> al inicio del job. La contraseña o clave SSH, igual, desde <code>credencial_ssh</code>. Nada de eso va en el Excel.</p>
+<p>En certificación el patrón es el mismo (<code>ocp-cert-mi-app</code>, <code>aap-ssh-linux-cert</code>, <code>salto-cert-01</code>). En desarrollo no hay bastion y la ventana es <code>sin_restriccion</code>.</p>
+<h2>Roles atómicos</h2>
+<p>Nombres y operaciones del Ansible Automation Toolkit. Cada rol hace una sola cosa y se combina por adaptadores (regla Lego). El rol <code>file_ops</code> (copia, descarga) se reutiliza en despliegues Linux por SSH; en OpenShift no hace falta copiar archivos a los nodos: los objetos se aplican por API. Si hay que bajar manifiestos a la máquina del EE, se usa <code>file_ops</code> operación <code>download</code>.</p>
+<h3>secrets_ops, operación read</h3>
+<ul>
+<li>Propósito: resolver un secreto por su nombre estándar, sin que el playbook sepa el backend.</li>
+<li>Entrada: nombres de los secretos y la cadena de gestores (<code>secrets_ops_backend</code> y, si aplica, respaldo).</li>
+<li>Salida: un fact normalizado con los valores, sin imprimirlos. Nunca se registra el secreto en log ni en <code>deploy_record</code>.</li>
+<li>Adaptadores incluidos: OpenBao (también válido para HashiCorp Vault), Ansible Vault e Infisical. Un adaptador adicional, por ejemplo CyberArk, se agrega con el mismo patrón, sin cambiar la estrategia.</li>
+<li>En este flujo cubre el token del ServiceAccount (si no lo inyecta ya la credencial del job template) y, si aplica, la credencial del repositorio de artefactos o del registro.</li>
+</ul>
+<h3>preflight, operación window</h3>
+<ul>
+<li>Propósito: detener el job si el destino tiene <code>despliegue_habilitado</code> en <code>no</code> (congelamiento de CAB o emergencia) o si se está fuera de <code>ventana_cambio</code>.</li>
+<li>Entrada: ventana, zona horaria del sitio y, si aplica, bandera de freeze.</li>
+<li>Salida: apto o fallo. Si falla, no se toca el clúster.</li>
+</ul>
+<h3>k8s_ops, operación connect</h3>
+<ul>
+<li>Propósito: armar la sesión con el clúster según su sabor (<code>openshift</code> en este diseño; el rol también cubre vanilla, EKS, AKS, GKE y OKE) y comprobar que la API responde. Sustituye un <code>oc login</code> con usuario y contraseña. Si el token es inválido (401) o no tiene permiso en el namespace (403), no se despliega.</li>
+<li>Entrada: <code>k8s_ops_cluster</code>, <code>k8s_ops_flavor</code>, <code>k8s_ops_api_url</code>, método de autenticación (token del ServiceAccount) y <code>k8s_validate_certs</code>. El token no se imprime.</li>
+<li>Salida: <code>k8s_ops_session</code> (sesión para las demás operaciones; nunca se imprime) y <code>k8s_ops_result</code> (clúster, sabor, versión).</li>
+</ul>
+<h3>file_ops, operación download</h3>
+<ul>
+<li>Propósito: si los manifiestos o la configuración no viven en el repo del playbook, bajarlos por HTTPS y exigir el checksum SHA-256. No se trae código desde Git. No se usa para bajar ni para construir la imagen: la imagen ya está en el registro, referenciada por tag.</li>
+<li>Entrada: <code>file_ops_url</code>, <code>file_ops_dest</code>, <code>file_ops_checksum</code> (SHA-256, obligatorio). Si hace falta autenticación, la credencial se resuelve antes con <code>secrets_ops</code>.</li>
+<li>Salida: archivo local en el EE. Si el checksum no coincide, se aborta.</li>
+</ul>
+<h3>template_ops, operación render</h3>
+<ul>
+<li>Propósito: renderizar el ConfigMap y el Deployment del ambiente, con la imagen y el tag que llegaron como parámetro del job.</li>
+<li>Entrada: plantillas, variables de ambiente, <code>k8s_namespace</code>, nombre de la imagen en el registro, tag de versión y demás valores de configuración.</li>
+<li>Salida: manifiestos YAML listos para aplicar. El Deployment apunta a <code>registro.example.com/mi-app:tag</code>, no a una imagen construida en local.</li>
+</ul>
+<h3>k8s_ops, operación apply</h3>
+<ul>
+<li>Propósito: aplicar el ConfigMap y después el Deployment en el namespace.</li>
+<li>Entrada: sesión de <code>connect</code> (<code>k8s_ops_connection</code>), <code>k8s_ops_namespace</code> y exactamente una fuente: <code>k8s_ops_src</code> (archivo), <code>k8s_ops_template</code> o <code>k8s_ops_definition</code>.</li>
+<li>Salida: resultado de la API (creado o actualizado). No espera el rollout; eso es <code>rollout_status</code>.</li>
+<li>Implementación: <code>kubernetes.core.k8s</code> con server-side apply y field manager <code>ansible</code> (<code>state: present</code> por defecto), que crea el objeto si no existe y lo actualiza si existe. Cubre en una sola operación el <code>apply</code> y el <code>replace</code> del patrón con <code>oc</code> (<code>replace</code> falla si el objeto no existe).</li>
+<li>Recibe una lista de manifiestos y los aplica en orden, que equivale al <code>&amp;&amp;</code> del comando manual.</li>
+<li>El <code>--loglevel=4</code> se reemplaza por la salida del job en AAP más <code>deploy_record</code>.</li>
+<li>Si los objetos los creó antes <code>oc</code> y hay conflicto de campos en la primera corrida, se puede usar <code>k8s_ops_force_conflicts: true</code> solo en esa migración.</li>
+</ul>
+<p>Ejemplo de las dos aplicaciones de ConfigMap, en orden:</p>
+<pre><code class="language-yaml">- name: ConfigMap | Aplicar manifiestos
+  ansible.builtin.include_role:
+    name: k8s_ops
+    tasks_from: apply
+  vars:
+    k8s_ops_connection: &quot;{{ k8s_ops_session }}&quot;
+    k8s_ops_namespace: mi-namespace
+    k8s_ops_src: &quot;manifiestos/{{ item }}&quot;
+  loop:
+    - configmap-aplicacion.yml
+    - configmap-recursos.yml
+</code></pre>
+<h3>k8s_ops, operación rollout_status</h3>
+<ul>
+<li>Propósito: esperar y confirmar que el Deployment terminó su despliegue (réplicas disponibles; de forma opcional, que los pods corran la imagen con el digest esperado).</li>
+<li>Entrada: sesión, nombre del Deployment, namespace y tiempo máximo de espera.</li>
+<li>Salida: éxito o fallo del rollout. Si falla, la estrategia entra al <code>rescue</code>.</li>
+</ul>
+<h3>k8s_ops, operación rollback</h3>
+<ul>
+<li>Propósito: volver un contenedor del Deployment a la imagen anterior (por digest) o a una revisión indicada.</li>
+<li>Entrada: sesión, nombre del Deployment, namespace y revisión o digest destino.</li>
+<li>Salida: resultado del rollback.</li>
+</ul>
+<h3>deploy_record, operaciones start y finish</h3>
+<ul>
+<li>Propósito: dejar trazabilidad de quién desplegó, qué aplicación, en qué destino, con qué tag y con qué resultado.</li>
+<li>Entrada: aplicación, entorno, destino, tag de imagen, CI, resultado, tiempos.</li>
+<li>Salida: <code>start</code> abre el registro al inicio; <code>finish</code> lo cierra en el <code>always</code>, haya ido bien o mal. No incluye secretos.</li>
+</ul>
+<h2>Rol de estrategia</h2>
+<p>Un solo rol de estrategia (por ejemplo <code>strategy_deploy_k8s</code>) encadena los atómicos anteriores y no contiene lógica de negocio fuera de este orden. Corre contra un destino del grupo <code>k8s_api</code> (conexión local). <code>k8s_ops</code> operación <code>connect</code> arma la sesión al inicio; el resto de operaciones de <code>k8s_ops</code> reciben <code>k8s_ops_connection: "{{ k8s_ops_session }}"</code>.</p>
+<pre><code class="language-text">block:
+  - deploy_record start
+  - preflight window          # despliegue_habilitado y ventana_cambio
+  - secrets_ops read          # solo si el job aún debe resolver algún secreto
+  - k8s_ops connect
+  - file_ops download         # solo si hay manifiestos o config en el repositorio de artefactos
+  - template_ops render       # ConfigMap y Deployment con imagen:tag
+  - k8s_ops apply             # primero ConfigMap, después Deployment
+  - k8s_ops rollout_status
+rescue:
+  - k8s_ops rollback
+  - fallo controlado
+always:
+  - deploy_record finish
+</code></pre>
+<h2>Playbook, execution environment, job template y lanzamiento por la API de AAP</h2>
+<p>El playbook no tiene lógica: declara <code>hosts: k8s_api</code> (o el destino concreto, por ejemplo <code>ocp-prod-mi-app</code>), llama a la estrategia y recibe variables (<code>aplicacion</code>, tag de imagen, versión de manifiestos si aplica).</p>
+<p>El execution environment es la imagen donde corre el job: <code>ansible-core</code>, colecciones <code>kubernetes.core</code> y la de OpenShift que corresponda, librería Python <code>kubernetes</code> y el binario <code>oc</code>. Ahí no se construyen imágenes de la aplicación.</p>
+<p>El job template en AAP une el playbook del repositorio, el EE, el inventario generado desde el Excel y las credenciales (Bearer Token de OpenShift y, si hace falta, la del repositorio de artefactos), ambas referenciadas por nombre desde el gestor de secretos. El tag de la imagen es un parámetro del template.</p>
+<p>La herramienta de CI/CD o el orquestador de releases no ejecuta <code>oc</code> ni hace login. Cuando la imagen ya está en el registro, llama a la API de AAP:</p>
+<p><code>POST /api/v2/job_templates/&lt;id&gt;/launch/</code></p>
+<p>con <code>extra_vars</code> (aplicación, destino o ambiente, y el tag de la imagen). AAP ejecuta el job, deja la auditoría y devuelve el identificador del job para que el orquestador lo siga.</p>
+</main>
+</body>
+</html>
