@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1607" viewBox="0 0 1640 1607" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1813" viewBox="0 0 1640 1813" role="img">
 <defs>
 <filter id="shadow" x="-8%" y="-8%" width="116%" height="124%"><feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1A1814" flood-opacity="0.08"/></filter>
 <filter id="shadowSoft" x="-6%" y="-6%" width="112%" height="120%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#1A1814" flood-opacity="0.06"/></filter>
@@ -7,160 +7,168 @@
 <rect x="56.0" y="38.0" width="26.0" height="26.0" rx="5" ry="5" fill="#2563EB"/>
 <rect x="66.9" y="48.9" width="26.0" height="26.0" rx="5" ry="5" fill="#0F766E" opacity="0.95"/>
 <rect x="66.9" y="48.9" width="26.0" height="26.0" rx="5" ry="5" fill="none" stroke="#F3F0E8" stroke-width="1.5"/>
-<text x="96.0" y="56.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="start" letter-spacing="0.14em">VISTA POR CAPAS</text>
-<text x="56.0" y="102.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="40" font-weight="700" fill="#1A1814" text-anchor="start">Del rol atómico al Job Template</text>
-<text x="56.0" y="134.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="17" font-weight="400" fill="#3F3A34" text-anchor="start">Se construye de abajo hacia arriba y se ejecuta de arriba hacia abajo. Cada capa solo conoce a la de abajo.</text>
+<text x="96.0" y="56.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="start" letter-spacing="0.14em">VISTA POR CAPAS</text>
+<text x="56.0" y="102.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="700" fill="#1A1814" text-anchor="start">Del rol atómico al Job Template</text>
+<text x="56.0" y="134.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#3F3A34" text-anchor="start">Se construye de abajo hacia arriba y se ejecuta de arriba hacia abajo. Cada capa solo conoce a la de abajo.</text>
 <rect x="120.0" y="160.0" width="1400.0" height="137.0" rx="18" ry="18" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.4" filter="url(#shadowSoft)"/>
 <circle cx="164.0" cy="200.0" r="24" fill="#475569"/>
-<text x="164.0" y="209.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
-<text x="208.0" y="200.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Herramienta de release / API de AAP</text>
-<text x="208.0" y="226.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Quien lanza el despliegue. Llama a la API de AAP y le envía un JSON con los atributos del cambio.</text>
-<rect x="208.0" y="249.0" width="244.2" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="218.0" y="266.6" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569" text-anchor="start">POST …/job_templates/{id}/launch/</text>
-<rect x="462.2" y="249.0" width="142.6" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="472.2" y="266.6" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569" text-anchor="start">JSON de extra_vars</text>
+<text x="164.0" y="209.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="208.0" y="200.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Herramienta de release / API de AAP</text>
+<text x="208.0" y="226.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Quien lanza el despliegue. Llama a la API de AAP y le envía un JSON con los atributos del cambio.</text>
+<rect x="208.0" y="249.0" width="249.7" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
+<text x="218.0" y="266.6" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#475569" text-anchor="start">POST …/job_templates/&lt;id&gt;/launch/</text>
+<rect x="467.7" y="249.0" width="142.6" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
+<text x="477.7" y="266.6" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#475569" text-anchor="start">JSON de extra_vars</text>
 <line x1="860.0" y1="301.0" x2="860.0" y2="326.0" stroke="#6B645C" stroke-width="2.2" stroke-linecap="round"/>
 <polygon points="860.0,337.0 854.0,326.0 866.0,326.0" fill="#6B645C"/>
 <rect x="901.6" y="308.0" width="56.8" height="22.0" rx="11" ry="11" fill="#FFFFFF" stroke="#6B645C" stroke-width="1"/>
-<text x="930.0" y="323.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="middle">llama a</text>
+<text x="930.0" y="323.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="middle">llama a</text>
 <rect x="120.0" y="341.0" width="1400.0" height="137.0" rx="18" ry="18" fill="#EEF0FB" stroke="#C7D2FE" stroke-width="1.4" filter="url(#shadowSoft)"/>
 <circle cx="164.0" cy="381.0" r="24" fill="#4F46E5"/>
-<text x="164.0" y="390.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
-<text x="208.0" y="381.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Job Template en AAP</text>
-<text x="208.0" y="407.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Une lo necesario para correr: qué playbook, en qué imagen, contra qué inventario y con qué credenciales. Recibe el JSON como extra_vars.</text>
+<text x="164.0" y="390.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="208.0" y="381.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Job Template en AAP</text>
+<text x="208.0" y="407.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Une lo necesario para correr: qué playbook, en qué imagen, contra qué inventario y con qué credenciales. Recibe el JSON como extra_vars y lo guarda en el job.</text>
 <rect x="208.0" y="430.0" width="78.1" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="218.0" y="447.6" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="start">Playbook</text>
+<text x="218.0" y="447.6" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="start">Playbook</text>
 <rect x="296.1" y="430.0" width="83.1" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="306.1" y="447.6" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="start">Inventario</text>
+<text x="306.1" y="447.6" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="start">Inventario</text>
 <rect x="389.2" y="430.0" width="102.6" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="399.2" y="447.6" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="start">Credenciales</text>
+<text x="399.2" y="447.6" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="start">Credenciales</text>
 <rect x="501.8" y="430.0" width="164.7" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="511.8" y="447.6" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="start">Execution Environment</text>
+<text x="511.8" y="447.6" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="start">Execution Environment</text>
 <rect x="676.5" y="430.0" width="196.4" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="686.5" y="447.6" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="start">Survey / extra_vars al lanzar</text>
+<text x="686.5" y="447.6" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="start">Survey / extra_vars al lanzar</text>
 <line x1="860.0" y1="482.0" x2="860.0" y2="507.0" stroke="#6B645C" stroke-width="2.2" stroke-linecap="round"/>
 <polygon points="860.0,518.0 854.0,507.0 866.0,507.0" fill="#6B645C"/>
 <rect x="901.6" y="489.0" width="56.8" height="22.0" rx="11" ry="11" fill="#FFFFFF" stroke="#6B645C" stroke-width="1"/>
-<text x="930.0" y="504.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="middle">llama a</text>
+<text x="930.0" y="504.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="middle">llama a</text>
 <rect x="120.0" y="522.0" width="1400.0" height="137.0" rx="18" ry="18" fill="#E6F6F1" stroke="#99E0CF" stroke-width="1.4" filter="url(#shadowSoft)"/>
 <circle cx="164.0" cy="562.0" r="24" fill="#0F766E"/>
-<text x="164.0" y="571.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
-<text x="208.0" y="562.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Execution Environment (imagen de contenedor)</text>
-<text x="208.0" y="588.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Donde corre el job. Aporta herramientas y colecciones, no variables.</text>
+<text x="164.0" y="571.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="208.0" y="562.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Execution Environment (imagen de contenedor)</text>
+<text x="208.0" y="588.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Donde corre el job. Aporta herramientas y colecciones, no variables. AAP monta el proyecto, el inventario, las credenciales y un archivo con las extra_vars.</text>
 <rect x="208.0" y="611.0" width="99.3" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="218.0" y="628.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">ansible-core</text>
+<text x="218.0" y="628.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">ansible-core</text>
 <rect x="317.3" y="611.0" width="123.6" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="327.3" y="628.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">kubernetes.core</text>
+<text x="327.3" y="628.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">kubernetes.core</text>
 <rect x="450.9" y="611.0" width="93.7" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="460.9" y="628.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">oc / kubectl</text>
-<rect x="554.6" y="611.0" width="144.3" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="564.6" y="628.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">colección CyberArk</text>
-<rect x="708.9" y="611.0" width="186.2" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="718.9" y="628.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">librería Python kubernetes</text>
+<text x="460.9" y="628.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">oc / kubectl</text>
+<rect x="554.6" y="611.0" width="308.3" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
+<text x="564.6" y="628.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">colección del gestor de secretos (p. ej. CyberArk)</text>
+<rect x="872.9" y="611.0" width="186.2" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
+<text x="882.9" y="628.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">librería Python kubernetes</text>
 <line x1="860.0" y1="663.0" x2="860.0" y2="688.0" stroke="#6B645C" stroke-width="2.2" stroke-linecap="round"/>
 <polygon points="860.0,699.0 854.0,688.0 866.0,688.0" fill="#6B645C"/>
 <rect x="901.6" y="670.0" width="56.8" height="22.0" rx="11" ry="11" fill="#FFFFFF" stroke="#6B645C" stroke-width="1"/>
-<text x="930.0" y="685.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="middle">llama a</text>
+<text x="930.0" y="685.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="middle">llama a</text>
 <rect x="120.0" y="703.0" width="1400.0" height="137.0" rx="18" ry="18" fill="#E8F4FC" stroke="#A5D5F2" stroke-width="1.4" filter="url(#shadowSoft)"/>
 <circle cx="164.0" cy="743.0" r="24" fill="#0284C7"/>
-<text x="164.0" y="752.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
-<text x="208.0" y="743.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Playbook  deploy_k8s.yml</text>
-<text x="208.0" y="769.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">No tiene lógica. Recibe el destino (el alias del inventario) y llama al rol de estrategia.</text>
-<rect x="208.0" y="792.0" width="168.1" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="218.0" y="809.5" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="13" font-weight="600" fill="#0284C7" text-anchor="start">hosts: {{ target }}</text>
-<rect x="386.1" y="792.0" width="222.7" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="396.1" y="809.5" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="13" font-weight="600" fill="#0284C7" text-anchor="start">roles: strategy_deploy_k8s</text>
+<text x="164.0" y="752.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="208.0" y="743.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Playbook  deploy_k8s.yml</text>
+<text x="208.0" y="769.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">No tiene lógica. Recibe el destino (el alias del inventario) y llama al rol de estrategia. Las extra_vars ya son globales en todo el run.</text>
+<rect x="208.0" y="792.0" width="183.7" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
+<text x="218.0" y="809.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0284C7" text-anchor="start">hosts: &quot;{{ target }}&quot;</text>
+<rect x="401.7" y="792.0" width="222.7" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
+<text x="411.7" y="809.5" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0284C7" text-anchor="start">roles: strategy_deploy_k8s</text>
 <line x1="860.0" y1="844.0" x2="860.0" y2="869.0" stroke="#6B645C" stroke-width="2.2" stroke-linecap="round"/>
 <polygon points="860.0,880.0 854.0,869.0 866.0,869.0" fill="#6B645C"/>
 <rect x="901.6" y="851.0" width="56.8" height="22.0" rx="11" ry="11" fill="#FFFFFF" stroke="#6B645C" stroke-width="1"/>
-<text x="930.0" y="866.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="middle">llama a</text>
+<text x="930.0" y="866.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="middle">llama a</text>
 <rect x="120.0" y="884.0" width="1400.0" height="137.0" rx="18" ry="18" fill="#FFFBEB" stroke="#FCD9A0" stroke-width="1.4" filter="url(#shadowSoft)"/>
 <circle cx="164.0" cy="924.0" r="24" fill="#D97706"/>
-<text x="164.0" y="933.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
-<text x="208.0" y="924.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Rol de estrategia  strategy_deploy_k8s</text>
-<text x="208.0" y="950.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Decide qué hacer: lee el kind de cada manifiesto, ordena, aplica, espera el rollout y revierte si falla. Encadena roles atómicos.</text>
-<rect x="208.0" y="973.0" width="74.1" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="218.0" y="990.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#D97706" text-anchor="start">leer kind</text>
-<rect x="292.1" y="973.0" width="111.2" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="302.1" y="990.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#D97706" text-anchor="start">orden por kind</text>
-<rect x="413.3" y="973.0" width="164.1" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="423.3" y="990.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#D97706" text-anchor="start">block / rescue / always</text>
-<rect x="587.4" y="973.0" width="105.2" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
-<text x="597.4" y="990.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#D97706" text-anchor="start">rollout restart</text>
+<text x="164.0" y="933.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="208.0" y="924.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Rol de estrategia  strategy_deploy_k8s  ·  NUEVO</text>
+<text x="208.0" y="950.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Una sola estrategia para los tres escenarios. Encadena los roles atómicos: classify lee el kind, aplica en orden, reinicia solo si hace falta y espera el rollout. Si falla, revierte.</text>
+<rect x="208.0" y="973.0" width="68.8" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
+<text x="218.0" y="990.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#D97706" text-anchor="start">classify</text>
+<rect x="286.8" y="973.0" width="198.3" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
+<text x="296.8" y="990.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#D97706" text-anchor="start">orden por kind y namespace</text>
+<rect x="495.2" y="973.0" width="164.1" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
+<text x="505.2" y="990.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#D97706" text-anchor="start">block / rescue / always</text>
+<rect x="669.3" y="973.0" width="108.4" height="26.0" rx="8" ry="8" fill="#FFFFFF"/>
+<text x="679.3" y="990.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#D97706" text-anchor="start">rollout_restart</text>
 <line x1="860.0" y1="1025.0" x2="860.0" y2="1050.0" stroke="#6B645C" stroke-width="2.2" stroke-linecap="round"/>
 <polygon points="860.0,1061.0 854.0,1050.0 866.0,1050.0" fill="#6B645C"/>
 <rect x="901.6" y="1032.0" width="56.8" height="22.0" rx="11" ry="11" fill="#FFFFFF" stroke="#6B645C" stroke-width="1"/>
-<text x="930.0" y="1047.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="middle">llama a</text>
-<rect x="120.0" y="1065.0" width="1400.0" height="462.0" rx="18" ry="18" fill="#F3F6FF" stroke="#C7D6FA" stroke-width="1.4" filter="url(#shadowSoft)"/>
+<text x="930.0" y="1047.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="middle">llama a</text>
+<rect x="120.0" y="1065.0" width="1400.0" height="668.0" rx="18" ry="18" fill="#F3F6FF" stroke="#C7D6FA" stroke-width="1.4" filter="url(#shadowSoft)"/>
 <circle cx="164.0" cy="1105.0" r="24" fill="#2563EB"/>
-<text x="164.0" y="1114.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
-<text x="208.0" y="1105.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Roles atómicos</text>
-<text x="397.1" y="1105.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Piezas pequeñas, una sola operación cada una. Solo se muestran las que usa la estrategia.</text>
-<rect x="140.0" y="1127.0" width="259.2" height="390.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
-<rect x="140.0" y="1127.0" width="259.2" height="8.0" fill="#6D28D9"/>
-<path d="M140.0,1135.0 v-0 a0,0 0 0 0 0,0" fill="none"/>
+<text x="164.0" y="1114.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="208.0" y="1105.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#1A1814" text-anchor="start">Roles atómicos</text>
+<text x="397.1" y="1105.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="start">Piezas pequeñas, una sola operación cada una. Solo se muestran las que usa la estrategia.</text>
+<rect x="140.0" y="1127.0" width="328.0" height="218.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="140.0" y="1127.0" width="328.0" height="8.0" fill="#6D28D9"/>
 <rect x="154.0" y="1147.0" width="112.5" height="26.0" rx="8" ry="8" fill="#F3EDFF"/>
-<text x="164.0" y="1164.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
-<rect x="152.0" y="1193.0" width="235.2" height="68.0" rx="9" ry="9" fill="#F8F5FF" stroke="#F3EDFF" stroke-width="1"/>
-<text x="162.0" y="1214.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#4C1D95" text-anchor="start">read</text>
-<text x="162.0" y="1233.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Resuelve el token del ServiceAccount</text>
-<text x="162.0" y="1249.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">por su nombre, sin imprimirlo.</text>
-<rect x="152.0" y="1269.0" width="235.2" height="52.0" rx="9" ry="9" fill="#FDE68A"/>
-<text x="162.0" y="1287.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start" letter-spacing="0.08em">NUEVO</text>
-<text x="162.0" y="1305.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#92400E" text-anchor="start">Adaptador CyberArk (CCP o Conjur)</text>
-<rect x="415.2" y="1127.0" width="259.2" height="390.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
-<rect x="415.2" y="1127.0" width="259.2" height="8.0" fill="#0284C7"/>
-<path d="M415.2,1135.0 v-0 a0,0 0 0 0 0,0" fill="none"/>
-<rect x="429.2" y="1147.0" width="87.2" height="26.0" rx="8" ry="8" fill="#E8F4FC"/>
-<text x="439.2" y="1164.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
-<rect x="427.2" y="1193.0" width="235.2" height="68.0" rx="9" ry="9" fill="#F3F9FD" stroke="#E8F4FC" stroke-width="1"/>
-<text x="437.2" y="1214.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#0C4A6E" text-anchor="start">download</text>
-<text x="437.2" y="1233.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Baja el paquete de manifiestos y exige</text>
-<text x="437.2" y="1249.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">el SHA-256.</text>
-<rect x="690.4" y="1127.0" width="259.2" height="390.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
-<rect x="690.4" y="1127.0" width="259.2" height="8.0" fill="#0F766E"/>
-<path d="M690.4,1135.0 v-0 a0,0 0 0 0 0,0" fill="none"/>
-<rect x="704.4" y="1147.0" width="120.9" height="26.0" rx="8" ry="8" fill="#E6F6F1"/>
-<text x="714.4" y="1164.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#134E4A" text-anchor="start">template_ops</text>
-<rect x="702.4" y="1193.0" width="235.2" height="52.0" rx="9" ry="9" fill="#F2FAF7" stroke="#E6F6F1" stroke-width="1"/>
-<text x="712.4" y="1214.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#134E4A" text-anchor="start">render</text>
-<text x="712.4" y="1233.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Renderiza las plantillas Jinja2 a YAML.</text>
-<rect x="965.6" y="1127.0" width="259.2" height="390.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
-<rect x="965.6" y="1127.0" width="259.2" height="8.0" fill="#2563EB"/>
-<path d="M965.6,1135.0 v-0 a0,0 0 0 0 0,0" fill="none"/>
-<rect x="979.6" y="1147.0" width="78.8" height="26.0" rx="8" ry="8" fill="#E7EFFF"/>
-<text x="989.6" y="1164.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<rect x="977.6" y="1193.0" width="235.2" height="52.0" rx="9" ry="9" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
-<text x="987.6" y="1214.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">connect</text>
-<text x="987.6" y="1233.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Sesión con el clúster.</text>
-<rect x="977.6" y="1249.0" width="235.2" height="52.0" rx="9" ry="9" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
-<text x="987.6" y="1270.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">info</text>
-<text x="987.6" y="1289.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Lee y guarda el estado actual.</text>
-<rect x="977.6" y="1305.0" width="235.2" height="68.0" rx="9" ry="9" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
-<text x="987.6" y="1326.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">apply</text>
-<text x="987.6" y="1345.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Server-side apply; cubre apply y</text>
-<text x="987.6" y="1361.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">replace.</text>
-<rect x="977.6" y="1377.0" width="235.2" height="52.0" rx="9" ry="9" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
-<text x="987.6" y="1398.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">rollout_status</text>
-<text x="987.6" y="1417.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Espera el rollout.</text>
-<rect x="977.6" y="1433.0" width="235.2" height="52.0" rx="9" ry="9" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
-<text x="987.6" y="1454.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">rollback</text>
-<text x="987.6" y="1473.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Vuelve a la imagen anterior.</text>
-<rect x="1240.8" y="1127.0" width="259.2" height="390.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
-<rect x="1240.8" y="1127.0" width="259.2" height="8.0" fill="#57534E"/>
-<path d="M1240.8,1135.0 v-0 a0,0 0 0 0 0,0" fill="none"/>
-<rect x="1254.8" y="1147.0" width="129.3" height="26.0" rx="8" ry="8" fill="#F1EEE8"/>
-<text x="1264.8" y="1164.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
-<rect x="1252.8" y="1193.0" width="235.2" height="52.0" rx="9" ry="9" fill="#F7F5F1" stroke="#F1EEE8" stroke-width="1"/>
-<text x="1262.8" y="1214.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#44403C" text-anchor="start">start</text>
-<text x="1262.8" y="1233.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Abre el registro.</text>
-<rect x="1252.8" y="1249.0" width="235.2" height="52.0" rx="9" ry="9" fill="#F7F5F1" stroke="#F1EEE8" stroke-width="1"/>
-<text x="1262.8" y="1270.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#44403C" text-anchor="start">finish</text>
-<text x="1262.8" y="1289.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro (always).</text>
-<line x1="60.0" y1="1507.0" x2="60.0" y2="180.0" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+<text x="164.0" y="1164.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops</text>
+<rect x="152.0" y="1193.0" width="304.0" height="68.0" rx="9" ry="9" fill="#F8F5FF" stroke="#F3EDFF" stroke-width="1"/>
+<text x="162.0" y="1214.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#4C1D95" text-anchor="start">read</text>
+<text x="162.0" y="1233.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Resuelve la credencial de Artifactory y el token del</text>
+<text x="162.0" y="1249.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">clúster, por su nombre.</text>
+<rect x="152.0" y="1273.0" width="304.0" height="52.0" rx="9" ry="9" fill="#FDE68A"/>
+<text x="162.0" y="1291.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start" letter-spacing="0.08em">NUEVO</text>
+<text x="162.0" y="1309.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#92400E" text-anchor="start">Adaptador gestor de secretos (p. ej. CyberArk)</text>
+<text x="162.0" y="1324.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#92400E" text-anchor="start">(nuevo)</text>
+<rect x="484.0" y="1127.0" width="328.0" height="218.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="484.0" y="1127.0" width="328.0" height="8.0" fill="#0284C7"/>
+<rect x="498.0" y="1147.0" width="87.2" height="26.0" rx="8" ry="8" fill="#E8F4FC"/>
+<text x="508.0" y="1164.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#0C4A6E" text-anchor="start">file_ops</text>
+<rect x="496.0" y="1193.0" width="304.0" height="68.0" rx="9" ry="9" fill="#F3F9FD" stroke="#E8F4FC" stroke-width="1"/>
+<text x="506.0" y="1214.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#0C4A6E" text-anchor="start">download</text>
+<text x="506.0" y="1233.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Baja el tar.gz de manifiestos, verifica el SHA-256 y</text>
+<text x="506.0" y="1249.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">lo descomprime.</text>
+<rect x="828.0" y="1127.0" width="328.0" height="218.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="828.0" y="1127.0" width="328.0" height="8.0" fill="#0F766E"/>
+<rect x="842.0" y="1147.0" width="120.9" height="26.0" rx="8" ry="8" fill="#E6F6F1"/>
+<text x="852.0" y="1164.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#134E4A" text-anchor="start">template_ops</text>
+<rect x="840.0" y="1193.0" width="304.0" height="68.0" rx="9" ry="9" fill="#F2FAF7" stroke="#E6F6F1" stroke-width="1"/>
+<text x="850.0" y="1214.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#134E4A" text-anchor="start">render</text>
+<text x="850.0" y="1233.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Reemplaza los placeholders, si los hay</text>
+<text x="850.0" y="1249.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">(namespace, tag).</text>
+<rect x="1172.0" y="1127.0" width="328.0" height="218.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="1172.0" y="1127.0" width="328.0" height="8.0" fill="#57534E"/>
+<rect x="1186.0" y="1147.0" width="129.3" height="26.0" rx="8" ry="8" fill="#F1EEE8"/>
+<text x="1196.0" y="1164.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#44403C" text-anchor="start">deploy_record</text>
+<rect x="1184.0" y="1193.0" width="304.0" height="52.0" rx="9" ry="9" fill="#F7F5F1" stroke="#F1EEE8" stroke-width="1"/>
+<text x="1194.0" y="1214.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#44403C" text-anchor="start">start</text>
+<text x="1194.0" y="1233.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Abre el registro.</text>
+<rect x="1184.0" y="1253.0" width="304.0" height="52.0" rx="9" ry="9" fill="#F7F5F1" stroke="#F1EEE8" stroke-width="1"/>
+<text x="1194.0" y="1274.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#44403C" text-anchor="start">finish</text>
+<text x="1194.0" y="1293.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3F3A34" text-anchor="start">Cierra el registro (always).</text>
+<rect x="140.0" y="1363.0" width="1360.0" height="360.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<rect x="140.0" y="1363.0" width="1360.0" height="8.0" fill="#2563EB"/>
+<rect x="154.0" y="1383.0" width="78.8" height="26.0" rx="8" ry="8" fill="#E7EFFF"/>
+<text x="164.0" y="1400.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="248.8" y="1401.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Opera el clúster por API. classify y rollout_restart son piezas nuevas.</text>
+<rect x="160.0" y="1425.0" width="321.0" height="120.0" rx="10" ry="10" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="172.0" y="1447.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">connect</text>
+<text x="172.0" y="1467.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Sesión con el clúster y permisos en todos los</text>
+<text x="172.0" y="1484.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">namespaces del paquete.</text>
+<rect x="493.0" y="1425.0" width="321.0" height="120.0" rx="10" ry="10" fill="#FDE68A" stroke="#92400E" stroke-width="1"/>
+<text x="505.0" y="1447.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#92400E" text-anchor="start">classify</text>
+<text x="582.2" y="1447.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<text x="505.0" y="1467.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Lee el kind, valida y agrupa por namespace.</text>
+<rect x="826.0" y="1425.0" width="321.0" height="120.0" rx="10" ry="10" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="838.0" y="1447.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">info</text>
+<text x="838.0" y="1467.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Guarda el estado actual, para revertir.</text>
+<rect x="1159.0" y="1425.0" width="321.0" height="120.0" rx="10" ry="10" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="1171.0" y="1447.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">apply</text>
+<text x="1171.0" y="1467.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica en orden config, service, workload y</text>
+<text x="1171.0" y="1484.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">route.</text>
+<rect x="160.0" y="1557.0" width="321.0" height="120.0" rx="10" ry="10" fill="#FDE68A" stroke="#92400E" stroke-width="1"/>
+<text x="172.0" y="1579.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#92400E" text-anchor="start">rollout_restart</text>
+<text x="308.1" y="1579.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E" text-anchor="start">NUEVO</text>
+<text x="172.0" y="1599.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Solo ConfigMap sin Deployment y flag true.</text>
+<rect x="493.0" y="1557.0" width="321.0" height="120.0" rx="10" ry="10" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="505.0" y="1579.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">rollout_status</text>
+<text x="505.0" y="1599.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera cada Deployment, si hubo carga o</text>
+<text x="505.0" y="1616.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">restart.</text>
+<rect x="826.0" y="1557.0" width="321.0" height="120.0" rx="10" ry="10" fill="#F3F6FF" stroke="#E7EFFF" stroke-width="1"/>
+<text x="838.0" y="1579.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1E3A8A" text-anchor="start">rollback</text>
+<text x="838.0" y="1599.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Vuelve el Deployment a la imagen anterior.</text>
+<line x1="60.0" y1="1713.0" x2="60.0" y2="180.0" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
 <polygon points="60,168 52,186 68,186" fill="#2563EB"/>
-<text transform="translate(44,843.5) rotate(-90)" text-anchor="middle" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#2563EB" letter-spacing="0.12em">SE CONSTRUYE: DE ABAJO HACIA ARRIBA</text>
-<line x1="1580.0" y1="180.0" x2="1580.0" y2="1507.0" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
-<polygon points="1580,1519 1572,1501 1588,1501" fill="#B45309"/>
-<text transform="translate(1596,843.5) rotate(90)" text-anchor="middle" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#B45309" letter-spacing="0.12em">SE EJECUTA: DE ARRIBA HACIA ABAJO</text>
+<text transform="translate(44,946.5) rotate(-90)" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#2563EB" letter-spacing="0.12em">SE CONSTRUYE: DE ABAJO HACIA ARRIBA</text>
+<line x1="1580.0" y1="180.0" x2="1580.0" y2="1713.0" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
+<polygon points="1580,1725 1572,1707 1588,1707" fill="#B45309"/>
+<text transform="translate(1596,946.5) rotate(90)" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#B45309" letter-spacing="0.12em">SE EJECUTA: DE ARRIBA HACIA ABAJO</text>
 </svg>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2480" height="1247" viewBox="0 0 2480 1247" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="2480" height="1137" viewBox="0 0 2480 1137" role="img">
 <defs>
 <filter id="shadow" x="-8%" y="-8%" width="116%" height="124%"><feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1A1814" flood-opacity="0.08"/></filter>
 <filter id="shadowSoft" x="-6%" y="-6%" width="112%" height="120%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#1A1814" flood-opacity="0.06"/></filter>
@@ -7,175 +7,155 @@
 <rect x="56.0" y="36.0" width="26.0" height="26.0" rx="5" ry="5" fill="#2563EB"/>
 <rect x="66.9" y="46.9" width="26.0" height="26.0" rx="5" ry="5" fill="#0F766E" opacity="0.95"/>
 <rect x="66.9" y="46.9" width="26.0" height="26.0" rx="5" ry="5" fill="none" stroke="#F3F0E8" stroke-width="1.5"/>
-<text x="96.0" y="54.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="start" letter-spacing="0.14em">UNA ESTRATEGIA, TRES CASOS</text>
-<text x="56.0" y="100.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="40" font-weight="700" fill="#1A1814" text-anchor="start">Los tres escenarios de strategy_deploy_k8s</text>
-<text x="56.0" y="132.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="17" font-weight="400" fill="#3F3A34" text-anchor="start">Lo único que cambia es la lista k8s_manifests (y, si aplica, image_tag o k8s_restart_after_config). La estrategia lee el kind de cada archivo y decide sola. No hace falta una variable de tipo.</text>
+<text x="96.0" y="54.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="start" letter-spacing="0.14em">UNA ESTRATEGIA, TRES CASOS</text>
+<text x="56.0" y="100.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="700" fill="#1A1814" text-anchor="start">Los tres escenarios de strategy_deploy_k8s</text>
+<text x="56.0" y="132.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#3F3A34" text-anchor="start">Lo que cambia entre escenarios es el contenido del paquete (lo arma el CI). La única diferencia en el JSON es k8s_restart_after_config, y solo importa cuando viene solo ConfigMap. classify lee el kind y decide sola. No hace falta una variable de tipo.</text>
 <rect x="56.0" y="200.0" width="2368.0" height="96.0" rx="16" ry="16" fill="#EEF0FB" stroke="#C7D2FE" stroke-width="1"/>
-<text x="80.0" y="228.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#3730A3" text-anchor="start" letter-spacing="0.12em">LOS TRES CASOS COMPARTEN</text>
-<text x="80.0" y="256.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#3730A3" text-anchor="start">Preparación</text>
+<text x="80.0" y="228.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#3730A3" text-anchor="start" letter-spacing="0.12em">LOS TRES CASOS COMPARTEN</text>
+<text x="80.0" y="256.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#3730A3" text-anchor="start">Preparación</text>
 <rect x="190.0" y="238.0" width="147.7" height="24.0" rx="7" ry="7" fill="#F3EDFF"/>
-<text x="199.0" y="254.2" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="12" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops · read</text>
+<text x="199.0" y="254.2" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#4C1D95" text-anchor="start">secrets_ops · read</text>
 <rect x="345.7" y="238.0" width="140.5" height="24.0" rx="7" ry="7" fill="#E7EFFF"/>
-<text x="354.7" y="254.2" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="12" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops · connect</text>
+<text x="354.7" y="254.2" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops · connect</text>
 <rect x="494.1" y="238.0" width="169.3" height="24.0" rx="7" ry="7" fill="#F1EEE8"/>
-<text x="503.1" y="254.2" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="12" font-weight="600" fill="#44403C" text-anchor="start">deploy_record · start</text>
-<text x="80.0" y="284.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">Always</text>
+<text x="503.1" y="254.2" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#44403C" text-anchor="start">deploy_record · start</text>
+<text x="80.0" y="284.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#44403C" text-anchor="start">Always</text>
 <rect x="190.0" y="266.0" width="176.5" height="24.0" rx="7" ry="7" fill="#F1EEE8"/>
-<text x="199.0" y="282.2" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="12" font-weight="600" fill="#44403C" text-anchor="start">deploy_record · finish</text>
-<text x="2400.0" y="258.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="end">Lo que cambia está en el block y en el rescue.</text>
-<rect x="56.0" y="320.0" width="770.7" height="807.0" rx="20" ry="20" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1.2" filter="url(#shadow)"/>
+<text x="199.0" y="282.2" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#44403C" text-anchor="start">deploy_record · finish</text>
+<text x="2400.0" y="258.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#3F3A34" text-anchor="end">Lo que cambia está en el block y en el rescue.</text>
+<rect x="56.0" y="320.0" width="770.7" height="697.0" rx="20" ry="20" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1.2" filter="url(#shadow)"/>
 <path d="M76.0,320.0 h730.7 a20,20 0 0 1 20,20 v4 h-770.7 v-4 a20,20 0 0 1 20,-20 z" fill="#1E3A8A"/>
 <rect x="76.0" y="352.0" width="58.3" height="22.0" rx="999" ry="999" fill="#1E3A8A"/>
-<text x="86.0" y="366.9" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="start">Caso A</text>
-<text x="76.0" y="388.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="22" font-weight="700" fill="#1A1814" text-anchor="start">Solo el Deployment</text>
+<text x="86.0" y="366.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="start">Caso A</text>
+<text x="76.0" y="388.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#1A1814" text-anchor="start">Solo el Deployment</text>
 <rect x="76.0" y="404.0" width="730.7" height="100.0" rx="12" ry="12" fill="#F8F5EF" stroke="#E4DED4" stroke-width="1"/>
-<text x="88.0" y="426.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_manifests</text>
-<text x="88.0" y="444.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">deployment.yml (kind: Deployment)</text>
-<text x="88.0" y="469.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">image_tag</text>
-<text x="88.0" y="487.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">&quot;1.4.2&quot;</text>
+<text x="88.0" y="426.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">paquete</text>
+<text x="88.0" y="444.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">deployment.yml (kind: Deployment)</text>
+<text x="88.0" y="469.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">flag</text>
+<text x="88.0" y="487.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">no se envía (no aplica)</text>
 <rect x="76.0" y="516.0" width="730.7" height="190.0" rx="14" ry="14" fill="#EAF6F0" stroke="#A7F3D0" stroke-width="1.2"/>
-<text x="90.0" y="538.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534" text-anchor="start" letter-spacing="0.12em">BLOCK</text>
+<text x="90.0" y="538.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#166534" text-anchor="start" letter-spacing="0.12em">BLOCK</text>
 <rect x="84.0" y="548.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
 <rect x="84.0" y="548.0" width="6.0" height="67.0" fill="#2563EB"/>
 <rect x="96.0" y="556.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="103.0" y="569.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="164.2" y="571.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
-<text x="96.0" y="586.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica el Deployment con la imagen y el tag recibidos.</text>
+<text x="103.0" y="569.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="164.2" y="571.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<text x="96.0" y="586.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Paso 8. Aplica el Deployment. La imagen y el tag ya vienen en el YAML, fijados por el CI.</text>
 <rect x="84.0" y="623.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
 <rect x="84.0" y="623.0" width="6.0" height="67.0" fill="#2563EB"/>
 <rect x="96.0" y="631.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="103.0" y="644.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="164.2" y="646.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
-<text x="96.0" y="661.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que las réplicas queden listas. El rollout ocurre porque cambió la carga de trabajo.</text>
-<rect x="76.0" y="718.0" width="730.7" height="190.0" rx="14" ry="14" fill="#FBF1E6" stroke="#FDBA74" stroke-width="1.2"/>
-<text x="90.0" y="740.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#9A3412" text-anchor="start" letter-spacing="0.12em">RESCUE</text>
+<text x="103.0" y="644.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="164.2" y="646.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
+<text x="96.0" y="661.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Paso 10. Espera a que las réplicas queden listas. El rollout ocurre porque cambió la carga de trabajo.</text>
+<rect x="76.0" y="718.0" width="730.7" height="115.0" rx="14" ry="14" fill="#FBF1E6" stroke="#FDBA74" stroke-width="1.2"/>
+<text x="90.0" y="740.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#9A3412" text-anchor="start" letter-spacing="0.12em">RESCUE</text>
 <rect x="84.0" y="750.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
 <rect x="84.0" y="750.0" width="6.0" height="67.0" fill="#2563EB"/>
 <rect x="96.0" y="758.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="103.0" y="771.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="164.2" y="773.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollback</text>
-<text x="96.0" y="788.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Vuelve el contenedor a la imagen anterior, por digest, la que se guardó con info.</text>
-<rect x="84.0" y="825.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
-<rect x="84.0" y="825.0" width="6.0" height="67.0" fill="#2563EB"/>
-<rect x="96.0" y="833.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="103.0" y="846.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="164.2" y="848.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
-<text x="96.0" y="863.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el rollback termine.</text>
-<text x="76.0" y="1093.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">No hace falta restart: el Deployment ya entra en rollout al aplicarse.</text>
-<rect x="854.7" y="320.0" width="770.7" height="807.0" rx="20" ry="20" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1.2" filter="url(#shadow)"/>
+<text x="103.0" y="771.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="164.2" y="773.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollback</text>
+<text x="96.0" y="788.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Paso 11. Vuelve el contenedor a la imagen anterior, por digest, la que se guardó con info.</text>
+<text x="76.0" y="983.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">No hace falta restart: el Deployment ya entra en rollout al aplicarse. El flag se ignora.</text>
+<rect x="854.7" y="320.0" width="770.7" height="697.0" rx="20" ry="20" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1.2" filter="url(#shadow)"/>
 <path d="M874.7,320.0 h730.7 a20,20 0 0 1 20,20 v4 h-770.7 v-4 a20,20 0 0 1 20,-20 z" fill="#0F766E"/>
 <rect x="874.7" y="352.0" width="57.3" height="22.0" rx="999" ry="999" fill="#0F766E"/>
-<text x="884.7" y="366.9" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="start">Caso B</text>
-<text x="874.7" y="388.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="22" font-weight="700" fill="#1A1814" text-anchor="start">Solo los ConfigMap</text>
+<text x="884.7" y="366.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="start">Caso B</text>
+<text x="874.7" y="388.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#1A1814" text-anchor="start">Solo el ConfigMap</text>
 <rect x="874.7" y="404.0" width="730.7" height="100.0" rx="12" ry="12" fill="#F8F5EF" stroke="#E4DED4" stroke-width="1"/>
-<text x="886.7" y="426.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_manifests</text>
-<text x="886.7" y="444.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">application-&lt;app&gt;.yml y application-RESOURCES.yml (kind: ConfigMap)</text>
-<text x="886.7" y="469.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_restart_after_config</text>
-<text x="886.7" y="487.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">true</text>
+<text x="886.7" y="426.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">paquete</text>
+<text x="886.7" y="444.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">configmap.yml (kind: ConfigMap)</text>
+<text x="886.7" y="469.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_restart_after_config</text>
+<text x="886.7" y="487.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">true</text>
 <rect x="874.7" y="516.0" width="730.7" height="265.0" rx="14" ry="14" fill="#EAF6F0" stroke="#A7F3D0" stroke-width="1.2"/>
-<text x="888.7" y="538.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534" text-anchor="start" letter-spacing="0.12em">BLOCK</text>
+<text x="888.7" y="538.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#166534" text-anchor="start" letter-spacing="0.12em">BLOCK</text>
 <rect x="882.7" y="548.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
 <rect x="882.7" y="548.0" width="6.0" height="67.0" fill="#2563EB"/>
 <rect x="894.7" y="556.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="901.7" y="569.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="962.8" y="571.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
-<rect x="1012.9" y="557.0" width="102.7" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
-<text x="1018.9" y="569.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">los dos ConfigMap</text>
-<text x="894.7" y="586.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica primero la configuración, en el orden Secret / ConfigMap.</text>
+<text x="901.7" y="569.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="962.8" y="571.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<rect x="1012.9" y="557.0" width="44.6" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1018.9" y="569.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">paso 8</text>
+<text x="894.7" y="586.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica el ConfigMap.</text>
 <rect x="882.7" y="623.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
-<rect x="882.7" y="623.0" width="6.0" height="67.0" fill="#D97706"/>
-<rect x="894.7" y="631.0" width="79.9" height="20.0" rx="6" ry="6" fill="#FEF3C7"/>
-<text x="901.7" y="644.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#78350F" text-anchor="start">estrategia</text>
-<text x="982.6" y="646.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout restart</text>
-<text x="894.7" y="661.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Los pods no leen solos el ConfigMap nuevo. Se reinicia el Deployment ya existente.</text>
+<rect x="882.7" y="623.0" width="6.0" height="67.0" fill="#2563EB"/>
+<rect x="894.7" y="631.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
+<text x="901.7" y="644.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="962.8" y="646.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_restart</text>
+<rect x="1096.9" y="632.0" width="129.0" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1102.9" y="644.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">paso 9 · si el flag es true</text>
+<text x="894.7" y="661.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Los pods no leen solos el ConfigMap nuevo. Se reinicia el Deployment ya existente.</text>
 <rect x="882.7" y="698.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
 <rect x="882.7" y="698.0" width="6.0" height="67.0" fill="#2563EB"/>
 <rect x="894.7" y="706.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="901.7" y="719.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="962.8" y="721.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
-<text x="894.7" y="736.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el Deployment reiniciado quede listo.</text>
-<rect x="874.7" y="793.0" width="730.7" height="282.0" rx="14" ry="14" fill="#FBF1E6" stroke="#FDBA74" stroke-width="1.2"/>
-<text x="888.7" y="815.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#9A3412" text-anchor="start" letter-spacing="0.12em">RESCUE</text>
-<rect x="882.7" y="825.0" width="714.7" height="84.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
-<rect x="882.7" y="825.0" width="6.0" height="84.0" fill="#2563EB"/>
+<text x="901.7" y="719.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="962.8" y="721.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
+<rect x="1088.5" y="707.0" width="49.0" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1094.5" y="719.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">paso 10</text>
+<text x="894.7" y="736.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el Deployment reiniciado quede listo.</text>
+<rect x="874.7" y="793.0" width="730.7" height="115.0" rx="14" ry="14" fill="#FBF1E6" stroke="#FDBA74" stroke-width="1.2"/>
+<text x="888.7" y="815.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#9A3412" text-anchor="start" letter-spacing="0.12em">RESCUE</text>
+<rect x="882.7" y="825.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
+<rect x="882.7" y="825.0" width="6.0" height="67.0" fill="#2563EB"/>
 <rect x="894.7" y="833.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="901.7" y="846.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="962.8" y="848.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<text x="901.7" y="846.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="962.8" y="848.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
 <rect x="1012.9" y="834.0" width="85.5" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
-<text x="1018.9" y="846.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">estado anterior</text>
-<text x="894.7" y="863.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Reaplica los ConfigMap que se guardaron con info. No se usa rollback: esa operación es solo para la imagen de un</text>
-<text x="894.7" y="880.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Deployment.</text>
-<rect x="882.7" y="917.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
-<rect x="882.7" y="917.0" width="6.0" height="67.0" fill="#D97706"/>
-<rect x="894.7" y="925.0" width="79.9" height="20.0" rx="6" ry="6" fill="#FEF3C7"/>
-<text x="901.7" y="938.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#78350F" text-anchor="start">estrategia</text>
-<text x="982.6" y="940.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout restart</text>
-<text x="894.7" y="955.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Reinicia otra vez, para que los pods vuelvan a la configuración anterior.</text>
-<rect x="882.7" y="992.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
-<rect x="882.7" y="992.0" width="6.0" height="67.0" fill="#2563EB"/>
-<rect x="894.7" y="1000.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="901.7" y="1013.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="962.8" y="1015.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
-<text x="894.7" y="1030.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el Deployment quede listo.</text>
-<text x="874.7" y="1075.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Sin k8s_restart_after_config, la configuración quedaría aplicada y los pods seguirían con la vieja hasta el próximo</text>
-<text x="874.7" y="1093.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">recambio.</text>
-<rect x="1653.3" y="320.0" width="770.7" height="807.0" rx="20" ry="20" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1.2" filter="url(#shadow)"/>
+<text x="1018.9" y="846.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">estado anterior</text>
+<text x="894.7" y="863.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Paso 11. Reaplica el ConfigMap que se guardó con info.</text>
+<text x="874.7" y="983.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Sin el flag en true, la config queda aplicada y los pods la toman cuando se reinicien.</text>
+<rect x="1653.3" y="320.0" width="770.7" height="697.0" rx="20" ry="20" fill="#FFFCF7" stroke="#E4DED4" stroke-width="1.2" filter="url(#shadow)"/>
 <path d="M1673.3,320.0 h730.7 a20,20 0 0 1 20,20 v4 h-770.7 v-4 a20,20 0 0 1 20,-20 z" fill="#9A3412"/>
 <rect x="1673.3" y="352.0" width="58.2" height="22.0" rx="999" ry="999" fill="#9A3412"/>
-<text x="1683.3" y="366.9" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="start">Caso C</text>
-<text x="1673.3" y="388.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="22" font-weight="700" fill="#1A1814" text-anchor="start">ConfigMap y Deployment</text>
+<text x="1683.3" y="366.9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="start">Caso C</text>
+<text x="1673.3" y="388.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#1A1814" text-anchor="start">ConfigMap y Deployment</text>
 <rect x="1673.3" y="404.0" width="730.7" height="100.0" rx="12" ry="12" fill="#F8F5EF" stroke="#E4DED4" stroke-width="1"/>
-<text x="1685.3" y="426.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">k8s_manifests</text>
-<text x="1685.3" y="444.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">application-&lt;app&gt;.yml, application-RESOURCES.yml y deployment.yml</text>
-<text x="1685.3" y="469.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">image_tag</text>
-<text x="1685.3" y="487.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">&quot;1.4.2&quot;</text>
+<text x="1685.3" y="426.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">paquete</text>
+<text x="1685.3" y="444.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">configmap.yml y deployment.yml</text>
+<text x="1685.3" y="469.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#1A1814" text-anchor="start">flag</text>
+<text x="1685.3" y="487.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">no se envía (no aplica)</text>
 <rect x="1673.3" y="516.0" width="730.7" height="265.0" rx="14" ry="14" fill="#EAF6F0" stroke="#A7F3D0" stroke-width="1.2"/>
-<text x="1687.3" y="538.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534" text-anchor="start" letter-spacing="0.12em">BLOCK</text>
+<text x="1687.3" y="538.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#166534" text-anchor="start" letter-spacing="0.12em">BLOCK</text>
 <rect x="1681.3" y="548.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
 <rect x="1681.3" y="548.0" width="6.0" height="67.0" fill="#2563EB"/>
 <rect x="1693.3" y="556.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="1700.3" y="569.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="1761.5" y="571.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
-<rect x="1811.5" y="557.0" width="105.8" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
-<text x="1817.5" y="569.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">primero ConfigMap</text>
-<text x="1693.3" y="586.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica la configuración antes, para que los pods nuevos arranquen ya con ella.</text>
+<text x="1700.3" y="569.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="1761.5" y="571.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<rect x="1811.5" y="557.0" width="123.8" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1817.5" y="569.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">paso 8 · config primero</text>
+<text x="1693.3" y="586.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica primero el ConfigMap, para que los pods nuevos arranquen ya con ella.</text>
 <rect x="1681.3" y="623.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
 <rect x="1681.3" y="623.0" width="6.0" height="67.0" fill="#2563EB"/>
 <rect x="1693.3" y="631.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="1700.3" y="644.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="1761.5" y="646.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
-<rect x="1811.5" y="632.0" width="114.3" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
-<text x="1817.5" y="644.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">después Deployment</text>
-<text x="1693.3" y="661.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica el Deployment con el tag nuevo. El rollout ocurre solo: no hace falta restart.</text>
+<text x="1700.3" y="644.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="1761.5" y="646.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<rect x="1811.5" y="632.0" width="125.3" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1817.5" y="644.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">después el Deployment</text>
+<text x="1693.3" y="661.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Aplica el Deployment. El rollout ocurre solo: no hace falta restart.</text>
 <rect x="1681.3" y="698.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
 <rect x="1681.3" y="698.0" width="6.0" height="67.0" fill="#2563EB"/>
 <rect x="1693.3" y="706.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="1700.3" y="719.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="1761.5" y="721.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
-<text x="1693.3" y="736.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el Deployment quede listo.</text>
-<rect x="1673.3" y="793.0" width="730.7" height="265.0" rx="14" ry="14" fill="#FBF1E6" stroke="#FDBA74" stroke-width="1.2"/>
-<text x="1687.3" y="815.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="11" font-weight="700" fill="#9A3412" text-anchor="start" letter-spacing="0.12em">RESCUE</text>
+<text x="1700.3" y="719.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="1761.5" y="721.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
+<rect x="1887.2" y="707.0" width="49.0" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1893.2" y="719.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">paso 10</text>
+<text x="1693.3" y="736.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el Deployment quede listo.</text>
+<rect x="1673.3" y="793.0" width="730.7" height="190.0" rx="14" ry="14" fill="#FBF1E6" stroke="#FDBA74" stroke-width="1.2"/>
+<text x="1687.3" y="815.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#9A3412" text-anchor="start" letter-spacing="0.12em">RESCUE</text>
 <rect x="1681.3" y="825.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
 <rect x="1681.3" y="825.0" width="6.0" height="67.0" fill="#2563EB"/>
 <rect x="1693.3" y="833.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="1700.3" y="846.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="1761.5" y="848.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollback</text>
+<text x="1700.3" y="846.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="1761.5" y="848.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollback</text>
 <rect x="1836.7" y="834.0" width="121.6" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
-<text x="1842.7" y="846.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">primero el Deployment</text>
-<text x="1693.3" y="863.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Orden inverso: primero vuelve la carga de trabajo a la imagen anterior.</text>
+<text x="1842.7" y="846.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">primero el Deployment</text>
+<text x="1693.3" y="863.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Paso 11, orden inverso: primero vuelve la carga de trabajo a la imagen anterior.</text>
 <rect x="1681.3" y="900.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
 <rect x="1681.3" y="900.0" width="6.0" height="67.0" fill="#2563EB"/>
 <rect x="1693.3" y="908.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="1700.3" y="921.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="1761.5" y="923.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
-<rect x="1811.5" y="909.0" width="111.9" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
-<text x="1817.5" y="921.5" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">luego los ConfigMap</text>
-<text x="1693.3" y="938.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Reaplica los ConfigMap anteriores, guardados con info.</text>
-<rect x="1681.3" y="975.0" width="714.7" height="67.0" rx="10" ry="10" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1"/>
-<rect x="1681.3" y="975.0" width="6.0" height="67.0" fill="#2563EB"/>
-<rect x="1693.3" y="983.0" width="60.2" height="20.0" rx="6" ry="6" fill="#E7EFFF"/>
-<text x="1700.3" y="996.9" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
-<text x="1761.5" y="998.0" font-family="ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Consolas, monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">rollout_status</text>
-<text x="1693.3" y="1013.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Espera a que el Deployment revertido quede listo.</text>
-<text x="1673.3" y="1093.0" font-family="system-ui, 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">El orden lo fija la estrategia, aunque los archivos vengan en otro orden.</text>
+<text x="1700.3" y="921.9" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="start">k8s_ops</text>
+<text x="1761.5" y="923.0" font-family="'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="600" fill="#1A1814" text-anchor="start">apply</text>
+<rect x="1811.5" y="909.0" width="106.2" height="18.0" rx="999" ry="999" fill="#E7EFFF"/>
+<text x="1817.5" y="921.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="start">luego el ConfigMap</text>
+<text x="1693.3" y="938.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">Reaplica el ConfigMap anterior, guardado con info.</text>
+<text x="1673.3" y="983.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#3F3A34" text-anchor="start">El orden lo fija classify, aunque los archivos vengan en otro orden. El flag se ignora.</text>
 </svg>

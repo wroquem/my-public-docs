@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="820" viewBox="0 0 1680 820" role="img">
+<defs>
+<filter id="shadow" x="-8%" y="-8%" width="116%" height="124%"><feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1A1814" flood-opacity="0.08"/></filter>
+<filter id="shadowSoft" x="-6%" y="-6%" width="112%" height="120%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#1A1814" flood-opacity="0.06"/></filter>
+</defs>
+<rect width="100%" height="100%" fill="#F3F0E8"/>
+<rect x="56.0" y="38.0" width="26.0" height="26.0" rx="5" ry="5" fill="#2563EB"/>
+<rect x="66.9" y="48.9" width="26.0" height="26.0" rx="5" ry="5" fill="#0F766E" opacity="0.95"/>
+<rect x="66.9" y="48.9" width="26.0" height="26.0" rx="5" ry="5" fill="none" stroke="#F3F0E8" stroke-width="1.5"/>
+<text x="96.0" y="56.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B645C" text-anchor="start" letter-spacing="0.14em">VARIOS MICROSERVICIOS</text>
+<text x="56.0" y="102.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="700" fill="#1A1814" text-anchor="start">Un job, varios namespaces</text>
+<text x="56.0" y="134.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#3F3A34" text-anchor="start">namespace en el JSON es el valor por defecto. Si un YAML trae su propio metadata.namespace, ese manda. classify agrupa por namespace y por kind; el apply sigue el mismo orden dentro de cada</text>
+<text x="56.0" y="158.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#3F3A34" text-anchor="start">uno.</text>
+<rect x="64.0" y="220.0" width="361.0" height="260.0" rx="16" ry="16" fill="#EEF0FB" stroke="#C7D2FE" stroke-width="1.4" filter="url(#shadowSoft)"/>
+<circle cx="96.0" cy="256.0" r="18" fill="#4F46E5"/>
+<text x="96.0" y="262.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="122.0" y="262.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#1A1814" text-anchor="start">JSON del Job Template</text>
+<text x="84.0" y="298.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">namespace: &quot;pagos-dev&quot; · valor por defecto</text>
+<text x="84.0" y="319.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">para los YAML que no lo traen.</text>
+<line x1="429.0" y1="350.0" x2="446.0" y2="350.0" stroke="#6B645C" stroke-width="2.2" stroke-linecap="round"/>
+<polygon points="457.0,350.0 446.0,356.0 446.0,344.0" fill="#6B645C"/>
+<rect x="461.0" y="220.0" width="361.0" height="260.0" rx="16" ry="16" fill="#E6F6F1" stroke="#99E0CF" stroke-width="1.4" filter="url(#shadowSoft)"/>
+<circle cx="493.0" cy="256.0" r="18" fill="#0F766E"/>
+<text x="493.0" y="262.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="519.0" y="262.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#1A1814" text-anchor="start">YAML con metadata.namespace</text>
+<text x="481.0" y="298.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Si el manifiesto declara su namespace, ese</text>
+<text x="481.0" y="319.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">gana sobre el JSON.</text>
+<line x1="826.0" y1="350.0" x2="843.0" y2="350.0" stroke="#6B645C" stroke-width="2.2" stroke-linecap="round"/>
+<polygon points="854.0,350.0 843.0,356.0 843.0,344.0" fill="#6B645C"/>
+<rect x="858.0" y="220.0" width="361.0" height="260.0" rx="16" ry="16" fill="#FFFBEB" stroke="#FCD9A0" stroke-width="1.4" filter="url(#shadowSoft)"/>
+<circle cx="890.0" cy="256.0" r="18" fill="#D97706"/>
+<text x="890.0" y="262.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="916.0" y="262.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#1A1814" text-anchor="start">classify  ·  agrupa</text>
+<text x="878.0" y="298.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Arma k8s_ops_classified por namespace y</text>
+<text x="878.0" y="319.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">por kind: config, service, workload, route.</text>
+<line x1="1223.0" y1="350.0" x2="1240.0" y2="350.0" stroke="#6B645C" stroke-width="2.2" stroke-linecap="round"/>
+<polygon points="1251.0,350.0 1240.0,356.0 1240.0,344.0" fill="#6B645C"/>
+<rect x="1255.0" y="220.0" width="361.0" height="260.0" rx="16" ry="16" fill="#F3F6FF" stroke="#C7D6FA" stroke-width="1.4" filter="url(#shadowSoft)"/>
+<circle cx="1287.0" cy="256.0" r="18" fill="#2563EB"/>
+<text x="1287.0" y="262.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="1313.0" y="262.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#1A1814" text-anchor="start">apply y rollout</text>
+<text x="1275.0" y="298.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Mismo orden (config → service → workload</text>
+<text x="1275.0" y="319.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">→ route) dentro de cada namespace.</text>
+<text x="1275.0" y="340.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">rollout_status espera cada Deployment por</text>
+<text x="1275.0" y="361.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">separado.</text>
+<rect x="64.0" y="520.0" width="501.3" height="230.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<text x="84.0" y="552.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#1A1814" text-anchor="start">Permisos</text>
+<text x="84.0" y="580.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">La credencial del clúster necesita permisos en todos los</text>
+<text x="84.0" y="601.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">namespaces del paquete. k8s_ops.connect lo valida antes de</text>
+<text x="84.0" y="622.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">aplicar nada.</text>
+<rect x="589.3" y="520.0" width="501.3" height="230.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<text x="609.3" y="552.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#1A1814" text-anchor="start">Si fallan</text>
+<text x="609.3" y="580.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Si un Deployment falla, el rescue revierte todos los objetos que</text>
+<text x="609.3" y="601.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">se aplicaron en ese job, en orden inverso.</text>
+<rect x="1114.7" y="520.0" width="501.3" height="230.0" rx="14" ry="14" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1" filter="url(#shadowSoft)"/>
+<text x="1134.7" y="552.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#1A1814" text-anchor="start">Cuándo usarlo</text>
+<text x="1134.7" y="580.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">Úsalo para microservicios que se liberan juntos (un release</text>
+<text x="1134.7" y="601.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">coordinado). Si son independientes, es mejor un job por</text>
+<text x="1134.7" y="622.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">microservicio: la falla de uno no revierte a los demás y el registro</text>
+<text x="1134.7" y="643.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#3F3A34" text-anchor="start">queda limpio por aplicación.</text>
+</svg>
