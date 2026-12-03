@@ -2,7 +2,7 @@
 
 Diseño para validar. La página interactiva está en `../estrategia-deploy-k8s.html` (ábrela con doble clic, funciona sin internet).
 
-El enfoque anterior tenía dos estrategias: `strategy_deploy_k8s_deployment` (solo Deployment) y `strategy_deploy_k8s_configmap` (solo ConfigMap). Se conservan documentadas. La estrategia que se implementa es una sola, `strategy_deploy_k8s`, y cubre los tres escenarios: solo ConfigMap, solo Deployment, y ConfigMap más Deployment.
+La estrategia que se implementa es `strategy_deploy_k8s`, y cubre los tres escenarios: solo ConfigMap, solo Deployment, y ConfigMap más Deployment.
 
 El rol, sus roles atómicos y dos ejemplos ejecutables están en la carpeta [ansible-platform](../../ansible-platform/explicacion.html).
 

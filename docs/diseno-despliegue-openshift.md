@@ -59,7 +59,7 @@ Ese modelo funciona, pero no es el adecuado para una automatización auditable: 
 
 ## Patrón recomendado con Ansible
 
-La estrategia `strategy_deploy_k8s` aplica los manifiestos YAML recibidos de forma idempotente y cubre los tres escenarios: solo ConfigMap, solo Deployment, y ConfigMap más Deployment. El enfoque anterior tenía dos estrategias (`strategy_deploy_k8s_deployment` y `strategy_deploy_k8s_configmap`); se conservan documentadas más abajo. Consulta la [página interactiva](estrategia-deploy-k8s.html) y los archivos de la [carpeta de diagramas](diagramas/).
+La estrategia `strategy_deploy_k8s` aplica los manifiestos YAML recibidos de forma idempotente y cubre los tres escenarios: solo ConfigMap, solo Deployment, y ConfigMap más Deployment. Consulta la [página interactiva](estrategia-deploy-k8s.html) y los archivos de la [carpeta de diagramas](diagramas/).
 
 La construcción de la imagen queda fuera de Ansible. La herramienta de CI/CD construye la imagen, la publica en el registro de contenedores con un tag de versión y, por separado, publica el `tar.gz` de manifiestos en un repositorio de artefactos. La referencia de la imagen vive en el `deployment.yml`, con el tag que fijó el CI. Ansible no construye imágenes, no las descarga y no hace `oc login` con usuario y contraseña: OpenShift baja la imagen del registro al aplicar el Deployment.
 
@@ -326,15 +326,6 @@ El rol escribe **dos archivos**. Solo `finish` (paso 12) escribe, y solo si camb
 - Cada despliegue agrega una línea JSON con la versión intentada, el resultado (`ok`, `fallido` o `rollback`), la fecha y los orígenes de los secretos (nunca los valores).
 - De forma opcional envía esa misma línea a un colector (`deploy_record_ship_url`).
 - Rota por tamaño: `deploy_record_log_max_bytes` y `deploy_record_log_keep`.
-
-## Enfoque anterior: dos estrategias
-
-Antes se plantearon dos roles de estrategia, uno por tipo de cambio:
-
-- `strategy_deploy_k8s_deployment`: solo el Deployment. Aplica el manifiesto de carga de trabajo y espera el rollout.
-- `strategy_deploy_k8s_configmap`: solo el ConfigMap. Aplica la configuración y, si se pide, reinicia el Deployment ya existente.
-
-Ese enfoque no cubría, en un solo rol, el caso de ConfigMap más Deployment ni un paquete con varios kinds. Se conservan documentadas. La estrategia que se implementa es la única que sigue: `strategy_deploy_k8s`.
 
 ## Rol de estrategia: strategy_deploy_k8s
 

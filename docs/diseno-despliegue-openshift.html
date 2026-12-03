@@ -47,7 +47,7 @@ oc --loglevel=4 -n mi-namespace replace -f manifiestos/configmap-recursos.yml
 <p>El primer archivo es el ConfigMap de la aplicación y el segundo el de recursos. Un paso equivalente aplica el Deployment.</p>
 <p>Ese modelo funciona, pero no es el adecuado para una automatización auditable: mezcla construir la imagen con publicarla; usa credenciales personales en lugar de un ServiceAccount; y el login y el apply quedan atados a un operador o a un host concreto, sin preflight ni rollback controlado.</p>
 <h2>Patrón recomendado con Ansible</h2>
-<p>La estrategia <code>strategy_deploy_k8s</code> aplica los manifiestos YAML recibidos de forma idempotente y cubre los tres escenarios: solo ConfigMap, solo Deployment, y ConfigMap más Deployment. El enfoque anterior tenía dos estrategias (<code>strategy_deploy_k8s_deployment</code> y <code>strategy_deploy_k8s_configmap</code>); se conservan documentadas más abajo. Consulta la <a href="estrategia-deploy-k8s.html">página interactiva</a> y los archivos de la <a href="diagramas/">carpeta de diagramas</a>.</p>
+<p>La estrategia <code>strategy_deploy_k8s</code> aplica los manifiestos YAML recibidos de forma idempotente y cubre los tres escenarios: solo ConfigMap, solo Deployment, y ConfigMap más Deployment. Consulta la <a href="estrategia-deploy-k8s.html">página interactiva</a> y los archivos de la <a href="diagramas/">carpeta de diagramas</a>.</p>
 <p>La construcción de la imagen queda fuera de Ansible. La herramienta de CI/CD construye la imagen, la publica en el registro de contenedores con un tag de versión y, por separado, publica el <code>tar.gz</code> de manifiestos en un repositorio de artefactos. La referencia de la imagen vive en el <code>deployment.yml</code>, con el tag que fijó el CI. Ansible no construye imágenes, no las descarga y no hace <code>oc login</code> con usuario y contraseña: OpenShift baja la imagen del registro al aplicar el Deployment.</p>
 <p>El job template de AAP recibe el JSON de <code>extra_vars</code> (<code>target</code>, <code>app_name</code>, <code>namespace</code>, <code>artifact_url</code>, <code>artifact_sha256</code>, <code>k8s_manifest_kinds</code> y, si aplica, <code>k8s_restart_after_config</code>). El playbook mínimo <code>deploy_k8s.yml</code> solo declara <code>name</code>, <code>hosts: "{{ target }}"</code> y <code>roles: [strategy_deploy_k8s]</code>, sin <code>vars:</code> ni <code>vars_files:</code>: todo llega por la precedencia de variables, y las extra_vars del Job Template son las de mayor precedencia. Un ejemplo ejecutable de punta a punta está en la carpeta <a href="../ansible-platform/explicacion.html">ansible-platform</a>.</p>
 <p>La herramienta de CI/CD o el orquestador de releases se queda en: compilar, construir la imagen, publicarla en el registro, publicar el <code>tar.gz</code> de manifiestos y lanzar el job de AAP. El despliegue lo ejecuta AAP.</p>
@@ -280,13 +280,6 @@ despliegue_habilitado: true
 <li>De forma opcional envía esa misma línea a un colector (<code>deploy_record_ship_url</code>).</li>
 <li>Rota por tamaño: <code>deploy_record_log_max_bytes</code> y <code>deploy_record_log_keep</code>.</li>
 </ul>
-<h2>Enfoque anterior: dos estrategias</h2>
-<p>Antes se plantearon dos roles de estrategia, uno por tipo de cambio:</p>
-<ul>
-<li><code>strategy_deploy_k8s_deployment</code>: solo el Deployment. Aplica el manifiesto de carga de trabajo y espera el rollout.</li>
-<li><code>strategy_deploy_k8s_configmap</code>: solo el ConfigMap. Aplica la configuración y, si se pide, reinicia el Deployment ya existente.</li>
-</ul>
-<p>Ese enfoque no cubría, en un solo rol, el caso de ConfigMap más Deployment ni un paquete con varios kinds. Se conservan documentadas. La estrategia que se implementa es la única que sigue: <code>strategy_deploy_k8s</code>.</p>
 <h2>Rol de estrategia: strategy_deploy_k8s</h2>
 <p>Un solo rol cubre los tres escenarios. Corre contra un destino del grupo <code>k8s_api</code> (conexión local), elegido con <code>hosts: "{{ target }}"</code>. No hay una variable que declare el tipo: <code>k8s_ops.classify</code> lee el kind y decide.</p>
 <p><strong>Preparación</strong> (antes del <code>block</code>)</p>
